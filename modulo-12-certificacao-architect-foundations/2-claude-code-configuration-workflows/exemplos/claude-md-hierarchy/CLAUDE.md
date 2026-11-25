@@ -3,6 +3,7 @@
 @AGENTS.md
 @import @docs/coding-standards.md
 @import @docs/git-and-pr.md
+@import @docs/orchestration-coverage-map.md
 
 ## Stack
 
@@ -19,3 +20,12 @@
 
 - Cross-app changes → plan mode first
 - Edits under `apps/billing/pricing/` → plan mode first
+
+## Orchestration (lead — before Task)
+
+- Map **all** frentes the user question needs **before** any `Task` / `Agent`
+- Spawn only mapped frentes; use skill `subagent-brief` for each prompt
+- One resource + one ROLE per Task; no overlapping briefs
+- Subagent finishing its brief ≠ full answer if the map had other cells
+- Gaps → you (lead) or `AskUser` — never blame the subagent
+- Refund money movement stays on lead + HITL gate — not on `billing-triage`
