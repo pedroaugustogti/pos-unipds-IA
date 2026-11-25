@@ -36,8 +36,10 @@ ci/                       # prompts/schema do workflow GitHub
 | Hierarquia CLAUDE / layers | `CLAUDE.md`, `docs/study/claude-layers.md` |
 | Skills + `context: fork` + `allowed-tools` | `.claude/skills/` |
 | Skill + 1 MCP | `.claude/skills/billing-order-lookup/` → só `mcp__billing-api__lookup_order` |
+| Skill brief anti-overlap | `.claude/skills/subagent-brief/` → template `Task.prompt` |
 | Commands + `allowed-tools` | `.claude/commands/ship-check.md` |
 | Subagents + `model:` | `.claude/agents/` + `docs/study/built-in-agents-models.md` |
+| Subagent billing triage | `.claude/agents/billing-triage.md` · API twin: `../messages-api-host/` |
 | Path rules | `.claude/rules/testing-files.md` |
 | Permissions / hooks | `.claude/settings.json`, `.claude/hooks/` |
 | MCP | `.mcp.json`, `mcp/` |

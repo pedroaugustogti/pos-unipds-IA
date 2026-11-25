@@ -54,8 +54,15 @@ def escalate_to_human(inp: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _task(inp: dict[str, Any]) -> dict[str, Any]:
+    from agents.runtime.subagent import task_tool
+
+    return task_tool(inp)
+
+
 EXECUTORS = {
     "lookup_order": lookup_order,
     "process_refund": process_refund,
     "escalate_to_human": escalate_to_human,
+    "Task": _task,
 }

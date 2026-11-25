@@ -28,9 +28,11 @@
       "Edit(apps/billing/src/**)",
       "Write(apps/web/**)",
       "Agent(billing-explorer)",
+      "Agent(billing-triage)",
       "Agent(code-reviewer)",
       "Skill(pr-summary)",
       "Skill(billing-order-lookup)",
+      "Skill(subagent-brief)",
       "mcp__jira__*",
       "mcp__billing-api__lookup_order"
     ],
@@ -132,7 +134,7 @@
     ],
     "UserPromptExpansion": [
       {
-        "matcher": "ship-check|pr-summary|billing-order-lookup",
+        "matcher": "ship-check|pr-summary|billing-order-lookup|subagent-brief",
         "hooks": [
           {
             "type": "command",
@@ -246,7 +248,7 @@
     ],
     "SubagentStart": [
       {
-        "matcher": "Explore|Plan|general-purpose|billing-explorer|code-reviewer|deep-refactor",
+        "matcher": "Explore|Plan|general-purpose|billing-explorer|billing-triage|code-reviewer|deep-refactor",
         "hooks": [
           {
             "type": "command",
