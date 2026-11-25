@@ -105,8 +105,11 @@ Extras: `21b`–`24b` · `exemplos/grep_glob_client.py`
 | CI repete comments | **PREV findings no prompt** — não só “avoid duplicates” |
 | CI parseável | `--output-format json` + `--json-schema` |
 | Review | Instance **separada**; cada `claude -p` = session nova (sem `--resume` do implement) |
+| Built-in agents | `Explore`/`Plan` = read-only; `general-purpose` = explora+age |
+| `model:` agent | `haiku`/`sonnet`/`opus`/`inherit` — override Explore = `.claude/agents/Explore.md` |
+| ≠ trocar modelo | Fix de CI/tool/context **não** é “usar Opus” |
 
-Extras: `31b`–`36b` · `exemplos/ci-pr-claude.yml`, skill fork, settings, finding-schema
+Extras: `31b`–`36b` · `exemplos/claude-md-hierarchy/` (`docs/built-in-agents-models.md`)
 
 ---
 

@@ -130,7 +130,7 @@ A maioria descreve um sistema que já funciona com **um** defeito e pede o melho
 
 - **Commands e skills:** shared em `.claude/commands/` e `.claude/skills/<nome>/SKILL.md`; pessoais sob `~/.claude/`. Skills carregam sob demanda; `CLAUDE.md` carrega sempre. **3.2**
 - Frontmatter de skill: `context: fork` (isolamento), `allowed-tools`, `argument-hint`. **3.2**
-- Housekeeping: split grande com `@import`; confira o que carregou com `/memory`. **3.1** Discovery longo → `Explore` subagent. **3.4**
+- Housekeeping: split grande com `@import`; confira o que carregou com `/memory`. **3.1** Discovery longo → `Explore` subagent (read-only; Plan = research em plan mode; `general-purpose` = explora+age). `model:` em agent = `haiku`/`sonnet`/`opus`/`inherit`; override Explore barato = `.claude/agents/Explore.md` + `model: haiku`. Trocar modelo ≠ fix de tool/CI/context. **3.2/3.4**
 - Melhor resultado: exemplos input/output quando varia; tests para edge cases; deixe Claude te entrevistar em domínio novo; bugs que interagem = uma mensagem; bugs não relacionados = um por vez. **3.5**
 - CI output: `--output-format json` + `--json-schema` para findings parseáveis; passe tests/findings existentes; review em **instance** separada. **3.6**
 

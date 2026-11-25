@@ -177,10 +177,7 @@ py -3 1-agentic-architecture-orchestration\exemplos\tool_choice_intake.py
 
 | Path | O quê |
 |------|-------|
-| [ci-pr-claude.yml](./2-claude-code-configuration-workflows/exemplos/ci-pr-claude.yml) | Jobs B/C isolados |
-| [skill-billing-ship-check.md](./2-claude-code-configuration-workflows/exemplos/skill-billing-ship-check.md) | Skill pronta p/ copiar |
-| [settings.permissions-hooks.example.json](./2-claude-code-configuration-workflows/exemplos/settings.permissions-hooks.example.json) | permissions + hooks |
-| [finding-schema.json](./2-claude-code-configuration-workflows/exemplos/finding-schema.json) | Schema CI |
+| [claude-md-hierarchy/](./2-claude-code-configuration-workflows/exemplos/claude-md-hierarchy/) | Monorepo Acme: CLAUDE.md, `.claude/`, MCP, agents runtime |
 
 ### D2 Tools / MCP (pasta 4) + D4 structured (pasta 3)
 

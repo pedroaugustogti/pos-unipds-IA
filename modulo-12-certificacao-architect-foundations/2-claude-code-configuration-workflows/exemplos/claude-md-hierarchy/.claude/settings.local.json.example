@@ -1,0 +1,13 @@
+{
+  "env": {
+    "ACME_ENV": "local-dev"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(echo *)"
+    ],
+    "ask": [
+      "Bash(git push *)"
+    ]
+  }
+}

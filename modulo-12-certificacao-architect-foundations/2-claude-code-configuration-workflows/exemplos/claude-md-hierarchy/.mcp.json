@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "jira": {
+      "command": "npx",
+      "args": ["-y", "@acme/jira-mcp"],
+      "env": {
+        "JIRA_BASE_URL": "${JIRA_BASE_URL}",
+        "JIRA_TOKEN": "${JIRA_TOKEN}"
+      }
+    },
+    "billing-api": {
+      "command": "node",
+      "args": ["./mcp/billing-server.js"],
+      "env": {
+        "BILLING_API_KEY": "${BILLING_API_KEY}"
+      }
+    }
+  }
+}

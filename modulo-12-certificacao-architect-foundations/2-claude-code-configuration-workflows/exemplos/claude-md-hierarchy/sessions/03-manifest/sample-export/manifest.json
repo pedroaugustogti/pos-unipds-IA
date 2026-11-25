@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "exported_at": "2026-11-24T21:00:00-03:00",
+  "project": "acme-monorepo",
+  "session": {
+    "id": "sess_7f3a91billing",
+    "name": "billing-race-analysis",
+    "title": "Trace refund race in apps/billing"
+  },
+  "recovery": {
+    "phase": "investigate",
+    "head_sha": "a1b2c3d",
+    "pr_number": 418,
+    "transcript_hint": "~/.claude/projects/<cwd-slug>/sess_7f3a91billing.jsonl"
+  },
+  "artifacts": {
+    "case_facts": "case-facts.md",
+    "scratchpad": "scratchpad.md"
+  },
+  "notes": "After crash: resume by session.id; reinject case-facts.md before next tool turn."
+}

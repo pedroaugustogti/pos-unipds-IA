@@ -50,7 +50,7 @@ gate.py agrega JSON
 Isolamento = processo novo + prompt novo (+ jobs paralelos).  
 Estado entre runs = **artifacts no prompt**, não resume de chat.
 
-Exemplo YAML didático: ver bloco em revisão da sessão / `exemplos/ci-pr-claude.yml`.
+Exemplo concreto: `exemplos/claude-md-hierarchy/.github/workflows/claude-pr-review.yml` + `ci/` (`-p`, `--json-schema`, `PREV_FINDINGS`, jobs isolados).
 
 ---
 

@@ -1,0 +1,11 @@
+CLAUDE.local.md
+**/.claude/settings.local.json
+.claude/hooks/_hook_events.jsonl
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+

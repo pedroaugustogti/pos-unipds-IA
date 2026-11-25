@@ -1,0 +1,113 @@
+# CCAR-F 3.6 — multi-pass review, fresh sessions, -p + json-schema
+name: claude-pr-review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  # Pass A — security (NEW process/session; never --resume implement session)
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Diff
+        id: diff
+        run: |
+          git fetch origin "${{ github.base_ref }}"
+          git diff "origin/${{ github.base_ref }}"...HEAD > /tmp/pr.diff
+          echo "bytes=$(wc -c < /tmp/pr.diff)" >> "$GITHUB_OUTPUT"
+
+      - name: Load PREV findings (dedupe)
+        id: prev
+        run: |
+          # In prod: gh api / pull comments. Demo: empty or file artifact.
+          if [ -f ci/prev-findings.txt ]; then
+            cat ci/prev-findings.txt > /tmp/prev.txt
+          else
+            echo "(none)" > /tmp/prev.txt
+          fi
+
+      - name: Claude security review (-p)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          PROMPT=$(sed \
+            -e "s|{{PREV_FINDINGS}}|$(cat /tmp/prev.txt | sed 's/[&/\]/\\&/g')|" \
+            -e "s|{{DIFF}}|DIFF_PLACEHOLDER|" \
+            ci/PROMPT_SECURITY.md)
+          # For large diffs prefer file injection; placeholder keeps YAML short in study repos.
+          {
+            echo "$PROMPT" | sed "/DIFF_PLACEHOLDER/q"
+            echo '```text'
+            cat /tmp/pr.diff
+            echo '```'
+          } > /tmp/prompt-security.md
+
+          claude -p "$(cat /tmp/prompt-security.md)" \
+            --output-format json \
+            --json-schema ci/finding-schema.json \
+            > security-review.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: security-review
+          path: security-review.json
+
+  # Pass B — correctness (SEPARATE job = fresh session)
+  correctness:
+    runs-on: ubuntu-latest
+    needs: security
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: security-review
+          path: /tmp/sec
+
+      - name: Diff + PREV from Pass A
+        run: |
+          git fetch origin "${{ github.base_ref }}"
+          git diff "origin/${{ github.base_ref }}"...HEAD > /tmp/pr.diff
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("/tmp/sec/security-review.json").read_text())
+          lines = []
+          for f in data.get("findings", []):
+              lines.append(f"{f.get('file')}:{f.get('line')} {f.get('rule_id')} {f.get('message')}")
+          Path("/tmp/prev.txt").write_text("\n".join(lines) or "(none)", encoding="utf-8")
+          PY
+
+      - name: Claude correctness review (-p, new session)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          {
+            sed "s|{{PREV_FINDINGS}}|PREV_PLACEHOLDER|" ci/PROMPT_CORRECTNESS.md | sed "/PREV_PLACEHOLDER/q"
+            cat /tmp/prev.txt
+            echo
+            echo '```text'
+            cat /tmp/pr.diff
+            echo '```'
+          } > /tmp/prompt-correctness.md
+
+          # Explicit: NO --resume. This job is a new Claude session.
+          claude -p "$(cat /tmp/prompt-correctness.md)" \
+            --output-format json \
+            --json-schema ci/finding-schema.json \
+            > correctness-review.json
+
+      - name: Gate
+        run: |
+          python ci/gate_reviews.py /tmp/sec/security-review.json correctness-review.json

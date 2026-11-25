@@ -24,7 +24,7 @@ CLAUDE.md hierarquia; skills/commands; path rules; plan vs direct; refinamento; 
 
 **Extra:** [30-superficies.md](./30-superficies.md) — CLI/IDE/Web (não é task statement).
 
-**Exemplos:** [`../exemplos/`](../exemplos/) (`ci-pr-claude.yml`, skill fork, settings, finding-schema).
+**Exemplos:** [`../exemplos/claude-md-hierarchy/`](../exemplos/claude-md-hierarchy/) — monorepo Acme + CI (`-p`, json-schema, findings), Explore/Plan/GP + `model:` aliases (`docs/built-in-agents-models.md`), layers.
 
 ## Cronograma dias 5–7
 
