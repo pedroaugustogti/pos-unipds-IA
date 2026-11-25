@@ -177,7 +177,8 @@ py -3 1-agentic-architecture-orchestration\exemplos\tool_choice_intake.py
 
 | Path | O quê |
 |------|-------|
-| [claude-md-hierarchy/](./2-claude-code-configuration-workflows/exemplos/claude-md-hierarchy/) | Monorepo Acme: CLAUDE.md, `.claude/`, MCP, agents runtime |
+| [claude-md-hierarchy/](./2-claude-code-configuration-workflows/exemplos/claude-md-hierarchy/) | Claude Code (layout oficial): CLAUDE.md, `.claude/`, MCP, CI |
+| [messages-api-host/](./2-claude-code-configuration-workflows/exemplos/messages-api-host/) | Messages API: loop, policy, RBAC, `tool_choice` |
 
 ### D2 Tools / MCP (pasta 4) + D4 structured (pasta 3)
 

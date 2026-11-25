@@ -14,7 +14,7 @@ Receita na parede: nome, "use quando", ingredientes (tools), bancada separada (f
 | `disable-model-invocation: true` | So usuario `/nome` |
 | `allowed-tools` | Pre-aprovacao no turno |
 | `context: fork` | Isola contexto |
-| `agent` | Built-in: Explore / Plan / general-purpose (ver `docs/built-in-agents-models.md`) |
+| `agent` | Built-in: Explore / Plan / general-purpose (ver `docs/study/built-in-agents-models.md`) |
 | `paths` | So globs matching |
 | `$ARGUMENTS` | Args do slash |
 

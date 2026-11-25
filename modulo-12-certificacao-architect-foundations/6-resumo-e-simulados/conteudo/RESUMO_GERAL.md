@@ -109,7 +109,7 @@ Extras: `21b`–`24b` · `exemplos/grep_glob_client.py`
 | `model:` agent | `haiku`/`sonnet`/`opus`/`inherit` — override Explore = `.claude/agents/Explore.md` |
 | ≠ trocar modelo | Fix de CI/tool/context **não** é “usar Opus” |
 
-Extras: `31b`–`36b` · `exemplos/claude-md-hierarchy/` (`docs/built-in-agents-models.md`)
+Extras: `31b`–`36b` · `exemplos/claude-md-hierarchy/` · `exemplos/messages-api-host/`
 
 ---
 

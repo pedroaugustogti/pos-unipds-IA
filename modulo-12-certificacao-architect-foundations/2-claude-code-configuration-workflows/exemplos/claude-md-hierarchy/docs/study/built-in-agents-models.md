@@ -25,7 +25,7 @@ Override: subagent **com o mesmo nome** no project/user (ex. `.claude/agents/Exp
 | `inherit` | mesmo modelo da conversa pai |
 | `opusplan` | opus no plan → sonnet na execução (modo especial) |
 
-IDs versionados (`claude-sonnet-4-5-…`) = API host (`agents/runtime`), **não** frontmatter Claude Code.
+IDs versionados (`claude-sonnet-4-5-…`) = Messages API host (`../messages-api-host/`), **não** frontmatter Claude Code.
 
 ## Neste repo
 

@@ -1,0 +1,16 @@
+# runtime/ — host loop + gate (não guarda policy)
+
+| File | Role |
+|------|------|
+| `agent_loop.py` | `stop_reason` loop + `tool_choice` + `--role` |
+| `principal.py` | Sessão JWT-like (`Principal`) |
+| `hooks.py` | Gate: RBAC → refund policy |
+| `executors.py` | Tool implementations |
+| `demo_rbac_refund.py` | Casos reais roles × refund |
+
+Policy/RBAC: [`../policy/`](../policy/).
+
+```powershell
+py -3 agents/runtime/demo_rbac_refund.py
+py -3 agents/runtime/agent_loop.py --role support_l2
+```

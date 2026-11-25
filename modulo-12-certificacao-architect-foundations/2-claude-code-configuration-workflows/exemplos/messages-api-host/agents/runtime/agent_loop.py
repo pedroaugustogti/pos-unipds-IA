@@ -18,8 +18,10 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
+from agents.policy.roles import tools_for_role  # noqa: E402
 from agents.runtime.executors import EXECUTORS  # noqa: E402
 from agents.runtime.hooks import pre_tool_use, post_tool_use  # noqa: E402
+from agents.runtime.principal import get_principal, use_role  # noqa: E402
 from agents.tools.support_tools import SUPPORT_TOOLS  # noqa: E402
 
 CASE_FACTS = """CASE FACTS (do not summarize):
@@ -28,7 +30,14 @@ CASE_FACTS = """CASE FACTS (do not summarize):
 - requested_refund: 129.00
 - currency: USD
 - policy_auto_refund_limit: 100.00
+- actor_role: support_l2
 """
+
+
+def tools_for_current_principal() -> list[dict]:
+    """Least privilege: só schemas que o role pode ver."""
+    allowed = set(tools_for_role(get_principal().role))
+    return [t for t in SUPPORT_TOOLS if t["name"] in allowed]
 
 
 @dataclass
@@ -207,26 +216,37 @@ def api_create(
     client: Any,
     messages: list[dict[str, Any]],
     tool_choice: dict[str, Any],
+    tools: list[dict[str, Any]] | None = None,
 ) -> Any:
     return client.messages.create(
         model="claude-sonnet-4-5-20250929",
         max_tokens=2048,
         system=(
             "You are Acme support. Use tools. "
-            "Respect CASE FACTS. Refunds > 100 need human."
+            "Respect CASE FACTS. Refunds > 100 need human. "
+            f"Acting as role={get_principal().role}."
         ),
-        tools=SUPPORT_TOOLS,
+        tools=tools if tools is not None else tools_for_current_principal(),
         tool_choice=tool_choice,
         messages=messages,
     )
 
 
-def run_support_loop(*, live: bool = False, max_turns: int = 8) -> str:
+def run_support_loop(
+    *,
+    live: bool = False,
+    max_turns: int = 8,
+    role: str = "support_l2",
+) -> str:
     """
     tool_choice:
       turn 0 → {"type":"tool","name":"lookup_order"}  (intake obrigatório)
       depois → {"type":"auto"}
     """
+    principal = use_role(role)
+    hotset = tools_for_current_principal()
+    print(f"principal={principal.sub} role={principal.role} tools={[t['name'] for t in hotset]}")
+
     messages: list[dict[str, Any]] = [
         {"role": "user", "content": CASE_FACTS},
         {
@@ -254,7 +274,7 @@ def run_support_loop(*, live: bool = False, max_turns: int = 8) -> str:
         print(f"\n=== turn {turn} tool_choice={tool_choice} ===")
 
         if live and client is not None:
-            resp = api_create(client, messages, tool_choice)
+            resp = api_create(client, messages, tool_choice, tools=hotset)
             stop = resp.stop_reason
             content = resp.content
         else:
@@ -290,8 +310,14 @@ def run_support_loop(*, live: bool = False, max_turns: int = 8) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Acme support agent loop")
     parser.add_argument("--live", action="store_true", help="Call Anthropic API")
+    parser.add_argument(
+        "--role",
+        default="support_l2",
+        choices=["support_l1", "support_l2", "finance_approver", "readonly_bot"],
+        help="RBAC role for this session (default support_l2)",
+    )
     args = parser.parse_args()
-    run_support_loop(live=args.live)
+    run_support_loop(live=args.live, role=args.role)
 
 
 if __name__ == "__main__":

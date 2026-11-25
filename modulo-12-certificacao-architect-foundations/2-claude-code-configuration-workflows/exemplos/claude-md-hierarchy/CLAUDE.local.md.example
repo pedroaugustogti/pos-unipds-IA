@@ -1,0 +1,4 @@
+# Local overrides — copy to CLAUDE.local.md (gitignored)
+
+- Branch / sandbox URLs for this machine only
+- Prefer staging MCP, not production

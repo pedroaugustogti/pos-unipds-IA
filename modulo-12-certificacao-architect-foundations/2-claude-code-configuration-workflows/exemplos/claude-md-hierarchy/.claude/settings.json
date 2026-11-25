@@ -30,6 +30,7 @@
       "Agent(billing-explorer)",
       "Agent(code-reviewer)",
       "Skill(pr-summary)",
+      "Skill(billing-order-lookup)",
       "mcp__jira__*",
       "mcp__billing-api__lookup_order"
     ],
@@ -131,7 +132,7 @@
     ],
     "UserPromptExpansion": [
       {
-        "matcher": "ship-check|pr-summary",
+        "matcher": "ship-check|pr-summary|billing-order-lookup",
         "hooks": [
           {
             "type": "command",

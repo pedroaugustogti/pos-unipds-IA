@@ -1,46 +1,54 @@
-# Acme monorepo (simulação corporativa + gaps de prova D3)
+# Acme — projeto Claude Code (layout oficial)
+
+Espelho didático do [diretório `.claude`](https://code.claude.com/docs/en/claude-directory).
 
 ```text
-CLAUDE.md · AGENTS.md · CLAUDE.local.md · .mcp.json
+CLAUDE.md                 # instruções de projeto (+ @import)
+AGENTS.md                 # compartilhado (lido via @AGENTS.md)
+CLAUDE.local.md.example   # → copiar para CLAUDE.local.md (gitignored)
+.mcp.json                 # MCP do time
+.gitignore
+
 .claude/
-  agents/ skills/ commands/ rules/ hooks/ workflows/ output-styles/
-  skills/explore-area/     # agent: Explore + context: fork
-  agents/Explore.md        # override built-in → model: haiku
-  agents/{billing-explorer,code-reviewer,deep-refactor}.md  # inherit|sonnet|opus
-  rules/testing-files.md   # paths: **/*.test.ts
-.github/workflows/claude-pr-review.yml   # -p, json-schema, multi-pass
-ci/                      # prompts, schema, gate, PREV findings
-docs/claude-layers.md    # Managed → User → Project → Local → Directory
-docs/built-in-agents-models.md  # Explore/Plan/GP + aliases model:
-sessions/                # 01 --resume · 02 --fork-session · 03 manifest→resume
-agents/                  # API host (≠ .claude/agents)
-apps/ · mcp/ · docs/
+  settings.json           # permissions + hooks (enforced)
+  settings.local.json.example
+  agents/                 # subagents (*.md)
+  skills/<name>/SKILL.md
+  commands/*.md           # slash commands
+  rules/*.md              # rules (+ paths:)
+  hooks/                  # scripts Pre/PostToolUse…
+  output-styles/*.md
+  workflows/*.js          # dynamic workflows
+
+apps/                     # código do monorepo
+mcp/                      # servers referenciados por .mcp.json
+docs/                     # @import + study/
+ci/                       # prompts/schema do workflow GitHub
+.github/workflows/        # claude -p CI (prova 3.6)
 ```
 
-## Prova 3.6 (CI)
+**Não** vive aqui: host Messages API → [`../messages-api-host/`](../messages-api-host/).
 
-| Padrão | Onde |
-|--------|------|
-| `claude -p` | `.github/workflows/claude-pr-review.yml` |
-| `--output-format json` + `--json-schema` | mesmo workflow + `ci/finding-schema.json` |
-| PREV findings | `ci/PROMPT_*.md` + artifact Pass A → B |
-| Sessão nova | jobs `security` e `correctness` separados (sem `--resume`) |
-| Gate | `ci/gate_reviews.py` |
+## Mapa prova ↔ arquivos
 
-## Outros gaps cobertos
-
-| Padrão | Onde |
-|--------|------|
-| Path rule testes | `.claude/rules/testing-files.md` |
-| Explore + fork | `.claude/skills/explore-area/SKILL.md` |
-| `allowed-tools` skill | `.claude/skills/pr-summary/SKILL.md` |
-| `allowed-tools` command | `.claude/commands/ship-check.md` |
-| Built-in agents + `model:` | `docs/built-in-agents-models.md` + `.claude/agents/` |
-| User vs project | `docs/claude-layers.md` |
-| `--resume` / fork / manifest | `sessions/01-resume` · `02-fork` · `03-manifest` |
+| Tema | Onde |
+|------|------|
+| Hierarquia CLAUDE / layers | `CLAUDE.md`, `docs/study/claude-layers.md` |
+| Skills + `context: fork` + `allowed-tools` | `.claude/skills/` |
+| Skill + 1 MCP | `.claude/skills/billing-order-lookup/` → só `mcp__billing-api__lookup_order` |
+| Commands + `allowed-tools` | `.claude/commands/ship-check.md` |
+| Subagents + `model:` | `.claude/agents/` + `docs/study/built-in-agents-models.md` |
+| Path rules | `.claude/rules/testing-files.md` |
+| Permissions / hooks | `.claude/settings.json`, `.claude/hooks/` |
+| MCP | `.mcp.json`, `mcp/` |
+| CI `-p` / json-schema / PREV | `.github/workflows/` + `ci/` |
+| Sessions resume/fork/manifest | `docs/examples/sessions/` (estudo; não é surface do Code) |
 
 ```powershell
-py -3 agents/runtime/agent_loop.py
-py -3 ci/gate_reviews.py ci/sample-ok.json  # se criar fixture
-py -3 sessions/03-manifest/get_session_by_manifest.py sessions/03-manifest/sample-export/manifest.json
+# CI gate sample
+py -3 ci/gate_reviews.py ci/sample-ok.json
+
+# Sessions (estudo)
+py -3 docs/examples/sessions/03-manifest/get_session_by_manifest.py `
+  docs/examples/sessions/03-manifest/sample-export/manifest.json
 ```

@@ -9,8 +9,6 @@
 - Node 20, pnpm workspaces
 - Apps: `apps/billing`, `apps/web`
 - MCP: `.mcp.json` + `mcp/`
-- Support agents (API): `agents/`
-- Claude Code: `.claude/`
 
 ## Security
 

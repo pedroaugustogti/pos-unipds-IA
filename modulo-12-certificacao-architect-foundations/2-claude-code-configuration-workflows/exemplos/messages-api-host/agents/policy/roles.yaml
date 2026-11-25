@@ -1,0 +1,48 @@
+# RBAC Acme billing — ≠ .claude/settings.json permissions
+# Host injeta principal (JWT/session); gate consulta isto em PreToolUse.
+
+roles:
+  support_l1:
+    description: Triage / read-only money path. Can escalate, cannot create refunds.
+    permissions:
+      - orders:read
+      - refunds:escalate
+    tools:
+      - lookup_order
+      - escalate_to_human
+
+  support_l2:
+    description: Can start refunds; amount still gated by refund_v3 policy.
+    permissions:
+      - orders:read
+      - refunds:create
+      - refunds:escalate
+    tools:
+      - lookup_order
+      - process_refund
+      - escalate_to_human
+
+  finance_approver:
+    description: HITL approver after escalate; can create refunds post-review.
+    permissions:
+      - orders:read
+      - refunds:create
+      - refunds:approve_hitl
+      - refunds:escalate
+    tools:
+      - lookup_order
+      - process_refund
+      - escalate_to_human
+
+  readonly_bot:
+    description: Automation that may only look up orders.
+    permissions:
+      - orders:read
+    tools:
+      - lookup_order
+
+# Tool → permission required (least privilege)
+tool_permissions:
+  lookup_order: orders:read
+  process_refund: refunds:create
+  escalate_to_human: refunds:escalate

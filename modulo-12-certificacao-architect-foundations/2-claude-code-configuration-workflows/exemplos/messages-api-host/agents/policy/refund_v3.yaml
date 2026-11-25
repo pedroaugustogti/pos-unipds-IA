@@ -1,0 +1,15 @@
+# Policy (regra) — não executa sozinha. Gate = agents/runtime/hooks.py
+# SDK: hooks no host; business limits ficam em config/policy, não no loop.
+action: process_refund
+version: v3
+rules:
+  - if: amount_usd <= 100
+    then: auto_allow
+  - if: amount_usd > 100 and amount_usd <= 500
+    then: require_hitl
+  - if: amount_usd > 500
+    then: deny_agent_escalate_tier2
+constraints:
+  require_customer_verified: true
+  escalate_requires_reason: true
+  currency: USD
