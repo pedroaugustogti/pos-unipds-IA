@@ -38,7 +38,3 @@ Preservar fatos (CASE FACTS); escalate/ambiguity; erro entre agentes; codebase g
 - [ ] Triggers vs anti-triggers de escalate
 - [ ] Empty vs timeout na fala ao user
 - [ ] Provenance na síntese
-
-## Prova
-
-[`../prova/PROVA.md`](../prova/PROVA.md)

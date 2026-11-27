@@ -1,0 +1,81 @@
+# Registro de riscos ranqueado por exposição (D5 · 5.3)
+# exposure = probability(1-5) * impact(1-5) * reach(1-3); x1.25 se irreversível; x1.25 se silencioso.
+# reach: 1=usuário, 2=tenant, 3=todos os tenants.
+
+system: marketplace-seller-support-agent
+
+risks:
+  - id: R1
+    title: "Reembolso com entrada não confiável sem gate"
+    category: attack_surface
+    probability: 4
+    impact: 5
+    reach: 2
+    reversibility: irreversible
+    detectability: medium
+    current_control: "instrução no system prompt"
+    action: "HITL pré-execução > limite; limite determinístico por valor; allowlist de beneficiário"
+    owner: payments
+
+  - id: R2
+    title: "Loop agentic sem teto e sem quota por vendedor"
+    category: token_quota_exhaustion
+    probability: 3
+    impact: 4
+    reach: 3
+    reversibility: partial
+    detectability: low
+    current_control: none
+    action: "max_steps=12; max_tokens=50k/tarefa; budget diário por tenant; alerta 80%; timeouts"
+    owner: platform
+
+  - id: R3
+    title: "MCP de logística de terceiro com descrições de tools mutáveis"
+    category: supply_chain
+    probability: 2
+    impact: 5
+    reach: 3
+    reversibility: partial
+    detectability: low
+    current_control: none
+    action: "pin de versão/hash; revisão de descrições; sandbox; egress allowlist"
+    owner: security
+
+  - id: R4
+    title: "Skill da comunidade com scripts de rede"
+    category: supply_chain
+    probability: 2
+    impact: 4
+    reach: 3
+    reversibility: partial
+    detectability: low
+    current_control: "revisão ad hoc"
+    action: "internalizar/auditar SKILL.md e scripts; repositório interno; sem segredos no ambiente"
+    owner: security
+
+  - id: R5
+    title: "Alucinação de política de devolução"
+    category: failure_mode
+    probability: 4
+    impact: 2
+    reach: 2
+    reversibility: reversible
+    detectability: medium
+    current_control: "citação parcial"
+    action: "gate de groundedness + resposta 'não sei' + caso de regressão"
+    owner: ml
+
+  - id: R6
+    title: "Cobrança duplicada por retry"
+    category: failure_mode
+    probability: 3
+    impact: 4
+    reach: 1
+    reversibility: partial
+    detectability: high
+    current_control: "idempotency key"
+    action: "mantido; monitorar"
+    owner: payments
+
+# Prioridade = maior exposição SEM controle determinístico atual.
+# Scores base: R1=40 (50 com irreversível) · R2=36 · R3=30 · R4=24 · R5=16 · R6=12.

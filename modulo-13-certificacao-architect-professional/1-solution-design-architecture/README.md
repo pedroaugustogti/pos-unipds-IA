@@ -10,7 +10,6 @@
 
 - [`conteudo/ESTUDO.md`](./conteudo/ESTUDO.md) — índice D1 (objetivos 1.1–1.6)
 - [`conteudo/`](./conteudo/) — um arquivo por objetivo
-- [`exemplos/`](./exemplos/) — artefatos e código
-- [`prova/`](./prova/) — exercícios no formato da certificação
+- [`exemplos/`](./exemplos/) — casos corporativos e código
 
-Cenários típicos: contract assistant com residência de dados; escolha de superfície/runtime; orquestrador/subagente.
+Cenários típicos: contract assistant com residência de dados; escolha de superfície/runtime; orquestrador/subagente; matriz de delegação.

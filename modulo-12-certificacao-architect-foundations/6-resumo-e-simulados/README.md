@@ -9,7 +9,7 @@
 ## Pastas
 
 - [`conteudo/`](./conteudo/) — estudo pratico e cronograma do topico
-- [`prova/`](./prova/) — exercicios no formato da certificacao
+- [`conteudo/simulados/`](./conteudo/simulados/) — simulados 01–03 + gabaritos
 
 Cenarios relacionados: integracao de todos
 

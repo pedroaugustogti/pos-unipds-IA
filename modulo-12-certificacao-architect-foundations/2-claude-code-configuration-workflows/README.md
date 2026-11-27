@@ -10,7 +10,6 @@
 
 - [`conteudo/ESTUDO.md`](./conteudo/ESTUDO.md) — indice da trilha
 - [`conteudo/30-…` … `36-…`](./conteudo/) — um arquivo didatico+pratico por subtopico
-- [`prova/`](./prova/) — exercicios no formato da certificacao
 
 Cenarios relacionados: Code Generation with Claude Code, Claude Code for Continuous Integration, Developer Productivity with Claude
 

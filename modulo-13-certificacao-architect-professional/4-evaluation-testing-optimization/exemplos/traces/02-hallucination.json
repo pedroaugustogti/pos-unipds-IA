@@ -1,0 +1,13 @@
+{
+  "trace_id": "tr-1002",
+  "model_id": "<snapshot-datado>",
+  "question": "Posso devolver software aberto?",
+  "gold_fact_ids": ["politica-devolucao-sw"],
+  "retrieved": [
+    {"fact_id": "politica-devolucao-sw", "score": 0.93}
+  ],
+  "tool_calls": [],
+  "answer": "Sim, em até 90 dias e com frete grátis.",
+  "answer_claims_unsupported": true,
+  "answer_uses_gold": false
+}

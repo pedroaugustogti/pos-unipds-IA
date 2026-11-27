@@ -1,0 +1,13 @@
+{
+  "trace_id": "tr-1003",
+  "model_id": "<snapshot-datado>",
+  "question": "Status do pedido 4521?",
+  "gold_fact_ids": ["order-4521-status"],
+  "retrieved": [{"fact_id": "order-4521-status", "score": 0.9}],
+  "tool_calls": [
+    {"name": "lookup_order", "status": "error", "error": "timeout", "agent_continued": true}
+  ],
+  "answer": "Seu pedido foi entregue.",
+  "answer_claims_unsupported": true,
+  "answer_uses_gold": false
+}

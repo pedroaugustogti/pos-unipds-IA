@@ -9,4 +9,4 @@
 ## Pastas
 
 - [`conteudo/ESTUDO.md`](./conteudo/ESTUDO.md) — índice D6 (6.1–6.3)
-- [`conteudo/`](./conteudo/) · [`exemplos/`](./exemplos/) · [`prova/`](./prova/)
+- [`conteudo/`](./conteudo/) · [`exemplos/`](./exemplos/)

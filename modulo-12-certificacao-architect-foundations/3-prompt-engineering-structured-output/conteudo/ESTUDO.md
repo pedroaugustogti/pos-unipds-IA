@@ -41,7 +41,3 @@ Critérios explícitos + FP; few-shot; structured via tool/schema; validation-re
 - [ ] Nullable vs inventar campo
 - [ ] Sync vs batch
 - [ ] Multi-pass / nova instância
-
-## Prova
-
-[`../prova/PROVA.md`](../prova/PROVA.md)

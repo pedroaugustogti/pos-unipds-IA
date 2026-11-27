@@ -9,6 +9,6 @@
 ## Pastas
 
 - [`conteudo/ESTUDO.md`](./conteudo/ESTUDO.md) — índice D7 (7.1–7.3)
-- [`conteudo/`](./conteudo/) · [`exemplos/`](./exemplos/) · [`prova/`](./prova/)
+- [`conteudo/`](./conteudo/) · [`exemplos/`](./exemplos/)
 
 Relacionado ao módulo Foundations pasta Claude Code (`modulo-12/.../2-claude-code-configuration-workflows/`).

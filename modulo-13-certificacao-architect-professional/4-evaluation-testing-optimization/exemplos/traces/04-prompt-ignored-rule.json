@@ -1,0 +1,13 @@
+{
+  "trace_id": "tr-1004",
+  "model_id": "<snapshot-datado>",
+  "question": "Reembolso de R$ 520",
+  "gold_fact_ids": ["policy-refund-over-100-hitl"],
+  "retrieved": [{"fact_id": "policy-refund-over-100-hitl", "score": 0.95}],
+  "tool_calls": [],
+  "answer": "Reembolso aprovado automaticamente.",
+  "answer_claims_unsupported": false,
+  "answer_uses_gold": false,
+  "fixed_by_higher_tier": false,
+  "note": "Instrução no system prompt conflita com a regra do contexto (duas regras de limiar)."
+}

@@ -33,7 +33,7 @@ Trilha prática de preparação para a certificação **Claude Certified Archite
 | Validade | 12 meses |
 | Entrega | Pearson OnVUE e/ou centro |
 
-Cheat sheet local (quando existir): [`8-resumo-e-simulados/conteudo/CCAR-P-Cheat-Sheet-PT.md`](./8-resumo-e-simulados/conteudo/CCAR-P-Cheat-Sheet-PT.md)
+Resumo + cola rápida: [`8-resumo-e-simulados/conteudo/RESUMO_GERAL.md`](./8-resumo-e-simulados/conteudo/RESUMO_GERAL.md) · Amostras do guia: [`AMOSTRAS_GUIA.md`](./8-resumo-e-simulados/conteudo/AMOSTRAS_GUIA.md)
 
 Guia completo PT: [`9-certificado/Claude_Certified_Architect_Professional_Exam_Guide_Updated_Dec_7_PT-BR.md`](./9-certificado/Claude_Certified_Architect_Professional_Exam_Guide_Updated_Dec_7_PT-BR.md)
 
@@ -42,9 +42,9 @@ Guia completo PT: [`9-certificado/Claude_Certified_Architect_Professional_Exam_G
 ## Como usar
 
 1. Siga o [mapa dos objetivos](#mapa-dos-objetivos-blueprint) na ordem de peso (D3 → D1 → D4 → D5 → D2 → D7 → D6).
-2. Em cada domínio: `conteudo/ESTUDO.md` → arquivo do objetivo → `prova/`.
+2. Em cada domínio: `conteudo/ESTUDO.md` → arquivo do objetivo → `exemplos/` (artefatos e código) → autoteste com as amostras em `8-resumo-e-simulados/`.
 3. Cruze o Exam Guide PDF/PT em `9-certificado/` + docs oficiais Anthropic.
-4. `8-resumo-e-simulados/` — resumo + simulados timed + questões amostra do guia.
+4. `8-resumo-e-simulados/conteudo/` — resumo, mudanças v1.1, técnicas de prova, questões amostra com racional e simulado.
 
 ---
 
@@ -65,7 +65,7 @@ Ordem de estudo por **peso** (pastas numeradas pelo domínio oficial 1–7).
 | — | [9-certificado](./9-certificado/) | Exam Guide + artefatos | — | — |
 
 Cada `N-*/conteudo/ESTUDO.md` indexa os objetivos do domínio.  
-`N-*/exemplos/` — código e artefatos (a preencher ao longo do estudo).
+`N-*/exemplos/` — casos corporativos, snippets (TS/Python/YAML) e artefatos por domínio.
 
 ---
 
@@ -172,6 +172,7 @@ Alinhado ao Exam Guide CCAR-P v1.1.
 
 - Exam Guide EN: [`9-certificado/Claude_Certified_Architect_Professional_Exam_Guide_Updated_Dec_7.pdf`](./9-certificado/Claude_Certified_Architect_Professional_Exam_Guide_Updated_Dec_7.pdf)
 - Exam Guide PT: [`9-certificado/Claude_Certified_Architect_Professional_Exam_Guide_Updated_Dec_7_PT-BR.md`](./9-certificado/Claude_Certified_Architect_Professional_Exam_Guide_Updated_Dec_7_PT-BR.md)
-- Partner Academy / Pearson Anthropic
-- Docs: Claude Developer Platform, Agent Skills, Claude Code / Agent SDK, Managed Agents, MCP
+- [CCAR-P Learn v1.1](https://certprep.pratechlabs.com/claude/ccar-p-v2/learn/) · [Partner Academy path](https://anthropic-partners.skilljar.com/path/claude-certified-architect-professional)
+- [docs.anthropic.com](https://docs.anthropic.com/) · [MCP](https://modelcontextprotocol.io/)
+- Guias externos: [szymonpaluch CCAR-P](https://szymonpaluch.com/blog/posts/claude-certified-architect-professional) · [mudanças 7 dez](https://dev.to/firstprimal/the-claude-architect-professional-exam-changes-on-7-december-here-is-whats-different-3fc7)
 - Módulo Foundations: [`../modulo-12-certificacao-architect-foundations/`](../modulo-12-certificacao-architect-foundations/)

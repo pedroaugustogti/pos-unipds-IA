@@ -1,0 +1,46 @@
+# Política HITL (D5 · 5.4) — Amostra 3 do Exam Guide
+# Critério: reversibilidade + stakes. NÃO: todo tool call, confiança do modelo, sentimento.
+
+agent: account-operations
+default: auto
+
+steps:
+  - {n: 1, tool: read_request,            effect: none,      gate: false}
+  - {n: 2, tool: lookup_account,          effect: none,      gate: false}
+  - {n: 3, tool: draft_plan,              effect: internal,  gate: false}
+  - n: 4
+    tool: update_contacts
+    effect: mutable_reversible
+    gate: false
+    controls: [audit_log_before_value, one_click_revert]
+  - n: 5
+    tool: change_billing_plan
+    effect: immediate_prorated_charge     # irreversível pelo agente
+    gate: true
+    gate_type: pre_execution
+    approver_role: billing_ops
+    show_to_approver: [account_id, old_plan, new_plan, prorated_amount, requester, request_id]
+    bind_approval_to: sha256(tool+args)   # execução só com args idênticos
+    timeout_s: 900
+    on_timeout: reject_and_notify
+    idempotency_key: "{request_id}:plan"
+  - n: 6
+    tool: send_confirmation_email
+    effect: external_communication
+    gate: false
+    controls: ["recipient == account.registered_email", "no_attachments"]
+
+never_gate_on:
+  - every_tool_call
+  - model_self_reported_confidence
+  - user_sentiment
+  - plan_review_only        # gate no plano não cobre a execução
+
+post_hoc:
+  sampled_review_pct: 5     # detecta drift/abuso; NÃO substitui o gate do passo 5
+  alerts: [email_to_unregistered_recipient, billing_change_without_approval]
+
+metrics:
+  approval_queue_p95_min: 15
+  unapproved_billing_changes: 0
+  request_cycle_time_p50_min: 10

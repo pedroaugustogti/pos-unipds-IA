@@ -1,0 +1,44 @@
+{
+  "$comment": "Distribuir via MDM/GPO/Ansible. Linux: /etc/claude-code/managed-settings.json | macOS: /Library/Application Support/ClaudeCode/ | Windows: C:\\ProgramData\\ClaudeCode\\. Confirmar chaves na doc atual.",
+  "permissions": {
+    "deny": [
+      "Read(./.env*)",
+      "Read(**/*.pem)",
+      "Read(~/.ssh/**)",
+      "Bash(rm -rf:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push origin main:*)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "strictKnownMarketplaces": [
+    { "source": "github", "repo": "acme/claude-marketplace" }
+  ],
+  "enabledPlugins": {
+    "acme-dev-workflow@acme-marketplace": true
+  },
+  "allowManagedHooksOnly": false,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "/opt/acme/claude/hooks/pretooluse-guard.py" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          { "type": "command", "command": "/opt/acme/claude/hooks/audit-log.sh" }
+        ]
+      }
+    ]
+  },
+  "env": {
+    "DISABLE_TELEMETRY": "1"
+  }
+}

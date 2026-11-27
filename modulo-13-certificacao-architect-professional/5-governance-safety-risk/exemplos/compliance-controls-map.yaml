@@ -1,0 +1,50 @@
+# Mapa obrigação -> controle arquitetural -> evidência (D5 · 5.5)
+# v1.1: não nomear leis; descrever a obrigação em linguagem de negócio e o controle que a satisfaz.
+
+workload: policy-analysis-agent (dados de saúde, múltiplas corretoras)
+
+controls:
+  - obligation: "Dados de entrada não podem sair do perímetro da nuvem da empresa na UE"
+    control: residency_surface
+    implementation:
+      - "Claude via hyperscaler em região UE já atestada (Bedrock/Vertex/Foundry conforme contrato)"
+      - "Egress deny-all exceto endpoint regional do provedor"
+    tradeoffs: ["features beta podem atrasar vs API first-party", "loop/estado sob responsabilidade da equipe"]
+    evidence: [infra_as_code_state, provider_attestations, network_policy]
+    not_satisfied_by: [zero_data_retention, encryption_only, replicating_data_to_allowed_region]
+
+  - obligation: "Nenhum prompt/resposta pode ser retido pelo provedor"
+    control: zero_data_retention
+    implementation:
+      - "ZDR (acordo por organização) na superfície escolhida"
+      - "Logs próprios só com conteúdo redigido, TTL 7d"
+    evidence: [contract, logging_policy]
+    note: "ZDR trata retenção, não local de processamento"
+
+  - obligation: "Dados pessoais devem ser minimizados antes de chegar ao modelo"
+    control: pii_detect_redact
+    implementation:
+      - "Detectar (regex + NER); tokenizar <CPF_1>; mapa em cofre fora do modelo"
+      - "Re-hidratar só no sistema autorizado"
+    evidence: [pii_recall_test_report, redaction_logs]
+
+  - obligation: "Todo acesso a registro sensível deve ser rastreável"
+    control: audit_logging
+    fields: [ts, user_id, tenant_id, tool, record_id, input_hash, decision, approver]
+    implementation: ["armazenamento imutável (WORM)", "retenção definida pelo negócio", "alertas de acesso anômalo"]
+    evidence: [immutability_config, sample_audit_queries]
+
+  - obligation: "Corretoras não podem ver dados umas das outras"
+    control: tenant_isolation
+    implementation:
+      - "tenant_id forçado no servidor em todo retrieval (não no prompt)"
+      - "índices/namespaces separados para clientes de alto isolamento"
+      - "credenciais escopadas por tenant; autorização do usuário final nas tools"
+      - "prefixos de cache sem dados de outros tenants"
+    tests: ["suite cross-tenant adversarial no CI (falha = bloqueia release)"]
+    evidence: [ci_report, access_policy]
+
+  - obligation: "Titular pode pedir exclusão de seus dados"
+    control: deletion_workflow
+    implementation: ["armazenamento próprio com chave de titular", "TTL e exclusão em vetores/logs", "procedimento testado"]
+    evidence: [runbook, deletion_test_log]

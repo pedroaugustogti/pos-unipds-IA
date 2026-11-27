@@ -9,4 +9,5 @@
 ## Pastas
 
 - [`conteudo/ESTUDO.md`](./conteudo/ESTUDO.md) — índice D2 (2.1–2.6)
-- [`conteudo/`](./conteudo/) · [`exemplos/`](./exemplos/) · [`prova/`](./prova/)
+- [`conteudo/`](./conteudo/) — um arquivo por objetivo
+- [`exemplos/`](./exemplos/) — casos corporativos e código

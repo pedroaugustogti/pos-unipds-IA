@@ -1,0 +1,15 @@
+{
+  "trace_id": "tr-1005",
+  "model_id": "<snapshot-datado>",
+  "question": "Compare contratos A e B apenas cláusulas pós-2024",
+  "gold_fact_ids": ["clausula-2025-a", "clausula-2025-b"],
+  "retrieved": [
+    {"fact_id": "clausula-2025-a", "score": 0.88},
+    {"fact_id": "clausula-2025-b", "score": 0.86}
+  ],
+  "tool_calls": [],
+  "subagent_brief_missing": ["filtro pós-2024", "formato de retorno"],
+  "answer": "Comparação inclui cláusulas de 2019.",
+  "answer_claims_unsupported": false,
+  "answer_uses_gold": true
+}

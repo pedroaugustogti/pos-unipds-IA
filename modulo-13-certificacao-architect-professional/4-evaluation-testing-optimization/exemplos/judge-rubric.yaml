@@ -1,0 +1,61 @@
+# Rubrica de LLM-as-judge (D4 · 4.3)
+# Princípios: 1 critério por chamada, escala curta/discreta, raciocínio antes da nota,
+# âncoras, ignorar verbosidade, judge de família diferente do avaliado, versão pinada.
+
+judge:
+  model: "<id-datado-pinado>"        # nunca alias móvel (drift)
+  family_must_differ_from_candidate: true
+  temperature: 0
+  hide_candidate_identity: true       # self-preference
+  pairwise:
+    both_orders: true                 # position bias
+    count_win_only_if_consistent: true
+
+criteria:
+  - id: required_fields_coverage
+    question: "O resumo contém os 5 campos obrigatórios corretos?"
+    scale:
+      0: "2 ou mais campos ausentes/incorretos"
+      1: "1 campo ausente/incorreto"
+      2: "todos os campos presentes e corretos"
+    instructions: |
+      Avalie SOMENTE cobertura e correção dos campos: cliente, motivo, ação, prazo, sentimento.
+      NÃO considere comprimento, tom ou formatação. Resposta longa não ganha pontos extras.
+      Raciocine em <thinking>; responda apenas <score>0|1|2</score> ao final.
+    reference: "{{gold_summary}}"
+    anchors:
+      - score: 2
+        example: "Cliente: Ana. Motivo: cobrança duplicada. Ação: estorno. Prazo: 5 dias úteis. Sentimento: neutro."
+      - score: 1
+        example: "Cliente: Ana. Motivo: cobrança duplicada. Ação: estorno. Sentimento: neutro."
+      - score: 0
+        example: "A cliente ligou muito chateada e a conversa foi longa e detalhada."
+
+  - id: groundedness
+    question: "Toda afirmação está sustentada pela transcrição?"
+    scale: {0: "há afirmação inventada", 1: "tudo sustentado"}
+    instructions: |
+      Liste cada afirmação e cite o trecho da transcrição que a sustenta. Se não houver trecho, score 0.
+      Raciocine em <thinking>; responda <score>0|1</score>.
+
+anti_bias_penalties:
+  verbosity: "conteúdo irrelevante não soma; > 120 palavras sem campo novo => -1 em 'concisão' (critério separado)"
+  formatting: "ignorar markdown/negrito/listas"
+
+calibration:
+  human_labeled_cases: 150
+  raters_per_case: 2
+  min_inter_rater_agreement: 0.75     # se humanos não concordam, a rubrica é ambígua
+  min_judge_human_agreement: 0.80     # (ex.: Cohen's kappa ou % de acordo)
+  validate_on: separate_set           # nunca calibrar e validar no mesmo conjunto
+
+drift_monitoring:
+  anchor_set_size: 30
+  rerun: weekly_and_on_judge_version_change
+  alert_if_agreement_below: 0.80
+  continuous_human_sample_pct: 3
+
+when_not_to_use_judge:
+  - "JSON válido / schema"
+  - "ID existe / tool correta chamada"
+  - "teste unitário passa"

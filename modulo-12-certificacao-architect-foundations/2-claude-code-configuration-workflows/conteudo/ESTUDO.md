@@ -46,7 +46,3 @@ CLAUDE.md hierarquia; skills/commands; path rules; plan vs direct; refinamento; 
 - [ ] `context: fork` quando faz sentido
 - [ ] Plan vs direct com 2 exemplos
 - [ ] CI: `-p` + least privilege secrets
-
-## Prova
-
-[`../prova/PROVA.md`](../prova/PROVA.md)

@@ -1,0 +1,7 @@
+{
+  "name": "acme-dev-workflow",
+  "version": "1.4.0",
+  "description": "Workflow padrao de desenvolvimento assistido por Claude Code (Acme)",
+  "author": { "name": "Acme Platform Engineering" },
+  "license": "Proprietary"
+}

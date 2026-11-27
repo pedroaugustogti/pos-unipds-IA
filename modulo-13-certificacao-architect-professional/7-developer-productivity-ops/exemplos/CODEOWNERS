@@ -1,0 +1,14 @@
+# T3: guardrails e política — nunca auto-merge
+/.claude/**              @zafir/security
+/managed-settings/**     @zafir/security
+/.github/workflows/**    @zafir/platform @zafir/security
+
+# T2: auth, pagamentos, dados, infra
+/auth/**                 @zafir/security
+/payments/**             @zafir/payments @zafir/security
+/infra/**                @zafir/platform @zafir/security
+/db/migrations/**        @zafir/data @zafir/security
+
+# T0/T1: padrão
+/docs/**                 @zafir/engineering
+*                        @zafir/engineering

@@ -49,7 +49,3 @@ Loop com `stop_reason`; hub-spoke; spawn + contexto; enforcement/HITL; hooks Pre
 - [ ] Briefing de spawn completo
 - [ ] PreToolUse vs prompt
 - [ ] Resume vs fork vs fresh
-
-## Prova
-
-[`../prova/PROVA.md`](../prova/PROVA.md)

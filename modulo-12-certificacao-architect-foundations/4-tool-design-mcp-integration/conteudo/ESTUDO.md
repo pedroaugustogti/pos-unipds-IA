@@ -44,7 +44,3 @@ Descriptions/boundaries; erros estruturados; distribuição + `tool_choice`; MCP
 - [ ] 4 categorias de erro
 - [ ] tool_choice cases
 - [ ] Grep vs Glob vs Edit
-
-## Prova
-
-[`../prova/PROVA.md`](../prova/PROVA.md)

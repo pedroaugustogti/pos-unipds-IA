@@ -10,7 +10,6 @@
 
 - [`conteudo/ESTUDO.md`](./conteudo/ESTUDO.md) — indice da trilha
 - [`conteudo/21-…` … `26-…`](./conteudo/) — um arquivo didatico+pratico por subtopico
-- [`prova/`](./prova/) — exercicios no formato da certificacao
 
 Cenarios relacionados: Customer Support Resolution Agent, Multi-Agent Research System, Developer Productivity with Claude
 

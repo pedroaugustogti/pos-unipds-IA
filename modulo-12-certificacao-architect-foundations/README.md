@@ -34,7 +34,7 @@ Cheat sheet local: [`6-resumo-e-simulados/conteudo/CCAR-F-Cheat-Sheet-PT.md`](./
 ## Como usar
 
 1. Siga o [mapa dos 30 tasks](#mapa-dos-30-tasks) na ordem de peso (D1 → D5).
-2. Em cada domínio: `conteudo/ESTUDO.md` → arquivo da task → extra `*b-cenarios-*` → `prova/`.
+2. Em cada domínio: `conteudo/ESTUDO.md` → arquivo da task → extra `*b-cenarios-*` → `exemplos/`; simulados em `6-resumo-e-simulados/conteudo/simulados/`.
 3. Antes dos simulados: [revisão de cenários](#revisão--cenários-b--e-exemplos).
 4. Cruze CertPrep learn + Exam Guide PDF (Partner Academy).
 5. `6-resumo-e-simulados/` — resumo + 3 simulados timed.

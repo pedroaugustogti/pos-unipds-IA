@@ -1,0 +1,21 @@
+{
+  "$comment": ".claude/settings.json do repositorio (versionado). Complementa managed; nao pode afrouxar deny central.",
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Read(src/**)",
+      "Bash(npm run test:*)",
+      "Bash(npm run lint:*)",
+      "Bash(git diff:*)",
+      "Bash(git status:*)"
+    ],
+    "ask": ["Bash(git commit:*)"],
+    "deny": ["Bash(git push:*)", "Read(./secrets/**)"]
+  },
+  "extraKnownMarketplaces": {
+    "acme-marketplace": { "source": { "source": "github", "repo": "acme/claude-marketplace" } }
+  },
+  "enabledPlugins": {
+    "acme-dev-workflow@acme-marketplace": true
+  }
+}

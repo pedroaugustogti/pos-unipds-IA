@@ -191,7 +191,7 @@ Extra: `43b` · liga `tool_choice_intake.py`
 | 20 | Simulado 03 |
 | 21 | Só gaps; Exam Guide oficial |
 
-Simulados: [`../prova/`](../prova/)
+Simulados: [`./simulados/`](./simulados/) (SIMULADO_01–03 + gabaritos)
 
 ---
 

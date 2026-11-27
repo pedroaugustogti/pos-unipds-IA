@@ -8,11 +8,11 @@
 
 ## Pastas
 
-- [`conteudo/`](./conteudo/) — resumo + cheat sheet + amostras do guia
-- [`prova/`](./prova/) — simulados timed
+- [`conteudo/`](./conteudo/) — resumo (mudanças v1.1, técnicas, cola rápida), amostras do guia com racional e simulado
 
 ## Ordem sugerida
 
-1. [`conteudo/RESUMO_GERAL.md`](./conteudo/RESUMO_GERAL.md)
-2. Questões amostra do Exam Guide (gabaritos A/B/B)
-3. Simulados em [`prova/`](./prova/)
+1. [`conteudo/RESUMO_GERAL.md`](./conteudo/RESUMO_GERAL.md) — formato v1.1, pesos, estratégia e cola
+2. [`conteudo/AMOSTRAS_GUIA.md`](./conteudo/AMOSTRAS_GUIA.md) — amostras do guia (gabaritos A/B/B) + racional
+3. [`conteudo/SIMULADO_01.md`](./conteudo/SIMULADO_01.md) — simulado cronometrado
+4. Artefatos práticos em `../6-stakeholder-lifecycle/exemplos/` e `../7-developer-productivity-ops/exemplos/`

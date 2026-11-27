@@ -1,0 +1,16 @@
+{
+  "trace_id": "tr-1001",
+  "model_id": "<snapshot-datado>",
+  "question": "Qual o desconto para distribuidores Gold?",
+  "rewritten_query": "desconto distribuidores",
+  "gold_fact_ids": ["tabela-2025-gold"],
+  "retrieved": [
+    {"fact_id": "tabela-2023-gold", "score": 0.81, "stale": true},
+    {"fact_id": "tabela-2023-silver", "score": 0.77, "stale": true},
+    {"fact_id": "faq-geral", "score": 0.52}
+  ],
+  "tool_calls": [],
+  "answer": "O desconto Gold é de 15%.",
+  "answer_claims_unsupported": false,
+  "answer_uses_gold": false
+}

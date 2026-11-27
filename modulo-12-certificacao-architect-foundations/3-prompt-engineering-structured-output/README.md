@@ -10,7 +10,6 @@
 
 - [`conteudo/ESTUDO.md`](./conteudo/ESTUDO.md) — indice da trilha
 - [`conteudo/41-…` … `47-…`](./conteudo/) — um arquivo didatico+pratico por subtopico
-- [`prova/`](./prova/) — exercicios no formato da certificacao
 
 Cenarios relacionados: Structured Data Extraction, Claude Code for Continuous Integration, Customer Support Resolution Agent
 

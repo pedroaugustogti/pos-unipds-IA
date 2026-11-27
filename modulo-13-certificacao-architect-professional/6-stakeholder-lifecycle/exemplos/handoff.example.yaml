@@ -1,0 +1,41 @@
+service: assistente-sinistros
+owner: ops-seguros@aurora.example
+on_call: pagerduty:aurora-claude-l1
+model:
+  id: claude-snapshot-pinado
+  deprecation_review: "2027-03-01"
+assumptions:
+  - id: A1
+    text: "pico <= 120 req/min"
+    signal: "alert:rpm_gt_100"
+    runbook: runbooks/429.md
+  - id: A2
+    text: "documento <= 80 paginas"
+    signal: "metric:input_tokens_p99"
+    runbook: runbooks/contexto-grande.md
+dependencies:
+  - name: mcp-apolices
+    owner: time-core-seguros
+    sla: "99.5%"
+    fallback: "modo consulta manual"
+  - name: indice-vetorial
+    owner: plataforma-dados
+    sla: "99.9%"
+    fallback: "busca por palavra-chave"
+alerts:
+  - name: groundedness_drop
+    threshold: "< 0.95 por 30 min"
+    runbook: runbooks/qualidade.md
+    owner: ops-seguros
+  - name: cost_budget_80pct
+    threshold: "80% do budget mensal"
+    runbook: runbooks/custo.md
+    owner: finops
+  - name: rate_limit_429
+    threshold: "> 5% por 5 min"
+    runbook: runbooks/429.md
+    owner: ops-seguros
+kill_switch: "flag AGENT_ENABLED=false (modo manual documentado)"
+evals:
+  golden_set: evals/golden_v12.jsonl
+  cadence: "a cada release + semanal"

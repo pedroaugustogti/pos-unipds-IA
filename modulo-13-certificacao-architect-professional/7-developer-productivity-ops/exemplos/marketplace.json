@@ -1,0 +1,12 @@
+{
+  "name": "acme-marketplace",
+  "owner": { "name": "Acme Platform Engineering", "email": "platform@acme.example" },
+  "plugins": [
+    {
+      "name": "acme-dev-workflow",
+      "source": "./claude-plugin",
+      "description": "Review, release notes, convencoes de API, subagent de seguranca e hook de auditoria",
+      "version": "1.4.0"
+    }
+  ]
+}

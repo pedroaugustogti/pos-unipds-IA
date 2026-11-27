@@ -1,0 +1,62 @@
+# Plano de migração de versão de modelo (D4 · 4.7)
+# IDs abaixo são placeholders: use os IDs datados e as datas de retirada da página oficial
+# "Model deprecations" da Anthropic (ou do provedor Bedrock/Vertex/Foundry).
+
+workload: returns-classifier
+owner: platform-ai@empresa.example
+
+inventory:
+  config_key: CLASSIFIER_MODEL_ID       # ID só em config, nunca hardcoded
+  environments: [dev, staging, prod]
+
+current:
+  model: "<snapshot-datado-atual>"      # PIN: nunca alias móvel
+  retirement_date: "2027-04-30"
+candidate:
+  model: "<snapshot-datado-candidato>"
+
+timeline:
+  internal_deadline: "2027-03-15"       # folga >= 6 semanas antes da retirada
+  freeze_changes_from: "2027-03-01"
+
+decision_matrix:
+  pin:          "estável + janela disponível; agendar migração"
+  retune:       "regressão localizada em formato/instrução; ajustar no TUNE e validar no TEST"
+  re_baseline:  "distribuição de saída/custo/latência mudou; métricas antigas não comparáveis"
+  defer:        "regressão em safety/segurança sem fix, SE houver janela; senão mitigar"
+
+evaluation:
+  sets: {tune: 600, test: 300, regression_incidents: 40}
+  trials_per_case: 3
+  paired_comparison: true
+  gates:
+    quality_vs_baseline_pp: ">= -1.0"
+    slice_floor: ">= 0.88"
+    parse_error_rate: "<= 0.005"
+    safety_violation_rate: "<= baseline"
+    injection_block_rate: "== 1.0"
+    cost_per_task: "<= 1.25x baseline"
+    p95_seconds: "<= 15"
+
+regression_checklist:
+  - instruction_following_and_output_format
+  - verbosity_and_truncation_and_parsers
+  - tool_selection_and_arguments
+  - tokens_per_task_and_pricing
+  - ttft_and_throughput
+  - supported_parameters
+  - safety_and_over_refusal
+  - cache_invalidation_expected
+
+rollout:
+  - {stage: shadow,  duration: 7d,  traffic: "0% (mirror)"}
+  - {stage: canary,  duration: 3d,  traffic: "10%"}
+  - {stage: ramp,    duration: 3d,  traffic: "50%"}
+  - {stage: full,    traffic: "100%"}
+  rollback: "repin <snapshot-datado-atual> via config; sem deploy de código"
+  alarms: [error_rate_by_model_id, cost_per_task_by_model_id, parse_error_rate, cache_hit_rate]
+
+after_migration:
+  - re_baseline_metrics_and_budgets
+  - update_ADR_and_runbook
+  - archive_old_baseline_with_model_id
