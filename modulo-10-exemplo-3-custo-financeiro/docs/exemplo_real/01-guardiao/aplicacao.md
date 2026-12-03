@@ -17,5 +17,5 @@ Contexto não é ordem: [`aplicacao.md`](../../../../modulo-10-exemplo-2-seguran
 | Rodar de novo “até passar” sem teto | **Não** |
 | HITL e teto de tentativa entram no orçamento do ticket | **Sim** |
 
-M8: [`modulo-8-exemplo-pratico-guardiao-familia-agents`](../../../../modulo-8-exemplo-pratico-guardiao-familia-agents/)  
+M8: [`modulo-08-exemplo-pratico-guardiao-familia-agents`](../../../../modulo-08-exemplo-pratico-guardiao-familia-agents/)  
 Aula: [`../`](../../../) · Relatório: [`RELATORIO_DIDATICO_AULA.md`](../../exemplo_aula/RELATORIO_DIDATICO_AULA.md)

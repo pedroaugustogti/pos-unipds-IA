@@ -14,5 +14,5 @@ O estudo de caso pergunta quem responde. No Guardião a resposta é o papel huma
 | O agente publica porque o modelo “aceitou” | **Não** |
 | Ação irreversível espera o humano do papel | **Sim** |
 
-M8: [`modulo-8-exemplo-pratico-guardiao-familia-agents`](../../../../modulo-8-exemplo-pratico-guardiao-familia-agents/)  
+M8: [`modulo-08-exemplo-pratico-guardiao-familia-agents`](../../../../modulo-08-exemplo-pratico-guardiao-familia-agents/)  
 Aula: [`../`](../../../) · Relatório: [`RELATORIO_DIDATICO_AULA.md`](../../exemplo_aula/RELATORIO_DIDATICO_AULA.md)

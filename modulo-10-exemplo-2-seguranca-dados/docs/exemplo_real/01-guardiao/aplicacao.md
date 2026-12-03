@@ -16,5 +16,5 @@ Responsabilidade do ato: [`aplicacao.md`](../../../../modulo-10-exemplo-1-aspect
 | Texto recuperado pode mudar a skill | **Não** |
 | Chunk é dado; instrução só vem do papel | **Sim** |
 
-M8: [`modulo-8-exemplo-pratico-guardiao-familia-agents`](../../../../modulo-8-exemplo-pratico-guardiao-familia-agents/)  
+M8: [`modulo-08-exemplo-pratico-guardiao-familia-agents`](../../../../modulo-08-exemplo-pratico-guardiao-familia-agents/)  
 Aula: [`../`](../../../) · Relatório: [`RELATORIO_DIDATICO_AULA.md`](../../exemplo_aula/RELATORIO_DIDATICO_AULA.md)

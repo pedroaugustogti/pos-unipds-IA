@@ -1,75 +1,98 @@
 {
-  "mcpServers": {
-    "ciphersuite-mcp": {
-      "command": "cmd",
-      "args": [
-        "/c",
-        "modulo-3-exemplo-5-server-mcp\\ciphersuite-mcp.cmd"
-      ]
-    },
-    "customers-mcp": {
-      "command": "cmd",
-      "args": [
-        "/c",
-        "modulo-3-exemplo-6-mcp-integration-api\\customers-mcp.cmd"
-      ]
-    },
-    "customers-mcp-public": {
-      "command": "node",
-      "args": [
-        "modulo-3-exemplo-8-publish-mcp/scripts/start-public-mcp.mjs"
-      ],
-      "env": {
-        "NODE_OPTIONS": "--use-system-ca"
-      }
-    },
-    "customers-secure-mcp": {
-      "command": "cmd",
-      "args": [
-        "/c",
-        "modulo-3-exemplo-7-security-auth-mcp\\customers-secure-mcp.cmd"
-      ]
-    },
-    "angular-cli-pix-app": {
-      "command": "cmd",
-      "args": [
-        "/c",
-        "cd /d modulo-5-exemplo-2-prototyping-ui\\app && npx -y @angular/cli mcp"
-      ]
-    },
-    "nx-mcp": {
-      "command": "node",
-      "args": [
-        "modulo-5-exemplo-3-openspec-cfp/cfp-platform/node_modules/nx-mcp/main.js",
-        "modulo-5-exemplo-3-openspec-cfp/cfp-platform"
-      ]
-    },
-    "playwright-test-cfp": {
-      "command": "cmd",
-      "args": [
-        "/c",
-        "cd /d modulo-5-exemplo-3-openspec-cfp\\cfp-platform && npx playwright run-test-mcp-server --config frontend-e2e/playwright.config.ts"
-      ]
-    },
-    "github-cli": {
-      "command": "powershell",
-      "args": [
-        "-NoProfile",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        "${workspaceFolder}/.cursor/github-mcp.ps1"
-      ]
-    },
-    "guardiao-familia-agents": {
-      "command": "cmd",
-      "args": [
-        "/c",
-        "modulo-8-exemplo-pratico-guardiao-familia-agents\\agents\\00-orchestration\\guardiao_mcp\\guardiao-mcp.cmd"
-      ],
-      "env": {
-        "PYTHONUTF8": "1"
-      }
-    }
-  }
+    "mcpServers":  {
+                       "angular-cli-capstone":  {
+                                                    "args":  [
+                                                                 "-y",
+                                                                 "@angular/cli",
+                                                                 "mcp"
+                                                             ],
+                                                    "command":  "npx",
+                                                    "cwd":  "C:\\Users\\Pedro Augusto\\Documents\\pos-unipds-IA\\modulo-11-exemplo-pratico-automacao-capstone\\workspace\\capstone-project-ai-researcher\\apps\\web"
+                                                },
+                       "angular-cli-pix-app":  {
+                                                   "command":  "cmd",
+                                                   "args":  [
+                                                                "/c",
+                                                                "cd /d modulo-05-exemplo-2-prototyping-ui\\app \u0026\u0026 npx -y @angular/cli mcp"
+                                                            ]
+                                               },
+                       "ciphersuite-mcp":  {
+                                               "command":  "cmd",
+                                               "args":  [
+                                                            "/c",
+                                                            "modulo-03-exemplo-5-server-mcp\\ciphersuite-mcp.cmd"
+                                                        ]
+                                           },
+                       "customers-mcp":  {
+                                             "command":  "cmd",
+                                             "args":  [
+                                                          "/c",
+                                                          "modulo-03-exemplo-6-mcp-integration-api\\customers-mcp.cmd"
+                                                      ]
+                                         },
+                       "customers-mcp-public":  {
+                                                    "command":  "node",
+                                                    "args":  [
+                                                                 "modulo-03-exemplo-8-publish-mcp/scripts/start-public-mcp.mjs"
+                                                             ],
+                                                    "env":  {
+                                                                "NODE_OPTIONS":  "--use-system-ca"
+                                                            }
+                                                },
+                       "customers-secure-mcp":  {
+                                                    "command":  "cmd",
+                                                    "args":  [
+                                                                 "/c",
+                                                                 "modulo-03-exemplo-7-security-auth-mcp\\customers-secure-mcp.cmd"
+                                                             ]
+                                                },
+                       "github-cli":  {
+                                          "command":  "powershell",
+                                          "args":  [
+                                                       "-NoProfile",
+                                                       "-ExecutionPolicy",
+                                                       "Bypass",
+                                                       "-File",
+                                                       "${workspaceFolder}/.cursor/github-mcp.ps1"
+                                                   ]
+                                      },
+                       "guardiao-familia-agents":  {
+                                                       "command":  "cmd",
+                                                       "args":  [
+                                                                    "/c",
+                                                                    "modulo-08-exemplo-pratico-guardiao-familia-agents\\agents\\00-orchestration\\guardiao_mcp\\guardiao-mcp.cmd"
+                                                                ],
+                                                       "env":  {
+                                                                   "PYTHONUTF8":  "1"
+                                                               }
+                                                   },
+                       "langfuse-docs":  {
+                                             "url":  "https://langfuse.com/api/mcp"
+                                         },
+                       "nx-mcp":  {
+                                      "command":  "node",
+                                      "args":  [
+                                                   "modulo-05-exemplo-3-openspec-cfp/cfp-platform/node_modules/nx-mcp/main.js",
+                                                   "modulo-05-exemplo-3-openspec-cfp/cfp-platform"
+                                               ]
+                                  },
+                       "playwright-capstone":  {
+                                                   "args":  [
+                                                                "-y",
+                                                                "@playwright/mcp@latest",
+                                                                "--isolated",
+                                                                "--save-session",
+                                                                "--output-dir",
+                                                                "C:\\Users\\Pedro Augusto\\Documents\\pos-unipds-IA\\modulo-11-exemplo-pratico-automacao-capstone\\.playwright-mcp"
+                                                            ],
+                                                   "command":  "npx"
+                                               },
+                       "playwright-test-cfp":  {
+                                                   "command":  "cmd",
+                                                   "args":  [
+                                                                "/c",
+                                                                "cd /d modulo-05-exemplo-3-openspec-cfp\\cfp-platform \u0026\u0026 npx playwright run-test-mcp-server --config frontend-e2e/playwright.config.ts"
+                                                            ]
+                                               }
+                   }
 }

@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: modulo-8-exemplo-pratico-guardiao-familia-agents
+        working-directory: modulo-08-exemplo-pratico-guardiao-familia-agents
     steps:
       - uses: actions/checkout@v4
 
@@ -79,6 +79,6 @@ jobs:
         with:
           name: guardiao-observability
           path: |
-            modulo-8-exemplo-pratico-guardiao-familia-agents/crew/output/observability/snapshot.json
-            modulo-8-exemplo-pratico-guardiao-familia-agents/crew/output/worker_jobs.json
+            modulo-08-exemplo-pratico-guardiao-familia-agents/crew/output/observability/snapshot.json
+            modulo-08-exemplo-pratico-guardiao-familia-agents/crew/output/worker_jobs.json
           if-no-files-found: ignore

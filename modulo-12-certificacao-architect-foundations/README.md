@@ -41,7 +41,7 @@ Cheat sheet local: [`6-resumo-e-simulados/conteudo/CCAR-F-Cheat-Sheet-PT.md`](./
 
 ```bash
 # Delivery (se aplicável)
-cd modulo-4-exemplo-1-agente-ia-contratos/runtime
+cd modulo-04-exemplo-1-agente-ia-contratos/runtime
 python run_delivery_modulo12.py
 ```
 

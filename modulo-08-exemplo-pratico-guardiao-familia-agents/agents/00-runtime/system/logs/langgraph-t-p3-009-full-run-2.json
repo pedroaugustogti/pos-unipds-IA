@@ -1,0 +1,119 @@
+python : HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+No C:\Users\pedro\AppData\Local\Temp\ps-script-3ce3ba18-be9c-43e1-9642-d80444bba409.ps1:122 caractere:130
++ ... estration"; python scripts/langgraph/langgraph_run.py --task T-P3-009 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (HTTP Request: P...TTP/1.1 200 OK":String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+{
+  "ok": true,
+  "task_id": "T-P3-009",
+  "mode": "live",
+  "board_status": "In Code Review",
+  "done": null,
+  "hitl_pending": false,
+  "steps": 49,
+  "decision": {
+    "next_event": "approve_review",
+    "summary": "A implementa\u00e7\u00e3o da sauda\u00e7\u00e3o din\u00e2mica por hor\u00e1rio no cabe\u00e7alho do Child home est\u00e1 adequada e n\u00e3o apresenta riscos cr\u00edticos.",
+    "rationale": "approve",
+    "confidence": 0.9,
+    "needs_human": false
+  },
+  "review": {
+    "verdict": "approve",
+    "findings": [],
+    "summary": "A implementa\u00e7\u00e3o da sauda\u00e7\u00e3o din\u00e2mica por hor\u00e1rio no cabe\u00e7alho do Child home est\u00e1 adequada e n\u00e3o apresenta riscos cr\u00edticos.",
+    "confidence": 0.9,
+    "needs_human": false
+  },
+  "model_tier": {
+    "tier": "low",
+    "model": "openai/gpt-4o-mini",
+    "purpose": "review"
+  },
+  "messages": [
+    "route: status=Ready for Test creator=frontend-mobile repo=guardiao-familia-child",
+    "context: ci=green",
+    "wait_ci: green ok (live) -> decide/start_test",
+    "decide: start_test conf=0.90 | model=openai/gpt-4o-mini in=332 out=93 total=425",
+    "apply: start_test -> In Test agent=qa-gate dry=False ok=False | model=openai/gpt-4o-mini in=332 out=93 total=425",
+    "route: status=In Test creator=frontend-mobile repo=guardiao-familia-child",
+    "context: ci=green",
+    "qa: test_failed_bug | model=openai/gpt-4o-mini in=60 out=51 total=111",
+    "apply: test_failed_bug -> In Progress agent=qa-gate dry=False ok=True | model=openai/gpt-4o-mini in=60 out=51 total=111",
+    "route: status=In Progress creator=frontend-mobile repo=guardiao-familia-child",
+    "context: ci=green",
+    "implement: Na task T-P3-009, implementei uma sauda\u00e7\u00e3o din\u00e2mica no cabe\u00e7alho da tela inicial | model=openai/gpt-4o-mini in=60 out=96 total=156",
+    "apply: open_pr -> Ready for Code Review agent=frontend-mobile dry=False ok=True | model=openai/gpt-4o-mini in=60 out=96 total=156",
+    "route: status=Ready for Code Review creator=frontend-mobile repo=guardiao-familia-child",
+    "context: ci=pending",
+    "decide: start_review conf=0.90 | model=openai/gpt-4o-mini in=333 out=91 total=424",
+    "apply: start_review -> In Code Review agent=frontend-mobile-reviewer dry=False ok=True | model=openai/gpt-4o-mini in=333 out=91 total=424",
+    "route: status=In Code Review creator=frontend-mobile repo=guardiao-familia-child",
+    "context: ci=pending",
+    "review: approve agent=frontend-mobile-reviewer | model=openai/gpt-4o-mini in=232 out=65 total=297",
+    "apply: approve_review -> In Code Review agent=frontend-mobile-reviewer dry=False ok=True | model=openai/gpt-4o-mini in=232 out=65 total=297",
+    "route: status=In Code Review creator=frontend-mobile repo=guardiao-familia-child",
+    "context: ci=pending",
+    "review: approve agent=frontend-mobile-reviewer | model=openai/gpt-4o-mini in=232 out=67 total=299",
+    "apply: approve_review -> In Code Review agent=frontend-mobile-reviewer dry=False ok=True | model=openai/gpt-4o-mini in=232 out=67 total=299",
+    "route: status=In Code Review creator=frontend-mobile repo=guardiao-familia-child",
+    "context: ci=pending",
+    "review: approve agent=frontend-mobile-reviewer | model=openai/gpt-4o-mini in=232 out=64 total=296",
+    "apply: approve_review -> In Code Review agent=frontend-mobile-reviewer dry=False ok=True | model=openai/gpt-4o-mini in=232 out=64 total=296",
+    "route: status=In Code Review creator=frontend-mobile repo=guardiao-familia-child",
+    "context: ci=pending",
+    "review: approve agent=frontend-mobile-reviewer | model=openai/gpt-4o-mini in=232 out=70 total=302",
+    "apply: approve_review -> In Code Review agent=frontend-mobile-reviewer dry=False ok=True | model=openai/gpt-4o-mini in=232 out=70 total=302",
+    "route: status=In Code Review creator=frontend-mobile repo=guardiao-familia-child",
+    "context: ci=pending",
+    "review: approve agent=frontend-mobile-reviewer | model=openai/gpt-4o-mini in=232 out=62 total=294",
+    "apply: approve_review -> In Code Review agent=frontend-mobile-reviewer dry=False ok=True | model=openai/gpt-4o-mini in=232 out=62 total=294",
+    "route: status=In Code Review creator=frontend-mobile repo=guardiao-familia-child",
+    "context: ci=pending",
+    "review: approve agent=frontend-mobile-reviewer | model=openai/gpt-4o-mini in=232 out=47 total=279",
+    "apply: approve_review -> In Code Review agent=frontend-mobile-reviewer dry=False ok=True | model=openai/gpt-4o-mini in=232 out=47 total=279",
+    "route: status=In Code Review creator=frontend-mobile repo=guardiao-familia-child",
+    "context: ci=pending",
+    "review: approve agent=frontend-mobile-reviewer | model=openai/gpt-4o-mini in=232 out=67 total=299",
+    "apply: approve_review -> In Code Review agent=frontend-mobile-reviewer dry=False ok=True | model=openai/gpt-4o-mini in=232 out=67 total=299",
+    "route: status=In Code Review creator=frontend-mobile repo=guardiao-familia-child",
+    "context: ci=pending",
+    "review: approve agent=frontend-mobile-reviewer | model=openai/gpt-4o-mini in=232 out=47 total=279",
+    "apply: approve_review -> In Code Review agent=frontend-mobile-reviewer dry=False ok=True | model=openai/gpt-4o-mini in=232 out=47 total=279"
+  ],
+  "token_usage": {
+    "input_tokens": 2641,
+    "output_tokens": 820,
+    "total_tokens": 3461,
+    "calls": 12,
+    "by_model": {
+      "openai/gpt-4o-mini": {
+        "calls": 12,
+        "total_tokens": 3461
+      }
+    }
+  },
+  "langsmith": {
+    "enabled": true,
+    "project": "guardiao-familia-agents",
+    "package_ok": true,
+    "error": null
+  },
+  "persist_path": "C:\\Users\\pedro\\Documents\\pos-unipds\\pos-unipds-IA\\modulo-08-exemplo-pratico-guardiao-familia-agents\\agents\\00-runtime\\output\\T-P3-009\\frontend-mobile-(2)\\langgraph-run.json",
+  "error": null,
+  "react_trace_len": 49,
+  "partial": true
+}

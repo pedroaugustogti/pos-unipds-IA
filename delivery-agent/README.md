@@ -2,7 +2,7 @@
 
 Agente de entrega do repositório **pos-unipds-IA** — compara UNIPDS vs local, baixa base da próxima aula, cria pasta `modulo-X-exemplo-Y`, customiza READMEs e prepara commit (sem PR).
 
-**Runtime:** [`modulo-4-exemplo-1-agente-ia-contratos/runtime/`](../modulo-4-exemplo-1-agente-ia-contratos/runtime/)
+**Runtime:** [`modulo-04-exemplo-1-agente-ia-contratos/runtime/`](../modulo-04-exemplo-1-agente-ia-contratos/runtime/)
 
 ## Estrutura
 
@@ -23,7 +23,7 @@ delivery-agent/
 ## Como executar
 
 ```bash
-cd modulo-4-exemplo-1-agente-ia-contratos/runtime
+cd modulo-04-exemplo-1-agente-ia-contratos/runtime
 python main.py validar --agente ../../delivery-agent
 python main.py rodar --agente ../../delivery-agent --entrada "modulo 5: preparar proxima aula"
 ```
@@ -31,7 +31,7 @@ python main.py rodar --agente ../../delivery-agent --entrada "modulo 5: preparar
 ### Orquestração direta (sem LLM)
 
 ```bash
-cd modulo-4-exemplo-1-agente-ia-contratos/runtime
+cd modulo-04-exemplo-1-agente-ia-contratos/runtime
 python run_delivery_modulo5.py    # módulo 5
 python run_delivery_modulo6.py  # módulo 6 (Nexus AI-Ops)
 python run_delivery_modulo7.py  # módulo 7 M01
@@ -49,4 +49,4 @@ python run_delivery_proxima_aula.py  # módulo 4 (padrão)
 
 ## Origem
 
-Customização da Opção C do [Módulo 4 — Exemplo 1](../modulo-4-exemplo-1-agente-ia-contratos/) (contratos de agente UNIPDS).
+Customização da Opção C do [Módulo 4 — Exemplo 1](../modulo-04-exemplo-1-agente-ia-contratos/) (contratos de agente UNIPDS).
