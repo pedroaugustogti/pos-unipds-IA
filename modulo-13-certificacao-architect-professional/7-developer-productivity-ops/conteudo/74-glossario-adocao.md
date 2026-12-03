@@ -1,4 +1,4 @@
-# Glossário — Claude Code, adoção e termos que confundem (CCAR-P)
+# 7.4 — Glossário de adoção (Claude Code / CCAR-P)
 
 > Foco: vocabulário de **D7** (e cruzamentos) que a prova usa de um jeito e o dia a dia de infra/CI usa de outro.  
 > Regra de ouro: se a questão fala *chat / champions / Skills / stall / repository-aware*, leia **adoção de ferramenta pelos devs**, não deploy do app.

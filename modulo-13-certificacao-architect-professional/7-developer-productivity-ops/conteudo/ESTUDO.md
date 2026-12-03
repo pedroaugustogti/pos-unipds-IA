@@ -25,7 +25,7 @@ Empacotar, configurar e governar Claude Code / Agent SDK para times e CI com **g
 
 ## Glossário (adoção × CI)
 
-Termos que confundem (*rollout, chat, stall, ship, Skills, champions*): [`GLOSSARIO-D7-ADOCAO.md`](./GLOSSARIO-D7-ADOCAO.md).
+Termos que confundem (*rollout, chat, stall, ship, Skills, champions*): [`74-glossario-adocao.md`](./74-glossario-adocao.md).
 
 ## Cola rápida
 

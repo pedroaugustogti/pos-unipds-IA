@@ -1,14 +1,12 @@
 # POS — Engenharia de IA Aplicada
 
-Repositório com **exemplos práticos** da pós-graduação **Engenharia de IA Aplicada (UNIPDS)**: modelos em JavaScript/TypeScript, LLMs, **LangGraph**, embeddings, **Neo4j**, **RAG**, **MCP** e **Agent Skills** no Cursor.
+Repositório com exemplos práticos da pós-graduação **Engenharia de IA Aplicada (UNIPDS)**.
 
-Cada pasta `modulo-X-exemplo-Y-*` segue um **padrão didático** nos `README.md`: objetivo da atividade, passo a passo, critérios de sucesso e relação com o módulo. 
-
-O [`delivery-agent/`](./delivery-agent/) na raiz automatiza a preparação da próxima aula (comparar UNIPDS, scaffold, READMEs e commit).
-
----
+A trilha percorre fundamentos de ML e LLMs em JavaScript/TypeScript, embeddings, Neo4j e RAG; agentes com LangGraph, memória e guardrails; MCP e Agent Skills; UI/UX com Angular, OpenSpec, Cypress e Playwright; AI-Ops com CrewAI; gestão de projetos assistida por IA; arquitetura AI-First e multi-agent; fine-tuning e avaliação de modelos; segurança e governança; projeto integrador (capstone) com RAG e observabilidade; e preparação para as certificações **Claude Certified Architect — Foundations (CCAR-F)** e **Professional (CCAR-P)**.
 
 ## Módulo 1 — Fundamentos de IA e LLMs
+
+**Docente:** [Erick Wendel](https://unipds.com.br/org-pos-ia/) · [GitHub](https://github.com/ErickWendel)
 
 **O que você aprende:** partir do zero com ML no Node.js, consumir LLMs locais e na nuvem, gerar **embeddings** e montar pipelines de **busca semântica** e **RAG** com grafo.
 
@@ -28,6 +26,8 @@ O [`delivery-agent/`](./delivery-agent/) na raiz automatiza a preparação da pr
 
 ## Módulo 2 — LangGraph e agentes
 
+**Docente:** [Erick Wendel](https://unipds.com.br/org-pos-ia/) · [GitHub](https://github.com/ErickWendel)
+
 **O que você aprende:** construir **agentes com estado**, memória persistente, guardrails, consultas em grafo e análise multimodal de documentos.
 
 | Exemplo | Pasta | Principais aprendizados |
@@ -43,6 +43,8 @@ O [`delivery-agent/`](./delivery-agent/) na raiz automatiza a preparação da pr
 ---
 
 ## Módulo 3 — MCP na prática
+
+**Docente:** [Erick Wendel](https://unipds.com.br/org-pos-ia/) · API de referência: [nodejs-fastify-mongodb-crud](https://github.com/ErickWendel/nodejs-fastify-mongodb-crud)
 
 **O que você aprende:** conectar agentes a ferramentas externas via **Model Context Protocol (MCP)**, criar servidores, integrar APIs legadas e aplicar **autenticação e rate limiting**.
 
@@ -119,11 +121,13 @@ Detalhes da integração (camadas, diagrama, troubleshooting): [`modulo-3-exempl
 
 ## Módulo 4 — Agentes autônomos
 
-**O que você aprende:** definir agentes por **contratos** (YAML em Markdown), runtime Python com ciclo perceber→planejar→agir→avaliar, e automação de entrega (commit/push) com comparação ao repositório oficial UNIPDS.
+**Docente:** [Weslley Araújo](https://weslley.io) · [GitHub `wellwelwel`](https://github.com/wellwelwel) (autor principal do material oficial de agentes)
+
+**O que você aprende:** definir agentes por **contratos** (YAML em Markdown), runtime Python com ciclo perceber→planejar→agir→avaliar, padrões cognitivos (ReAct, Plan-Execute, Reflection), adapters e evals.
 
 | Exemplo | Pasta | Principais aprendizados |
 |---------|-------|-------------------------|
-| 1 | [`modulo-4-exemplo-1-agente-ia-contratos`](./modulo-4-exemplo-1-agente-ia-contratos/) | **Contratos de agente** (`agent.md`, `skills.md`, `rules.md`); runtime Python; [`delivery-agent`](./delivery-agent/) na raiz compara UNIPDS vs repo local, sugere próximo `modulo-X-exemplo-Y` e prepara **commit** (sem PR) |
+| 1 | [`modulo-4-exemplo-1-agente-ia-contratos`](./modulo-4-exemplo-1-agente-ia-contratos/) | **Contratos de agente** (`agent.md`, `skills.md`, `rules.md`); runtime Python com ciclo perceber→planejar→agir→avaliar |
 | 2 | [`modulo-4-exemplo-2-runtime`](./modulo-4-exemplo-2-runtime/) | **Por dentro do runtime** — 6 módulos Python (`contratos`, `ciclo`, `planejador`, `ferramentas`, `executor`, `telemetria`); trace → código; `monitor-agent` com telemetria completa |
 | 3 | [`modulo-4-exemplo-3-observabilidade`](./modulo-4-exemplo-3-observabilidade/) | **Observabilidade em 4 níveis** — `trace-analyzer`, comando `analisar`, `analise-agente.md`; planejador `auto`/`llm`; ferramentas determinísticas |
 | 4 | [`modulo-4-exemplo-4-tipos-agentes-e-projetos`](./modulo-4-exemplo-4-tipos-agentes-e-projetos/) | **Tipos de agente** — `backlog-decomposer` (`goal_oriented`), modos `interactive` / `autonomous`, contract-driven development ([aula06 UNIPDS](https://github.com/unipds-engenharia-de-ia-aplicada/engenharia-de-software-com-ia-aplicada/tree/main/modulo04-agentes-autonomos/aula06-tipos-agentes-e-projetos)) |
@@ -137,11 +141,13 @@ Detalhes da integração (camadas, diagrama, troubleshooting): [`modulo-3-exempl
 | 12 | [`modulo-4-exemplo-12-embeddings-reflexao-evolutiva`](./modulo-4-exemplo-12-embeddings-reflexao-evolutiva/) | **Embeddings Reflexao Evolutiva** — `embedding_adapter.py` (indexar/buscar/reindexar), memória contextual via OpenRouter, `reflection.md` + `reflection_store/`, lazy reindex; validação local com SQLite (`validar_execucao_embeddings.py`, sim ≥ 0,7) ([aula14 UNIPDS](https://github.com/unipds-engenharia-de-ia-aplicada/engenharia-de-software-com-ia-aplicada/tree/main/modulo04-agentes-autonomos/aula14-embeddings-reflexao-evolutiva)) |
 | 13 | [`modulo-4-exemplo-13-evals-memoria`](./modulo-4-exemplo-13-evals-memoria/) | **Evals de memória** — `memory_eval.py`, `MEMORY_DISABLED=1`, dataset `memory_impact_cases.json`, 6 métricas, comparação com vs sem memória; **fechamento da Unidade 4** ([aula15 UNIPDS](https://github.com/unipds-engenharia-de-ia-aplicada/engenharia-de-software-com-ia-aplicada/tree/main/modulo04-agentes-autonomos/aula15-evals-memoria)) |
 
-**Competências do módulo:** agentes orientados a contratos; planejamento com LLM (OpenRouter); ferramentas reais (git + GitHub API); governança de entrega sem abrir PR automaticamente; **observabilidade** (trace, KPIs, análise automatizada); **tipos de agente** (task_based, interactive, goal_oriented, autonomous) e decomposição de backlog; **arquiteturas cognitivas** (ReAct, Plan-Execute, Reflection); **evals** mensuráveis; **padrão Adapter** (REST, database, MCP declarados no contrato, secrets no `.env`).
+**Competências do módulo:** agentes orientados a contratos; planejamento com LLM (OpenRouter); ferramentas reais (git + GitHub API); **observabilidade** (trace, KPIs, análise automatizada); **tipos de agente** (task_based, interactive, goal_oriented, autonomous) e decomposição de backlog; **arquiteturas cognitivas** (ReAct, Plan-Execute, Reflection); **evals** mensuráveis; **padrão Adapter** (REST, database, MCP declarados no contrato, secrets no `.env`).
 
 ---
 
 ## Módulo 5 — Ferramentas de IA para UI e UX
+
+**Docente:** [Álvaro Camillo](https://www.linkedin.com/in/alvarocamillont) (GDE Angular · disciplina *AI Tools for UX and UI*)
 
 **O que você aprende:** aplicar IA como camada de engenharia no ciclo de produto — refinamento de requisitos, prototipação, OpenSpec spec-driven, Cypress E2E, Playwright MCP e **Genkit Flows + Zod** em produto Angular.
 
@@ -160,6 +166,8 @@ Detalhes da integração (camadas, diagrama, troubleshooting): [`modulo-3-exempl
 
 ## Módulo 6 — AI-Ops e Engenharia Agêntica (Nexus)
 
+**Docente:** [Camilla Martins](https://unipds.com.br/org-pos-ia/) (GDE Cloud · slides do Nexus: *Professora: Camilla Martins*)
+
 **O que você aprende:** aplicar agentes CrewAI em operações de plataforma — compliance, IaC, Kubernetes, troubleshooting, DevSecOps, FinOps e orquestração hierárquica de incidentes.
 
 | Exemplo | Pasta | Principais aprendizados |
@@ -171,6 +179,8 @@ Detalhes da integração (camadas, diagrama, troubleshooting): [`modulo-3-exempl
 ---
 
 ## Módulo 7 — Ferramentas de IA para Gestão de Projetos (RouteWise)
+
+**Docente:** [Ahirton Lopes](https://unipds.com.br/org-pos-ia/) · **PM AI Toolkit** ([resumo da disciplina](./modulo-7-exemplo-1-planejamento-e-escopo/docs/RESUMO_PROXIMA_AULA.md))
 
 **O que você aprende:** aplicar IA no ciclo de gestão de projetos — de transcrições de discovery a backlog estruturado no Jira, priorização, cronograma, estimativas, riscos, reuniões, status reports, governança e portfolio/OKRs. Caso de estudo: **RouteWise** (gestão de frota logística).
 
@@ -191,6 +201,8 @@ Exemplo prático Guardião Família: [`modulo-7-exemplo-pratico-guardiao-familia
 
 ## Módulo 8 — Arquitetura de Sistemas com IA (TrialForge)
 
+**Docente:** [Ahirton Lopes](https://unipds.com.br/org-pos-ia/) · **AI Architecture Toolkit** (canvases e checklists do módulo)
+
 **O que você aprende:** projetar arquiteturas **AI-First** de ponta a ponta — do canvas de decisão à implementação de agentes únicos, sistemas multi-agent, padrões específicos (gateway, RAG, HITL) e stack **enterprise** (tiering, eval gates, guardrails, observabilidade). Caso de estudo: **TrialForge**.
 
 | Exemplo | Pasta | Principais aprendizados |
@@ -204,11 +216,13 @@ Exemplo prático Guardião Família: [`modulo-7-exemplo-pratico-guardiao-familia
 
 **Competências do módulo:** decisão arquitetural AI-First; prototipação de agentes ReAct; orquestração multi-agent; gateway e padrões RAG/HITL; tiering de modelos; eval gates e guardrails; observabilidade e deployment enterprise.
 
-Relatórios didáticos: cada exemplo em `docs/RELATORIO_DIDATICO_AULA.md` · Scaffold via [`run_delivery_modulo8.py`](./modulo-4-exemplo-1-agente-ia-contratos/runtime/run_delivery_modulo8.py)
+Relatórios didáticos: cada exemplo em `docs/RELATORIO_DIDATICO_AULA.md`.
 
 ---
 
 ## Módulo 9 — Processamento de Dados e Fine-Tuning (Amplitude Seguros)
+
+**Docente:** [Ahirton Lopes](https://unipds.com.br/org-pos-ia/) · **Fine-Tuning Toolkit** (companions, model cards e Colabs do módulo)
 
 **O que você aprende:** decidir **quando fine-tunar**, preparar datasets com privacidade, treinar via API e **LoRA/PEFT**, avaliar modelos (harness, A/B, NPV) e fechar o ciclo com o **projeto final Amplitude Seguros**. No Guardião Família o veredito é **RAG + prompt**; o fine-tuning prático ficou no dataset da aula.
 
@@ -225,11 +239,11 @@ Relatórios didáticos: cada exemplo em `docs/RELATORIO_DIDATICO_AULA.md` · Sca
 
 **Feitos:** cada `docs/exemplo_real/` separa aula e Guardião (`01-guardiao/`, e no Ex.2/Ex.3 também corpus, Appium, Amplitude e evidência). O job publicado está em `gs://fine-tuning-via-api-amplitude/m3-amplitude-auto-saude-200.jsonl` (base `gemini-2.5-flash`, 3 épocas). A chave da conta de serviço fica fora do Git.
 
-Scaffold via [`run_delivery_modulo9.py`](./modulo-4-exemplo-1-agente-ia-contratos/runtime/run_delivery_modulo9.py)
-
 ---
 
 ## Módulo 10 — Segurança e Governança em IA
+
+**Docente:** [Jéssica Costa](https://unipds.com.br/org-pos-ia/) · material oficial: [commit `Modulo/seguranca governanca`](https://github.com/unipds-engenharia-de-ia-aplicada/engenharia-de-software-com-ia-aplicada/commits?author=JessicaIta) (`JessicaIta`)
 
 **O que você aprende:** responsabilidade humana em sistemas de IA, segurança de dados e o custo de operar, falhar e governar.
 
@@ -241,11 +255,11 @@ Scaffold via [`run_delivery_modulo9.py`](./modulo-4-exemplo-1-agente-ia-contrato
 
 **Competências do módulo:** aspectos humanos e éticos; segurança de dados; prompt injection; custo de operar e governar IA.
 
-Scaffold via [`run_delivery_modulo10.py`](./modulo-4-exemplo-1-agente-ia-contratos/runtime/run_delivery_modulo10.py)
-
 ---
 
 ## Módulo 11 — Projeto Integrador (Capstone AI Researcher)
+
+**Docente / mentoria:** [Álvaro Camillo](https://www.linkedin.com/in/alvarocamillont) (Capstone no programa UNIPDS) · repos: [fork](https://github.com/pedroaugustogti/capstone-project-ai-researcher) · [upstream](https://github.com/unipds-engenharia-de-ia-aplicada/capstone-project-ai-researcher)
 
 **O que você aprende:** construir ponta a ponta o **AI Researcher** — chatbot de investimentos com RAG CVM, julgamento de contexto, fallback web, MCP, frontend Angular e observabilidade no GCP.
 
@@ -264,75 +278,122 @@ Scaffold via [`run_delivery_modulo10.py`](./modulo-4-exemplo-1-agente-ia-contrat
 
 **Competências do módulo:** RAG corretivo; pgvector/HNSW; LangGraph.js; MCP; Cloud Run + WIF; frontend com streaming; observabilidade e custo.
 
-Scaffold via [`run_delivery_modulo11.py`](./modulo-4-exemplo-1-agente-ia-contratos/runtime/run_delivery_modulo11.py) · Automação: [`modulo-11-exemplo-pratico-automacao-capstone`](./modulo-11-exemplo-pratico-automacao-capstone/)
+Automação e evidências do capstone: [`modulo-11-exemplo-pratico-automacao-capstone`](./modulo-11-exemplo-pratico-automacao-capstone/).
+
+---
+
+## Módulo 12 — Claude Certified Architect Foundations (CCAR-F)
+
+**Docente UNIPDS:** não aplicável — trilha de preparação para certificação **Anthropic** (estudo independente neste repo).  
+**Referências:** [Partner Academy / Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification) · [CertPrep CCAR-F](https://certprep.pratechlabs.com/claude/ccar-f/learn/)
+
+**O que você aprende:** preparar a certificação **CCAR-F** com foco em arquitetura agentic, Claude Code, prompt engineering, design de tools/MCP e gestão de contexto/confiabilidade.
+
+| Domínio | Pasta | Principais aprendizados |
+|---------|-------|-------------------------|
+| D1 Agentic Architecture & Orchestration | [`1-agentic-architecture-orchestration`](./modulo-12-certificacao-architect-foundations/1-agentic-architecture-orchestration/) | Agent loop, orquestração hub-spoke, subagentes, HITL, hooks do Agent SDK, decomposição, sessões |
+| D3 Claude Code Configuration & Workflows | [`2-claude-code-configuration-workflows`](./modulo-12-certificacao-architect-foundations/2-claude-code-configuration-workflows/) | CLAUDE.md, permissões, Skills, hooks, CI/headless, workflows no repositório |
+| D4 Prompt Engineering & Structured Output | [`3-prompt-engineering-structured-output`](./modulo-12-certificacao-architect-foundations/3-prompt-engineering-structured-output/) | Técnicas de prompt, saídas estruturadas, tool_choice, consistência |
+| D2 Tool Design & MCP Integration | [`4-tool-design-mcp-integration`](./modulo-12-certificacao-architect-foundations/4-tool-design-mcp-integration/) | Schemas de tools, least privilege, MCP client/server, autenticação |
+| D5 Context Management & Reliability | [`5-context-management-reliability`](./modulo-12-certificacao-architect-foundations/5-context-management-reliability/) | Janela de contexto, caching, retries/backoff, falhas e degradação |
+| Resumo e simulados | [`6-resumo-e-simulados`](./modulo-12-certificacao-architect-foundations/6-resumo-e-simulados/) | Cheat sheet, revisão e simulados cronometrados |
+| Certificado | [`7-certificado`](./modulo-12-certificacao-architect-foundations/7-certificado/) | Credencial CCAR-F (PDF / artefatos) |
+
+**Competências do módulo:** projetar e operar agentes Claude em produção na profundidade Foundations; cruzar Exam Guide / Partner Academy com exercícios locais.
+
+---
+
+## Módulo 13 — Claude Certified Architect Professional (CCAR-P)
+
+**Docente UNIPDS:** não aplicável — trilha de preparação para certificação **Anthropic** (estudo independente neste repo).  
+**Referências:** Exam Guide em [`9-certificado/`](./modulo-13-certificacao-architect-professional/9-certificado/) · [CertPrep CCAR-P](https://certprep.pratechlabs.com/claude/ccar-p/learn/)
+
+**O que você aprende:** preparar a certificação **CCAR-P** (arquiteto) — desenho de solução, modelos/prompt/contexto, integração, evals, governança, stakeholders e produtividade com Claude Code/Agent SDK.
+
+| Domínio | Pasta | Principais aprendizados |
+|---------|-------|-------------------------|
+| D1 Solution Design & Architecture | [`1-solution-design-architecture`](./modulo-13-certificacao-architect-professional/1-solution-design-architecture/) | Delegação Claude/humano, padrões, orquestrador/subagente, superfície e runtime |
+| D2 Models, Prompting & Context | [`2-models-prompting-context`](./modulo-13-certificacao-architect-professional/2-models-prompting-context/) | Tier de modelo, system prompt, CoT/thinking, cache breakpoints, lifecycle de contexto |
+| D3 Integration | [`3-integration`](./modulo-13-certificacao-architect-professional/3-integration/) | Tools least privilege, RAG/hybrid/rerank, MCP × API/CLI × A2A, confiabilidade (429, idempotência) |
+| D4 Evaluation, Testing & Optimization | [`4-evaluation-testing-optimization`](./modulo-13-certificacao-architect-professional/4-evaluation-testing-optimization/) | Evals, LLM-as-judge, shadow/canary, causa raiz, custo/latência, migração de modelo |
+| D5 Governance, Safety & Risk | [`5-governance-safety-risk`](./modulo-13-certificacao-architect-professional/5-governance-safety-risk/) | Guardrails, prompt injection, HITL, compliance (residência, ZDR, PII), bias |
+| D6 Stakeholder & Lifecycle | [`6-stakeholder-lifecycle`](./modulo-13-certificacao-architect-professional/6-stakeholder-lifecycle/) | Compromissos inviáveis, ADR, handoff, runbooks e escalonamento |
+| D7 Developer Productivity & Ops | [`7-developer-productivity-ops`](./modulo-13-certificacao-architect-professional/7-developer-productivity-ops/) | Packaging, permission modes, hooks, accountability de código gerado por IA |
+| Glossário D7 (adoção) | [`74-glossario-adocao.md`](./modulo-13-certificacao-architect-professional/7-developer-productivity-ops/conteudo/74-glossario-adocao.md) | Rollout, chat, stall, Skills, champions — vocabulário da prova vs CI/deploy |
+| Resumo e simulados | [`8-resumo-e-simulados`](./modulo-13-certificacao-architect-professional/8-resumo-e-simulados/) | Resumo, amostras do guia e simulado |
+| Certificado / guia | [`9-certificado`](./modulo-13-certificacao-architect-professional/9-certificado/) | Exam Guide e artefatos oficiais de estudo |
+
+**Competências do módulo:** decisões de arquitetura sob restrições reais; integration reliability; evals e rollout; governança; comunicação com stakeholders; enablement de times com Claude Code.
 
 ---
 
 ## Requisitos gerais
 
-| Recurso | Onde é necessário |
-|---------|-------------------|
-| **Node.js 22+** (24+ no Módulo 3 MCP) | Maioria dos exemplos TS/JS |
-| **Python 3.10–3.13** | Módulo 4 Ex. 1; **Módulo 6** (CrewAI Nexus) |
-| **GROQ_API_KEY** | **Módulo 6** — Groq Llama 3.1 nos labs Nexus |
-| **Docker + Minikube** | **Módulo 6 M13** — stack local Nexus (imagem, K8s, LocalStack, UI) |
-| **`.env`** | Chaves OpenRouter, Neo4j, etc. (copiar de `.env.example` quando existir) |
-| **LangGraph Studio** | `npm run langgraph:serve` nos projetos do Módulo 2 e no **Módulo 3 Exemplo 9** |
-| **Cursor / VS Code** | Módulo 3 (MCP e Skills); Módulo 5 Ex. 5 (Playwright MCP); Ex. 6 (BragBot + Genkit UI); **Módulo 11** Capstone MCP |
-| **FFmpeg** | Módulo 3 Exemplo 4 (skills de vídeo) |
-| **gcloud + Firebase + Docker** | **Módulo 11** Capstone (Cloud Run, Hosting, Postgres local/Cloud SQL) |
+Ferramentas e tecnologias usadas ao longo do repositório (instale conforme o exemplo que for executar):
 
-## MCP configurado no workspace
+| Recurso | Uso típico |
+|---------|------------|
+| **Node.js 22+** (24+ recomendado para MCP) | Exemplos TypeScript/JavaScript, agentes LangGraph, frontends Angular, servidores MCP |
+| **Python 3.10–3.13** | Runtime de agentes por contrato, labs CrewAI/Nexus, scripts de fine-tuning e avaliação |
+| **Docker** | APIs legadas, stack local, Postgres e serviços auxiliares |
+| **Minikube / Kubernetes** | Labs de GitOps e operações |
+| **LocalStack** | Emulação de serviços cloud em laboratório |
+| **Ollama** | LLM local (API compatível OpenAI); opcional com GPU |
+| **FFmpeg** | Skills e pipelines de vídeo |
+| **Cursor / VS Code** | Clientes MCP, Agent Skills, Playwright MCP, Genkit UI |
+| **LangGraph Studio** | Inspecionar e depurar grafos de agentes (`langgraph:serve`) |
+| **gcloud + Firebase CLI** | Deploy Capstone (Cloud Run, Hosting, WIF/Actions) |
+| **Chromium (Playwright)** | Automação E2E via MCP (`npx playwright install chromium`) |
+| **Arquivo `.env`** | Segredos e endpoints (copiar de `.env.example` quando existir) |
 
-O arquivo [`.cursor/mcp.json`](./.cursor/mcp.json) registra servidores MCP do repositório (Módulo 3, CFP Platform, etc.):
+### Chaves e serviços externos (conforme o exemplo)
 
-| Servidor | Exemplo |
-|----------|---------|
-| `ciphersuite-mcp` | Exemplo 5 — criptografia |
-| `customers-mcp` | Exemplo 6 — API legada |
-| `customers-secure-mcp` | Exemplo 7 — API com auth |
-| `customers-mcp-public` | Exemplo 8 — pacote npm público [`@gorgan/customers-mcp`](https://www.npmjs.com/package/@gorgan/customers-mcp) |
-| `nx-mcp` | Exemplo 3 CFP — monorepo Nx |
-| `playwright-test-cfp` | Módulo 5 Ex. 5 — automação Playwright MCP no `cfp-platform` |
+| Variável / serviço | Finalidade |
+|--------------------|------------|
+| `OPENROUTER_API_KEY` | LLMs via OpenRouter (agentes, Genkit, embeddings cloud) |
+| `GROQ_API_KEY` | Llama via Groq nos labs de AI-Ops |
+| `GEMINI_API_KEY` | Alternativa Genkit / Vertex conforme o fluxo |
+| Credenciais **Neo4j** | Indexação vetorial e Text-to-Cypher |
+| Conta **GCP / Vertex AI** | Fine-tuning via API, Capstone, Cloud SQL |
+| Tokens **GitHub / Jira** | Integrações de backlog e automação de board |
+| **Langfuse** | Observabilidade de traces LLM (Capstone) |
 
-Para o **Exemplo 8**, o launcher `modulo-3-exemplo-8-publish-mcp/scripts/start-public-mcp.mjs` obtém o `SERVICE_TOKEN` da API legada e inicia o MCP in-process (compatível com Node 22 do Cursor). Recarregue o MCP em **Settings → MCP** após subir a API na porta 9999.
+### Stack de bibliotecas e protocolos (visão geral)
 
-Para o **Módulo 5 Ex. 5**, o servidor `playwright-test-cfp` exige Chromium instalado (`npx playwright install chromium`) e app em `http://localhost:4200`. Lab validado: cadastro em `/event/new` via MCP — ver [`modulo-5-exemplo-5-playwright-mcp/prompts/playwright-mcp-event-registration.md`](./modulo-5-exemplo-5-playwright-mcp/prompts/playwright-mcp-event-registration.md).
+- **ML / LLM:** TensorFlow.js, Transformers.js, LangChain, LangGraph, Anthropic API / Claude Code / Agent SDK, Genkit + Zod  
+- **Dados / retrieval:** Neo4j, embeddings, RAG (hybrid, contextual, rerank), pgvector  
+- **Integração agentic:** MCP (tools/resources/prompts), Agent Skills, adapters REST/DB/MCP  
+- **Web / produto:** Angular, NestJS, Nx, Fastify, Streamlit  
+- **Qualidade:** Cypress (`cy.prompt`), Playwright MCP, eval suites YAML/JSON  
+- **Ops:** CrewAI, Checkov/Trivy, CI/CD, FinOps, guardrails K8s  
+- **Cloud:** npm/Verdaccio (publicação MCP), Firebase Hosting, Cloud Run  
 
-Para o **Módulo 6 (Nexus AI-Ops)**, configure `GROQ_API_KEY` em `nexus/.env` — guia em [`modulo-6-exemplo-1-aiops-foundation/docs/GROQ_SETUP.md`](./modulo-6-exemplo-1-aiops-foundation/docs/GROQ_SETUP.md).
+## MCP no workspace
 
-| Lab | Comando | Documentação |
-|-----|---------|--------------|
-| 1 — Foundation | `python labs/modulo1_foundation.py` | [`nexus/README.md`](./modulo-6-exemplo-1-aiops-foundation/nexus/README.md) |
-| 2 — IaC Copilot | `pip install checkov` + `python labs/modulo2_iac_copilot.py` | [`EVIDENCIAS_MODULO2_LOOP.md`](./modulo-6-exemplo-1-aiops-foundation/docs/EVIDENCIAS_MODULO2_LOOP.md) |
-| 3 — K8s GitOps | `python labs/modulo3_k8s_ops.py` | [`EVIDENCIAS_MODULO3.md`](./modulo-6-exemplo-1-aiops-foundation/docs/EVIDENCIAS_MODULO3.md) |
-| 4 — ReAct / Self-healing | `python labs/modulo4_troubleshooting.py` | [`RELATORIO_DIDATICO_MODULO4.md`](./modulo-6-exemplo-1-aiops-foundation/docs/RELATORIO_DIDATICO_MODULO4.md) |
-| 5 — AIOps preditivo | `python labs/modulo5_aiops.py` | [`EVIDENCIAS_MODULO5.md`](./modulo-6-exemplo-1-aiops-foundation/docs/EVIDENCIAS_MODULO5.md) |
-| 6 — ChatOps | `streamlit run labs/modulo6_chatops.py` | [`RELATORIO_DIDATICO_MODULO6.md`](./modulo-6-exemplo-1-aiops-foundation/docs/RELATORIO_DIDATICO_MODULO6.md) |
-| 7 — DevSecOps | `python labs/modulo7_devsecops.py` | [`EVIDENCIAS_MODULO7.md`](./modulo-6-exemplo-1-aiops-foundation/docs/EVIDENCIAS_MODULO7.md) |
-| 8 — CI/CD Copilot | `python labs/modulo8_cicd.py` | [`EVIDENCIAS_MODULO8.md`](./modulo-6-exemplo-1-aiops-foundation/docs/EVIDENCIAS_MODULO8.md) |
-| 9 — FinOps | `python labs/modulo9_finops.py` | [`EVIDENCIAS_MODULO9.md`](./modulo-6-exemplo-1-aiops-foundation/docs/EVIDENCIAS_MODULO9.md) |
-| 10 — RAG Runbooks | `python labs/modulo10_remediation.py` | [`EVIDENCIAS_MODULO10.md`](./modulo-6-exemplo-1-aiops-foundation/docs/EVIDENCIAS_MODULO10.md) |
-| 11 — Guardrails | `python labs/modulo11_guardrails.py` | [`EVIDENCIAS_MODULO11.md`](./modulo-6-exemplo-1-aiops-foundation/docs/EVIDENCIAS_MODULO11.md) |
-| 12 — Projeto Final | `python labs/modulo12_projeto_final.py` | [`RELATORIO_DIDATICO_MODULO12.md`](./modulo-6-exemplo-1-aiops-foundation/docs/RELATORIO_DIDATICO_MODULO12.md) |
-| 13.1 — Docker | `.\scripts\docker-build.ps1` | [`DOCKER_MODULO131.md`](./modulo-6-exemplo-1-aiops-foundation/docs/DOCKER_MODULO131.md) |
-| 13.2 — Minikube | `.\scripts\setup-minikube.ps1` | [`MINIKUBE_MODULO132.md`](./modulo-6-exemplo-1-aiops-foundation/docs/MINIKUBE_MODULO132.md) |
-| 13.3 — LocalStack | `.\scripts\setup-localstack.ps1` | [`LOCALSTACK_MODULO133.md`](./modulo-6-exemplo-1-aiops-foundation/docs/LOCALSTACK_MODULO133.md) |
-| 13.4 — Streamlit UI | `.\scripts\setup-nexus-ui.ps1` | [`STREAMLIT_MODULO134.md`](./modulo-6-exemplo-1-aiops-foundation/docs/STREAMLIT_MODULO134.md) |
-| 13.5 — Ollama GPU | `.\scripts\setup-ollama-gpu.ps1` | [`OLLAMA_MODULO135.md`](./modulo-6-exemplo-1-aiops-foundation/docs/OLLAMA_MODULO135.md) |
+Servidores registrados em [`.cursor/mcp.json`](./.cursor/mcp.json) (recarregue em **Settings → MCP** após subir dependências locais):
 
-Guia completo: [`modulo-6-exemplo-1-aiops-foundation/README.md`](./modulo-6-exemplo-1-aiops-foundation/README.md) · Setup Groq: [`GROQ_SETUP.md`](./modulo-6-exemplo-1-aiops-foundation/docs/GROQ_SETUP.md)
+| Servidor | Função |
+|----------|--------|
+| `ciphersuite-mcp` | Tools de criptografia (AES) via MCP |
+| `customers-mcp` | API de clientes exposta como MCP |
+| `customers-secure-mcp` | MCP com autenticação, papéis e rate limit |
+| `customers-mcp-public` | Pacote npm público [`@gorgan/customers-mcp`](https://www.npmjs.com/package/@gorgan/customers-mcp) |
+| `nx-mcp` | Assistência ao monorepo Nx |
+| `playwright-test-cfp` | Automação Playwright MCP (app em `http://localhost:4200`) |
+| `angular-cli-pix-app` / `angular-cli-capstone` | MCP do Angular CLI nos apps web |
+| `playwright-capstone` | Sessão Playwright isolada para o Capstone |
+| `langfuse-docs` | Documentação Langfuse via MCP remoto |
+| `github-cli` | Bridge local para GitHub CLI |
+| `guardiao-familia-agents` | MCP do gateway de agentes Guardião Família |
 
-Para o **Módulo 5 Ex. 6 (BragBot)**, use **Genkit Flows + Zod** (`bragGeneratorFlow` em `app/src/flows.ts`). Configure `OPENROUTER_API_KEY` ou `GEMINI_API_KEY` via `.env.example` — guias em [`modulo-5-exemplo-6-brag-bot/docs/`](./modulo-5-exemplo-6-brag-bot/docs/). Comandos: `npm run serve:ssr:brag-bot` (app + API) e `npm run genkit:ui` (Developer UI).
-
-O **Exemplo 9** reutiliza o mesmo launcher programaticamente (transporte **stdio** via `customersTool.ts`) — não depende do `.cursor/mcp.json`; o agente LangGraph sobe o MCP como processo filho em cada execução.
+Agentes LangGraph também podem subir MCP por **stdio** como processo filho (sem depender do Cursor).
 
 ## Como navegar
 
-1. Escolha o módulo e abra a pasta do exemplo.
-2. Leia o `README.md` da pasta (objetivo + passo a passo).
-3. Siga os critérios de sucesso com checkbox antes de considerar a atividade concluída.
+1. Escolha o tema na lista de módulos acima e abra o `README` correspondente.  
+2. Siga o objetivo, o passo a passo e os critérios de sucesso do exemplo.  
+3. Configure `.env` e as ferramentas da tabela de requisitos antes de executar.
 
 ## Autor / contexto
 
-Exemplos derivados do material **UNIPDS** / **Erick Wendel** (Node, LangChain, MCP). Ajustes, extensões e documentação didática: **Pedro Augusto** ([`pedroaugustogti/pos-unipds-IA`](https://github.com/pedroaugustogti/pos-unipds-IA)).
+Material alinhado à pós **Engenharia de IA Aplicada (UNIPDS)**. Exemplos, extensões e documentação didática: **Pedro Augusto** ([`pedroaugustogti/pos-unipds-IA`](https://github.com/pedroaugustogti/pos-unipds-IA)).
