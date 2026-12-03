@@ -23,6 +23,10 @@ Empacotar, configurar e governar Claude Code / Agent SDK para times e CI com **g
 | 7.2 | [72-agent-sdk-config.md](./72-agent-sdk-config.md) | Modes, hooks, subagents, headless | Qual **permission mode** e quais guardrails |
 | 7.3 | [73-accountability-codigo-ia.md](./73-accountability-codigo-ia.md) | Ownership humano | Qual **controle de review** preserva responsabilidade |
 
+## Glossário (adoção × CI)
+
+Termos que confundem (*rollout, chat, stall, ship, Skills, champions*): [`GLOSSARIO-D7-ADOCAO.md`](./GLOSSARIO-D7-ADOCAO.md).
+
 ## Cola rápida
 
 | Se o item diz… | Pense… |
