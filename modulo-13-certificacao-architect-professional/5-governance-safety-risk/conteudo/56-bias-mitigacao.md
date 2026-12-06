@@ -38,7 +38,7 @@ Termômetro mostra febre em um grupo. Antes de dar remédio: é o paciente (dado
 5. Mitigar na fonte → reavaliar → monitorar por fatia
 ```
 
-### Métricas de disparidade (exemplos)
+Métricas de disparidade (exemplos)
 
 | Métrica | O que mede |
 |---------|-----------|

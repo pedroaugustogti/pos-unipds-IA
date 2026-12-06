@@ -4,6 +4,7 @@ Trilha prática de preparação para a certificação **Claude Certified Archite
 
 > Material de estudo independente. Não é afiliado à Anthropic; simulados são originais e não preveem a prova.  
 > Outline oficial: Exam Guide v1.1 (vigência **7 dez 2026**) em [`9-certificado/`](./9-certificado/).  
+> Retake (score **650**, corte 720): [`10-report-fail/`](./10-report-fail/) · prioridade em [`retake-content/`](./10-report-fail/retake-content/).  
 > Foundations (CCAR-F) é **recomendado**, não obrigatório — o guia assume o escopo Foundations como conhecimento prévio.
 
 ---
@@ -63,6 +64,7 @@ Ordem de estudo por **peso** (pastas numeradas pelo domínio oficial 1–7).
 | 7º | [6-stakeholder-lifecycle](./6-stakeholder-lifecycle/) | D6 Stakeholder Communication and Lifecycle Management | **7%** | 18 |
 | 8º | [8-resumo-e-simulados](./8-resumo-e-simulados/) | Integração + simulados | — | 19–24 |
 | — | [9-certificado](./9-certificado/) | Exam Guide + artefatos | — | — |
+| — | [10-report-fail](./10-report-fail/) | Score report fail + retake priorizado | — | pós-tentativa |
 
 Cada `N-*/conteudo/ESTUDO.md` indexa os objetivos do domínio.  
 `N-*/exemplos/` — casos corporativos, snippets (TS/Python/YAML) e artefatos por domínio.

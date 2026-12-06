@@ -86,19 +86,19 @@ Sem contrato → ambiguidade, perda de contexto, retrabalho.
 
 **Fintech — três necessidades:**
 
-| Necessidade | Escolha | Justificativa |
-|-------------|---------|---------------|
-| Agentes de suporte, engenharia e dados consultam o mesmo **CRM** | **MCP** (HTTP, OAuth) | Reuso multi-cliente + auth/auditoria central |
-| Agente de CI abre PR e comenta no GitHub | **CLI `gh`/API direta** | Modelo já conhece; única integração; baixa latência |
-| Auditoria de 300 repositórios por vulnerabilidade | **Subagentes** paralelos (1 por repo) + resumo | Ruído volumoso isolado; paralelismo; privilégio read-only |
+| Necessidade                                                      | Escolha                                        | Justificativa                                             |
+| ---------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------- |
+| Agentes de suporte, engenharia e dados consultam o mesmo **CRM** | **MCP** (HTTP, OAuth)                          | Reuso multi-cliente + auth/auditoria central              |
+| Agente de CI abre PR e comenta no GitHub                         | **CLI** `gh`**/API direta**                    | Modelo já conhece; única integração; baixa latência       |
+| Auditoria de 300 repositórios por vulnerabilidade                | **Subagentes** paralelos (1 por repo) + resumo | Ruído volumoso isolado; paralelismo; privilégio read-only |
 
 ## Checklist
 
-- [ ] Comparo MCP × API/CLI × A2A em latência, segurança e estado
-- [ ] Sei quando CLI direto vence MCP
-- [ ] Defino contrato mínimo de handoff
-- [ ] Escolho transporte MCP (stdio × HTTP) corretamente
-- [ ] Reconheço riscos de MCP de terceiros
+- [x] Comparo MCP × API/CLI × A2A em latência, segurança e estado
+- [x] Sei quando CLI direto vence MCP
+- [x] Defino contrato mínimo de handoff
+- [x] Escolho transporte MCP (stdio × HTTP) corretamente
+- [x] Reconheço riscos de MCP de terceiros
 
 ## Ver também
 

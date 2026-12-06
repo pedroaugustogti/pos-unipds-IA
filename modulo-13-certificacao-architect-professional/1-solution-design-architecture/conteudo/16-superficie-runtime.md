@@ -139,12 +139,12 @@ rejected: [{ option: "ZDR on first-party API", reason: "retention != residency" 
 
 ## Checklist
 
-- [ ] Separei decisão de **superfície** da decisão de **runtime**
-- [ ] Classifiquei cada requisito como restrição dura ou preferência
-- [ ] Residência atestada decide a superfície; ZDR não substitui
-- [ ] Declarei trade-offs: features, hosting, estado, sandbox, custódia
-- [ ] Confirmei disponibilidade de modelo/feature na superfície escolhida
-- [ ] Rejeitei "sem trade-off" e "espelhar dados"
+- [x] Separei decisão de **superfície** da decisão de **runtime**
+- [x] Classifiquei cada requisito como restrição dura ou preferência
+- [x] Residência atestada decide a superfície; ZDR não substitui
+- [x] Declarei trade-offs: features, hosting, estado, sandbox, custódia
+- [x] Confirmei disponibilidade de modelo/feature na superfície escolhida
+- [x] Rejeitei "sem trade-off" e "espelhar dados"
 
 ## Ver também
 
