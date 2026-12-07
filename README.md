@@ -1,5 +1,7 @@
 # POS — Engenharia de IA Aplicada
 
+**Pedro Augusto** · [LinkedIn](https://www.linkedin.com/in/pedro-augusto-oliveira-ti/)
+
 Repositório com exemplos práticos da pós-graduação **Engenharia de IA Aplicada (UNIPDS)**.
 
 A trilha percorre fundamentos de ML e LLMs em JavaScript/TypeScript, embeddings, Neo4j e RAG; agentes com LangGraph, memória e guardrails; MCP e Agent Skills; UI/UX com Angular, OpenSpec, Cypress e Playwright; AI-Ops com CrewAI; gestão de projetos assistida por IA; arquitetura AI-First e multi-agent; fine-tuning e avaliação de modelos; segurança e governança; projeto integrador (capstone) com RAG e observabilidade; e preparação para as certificações **Claude Certified Architect — Foundations (CCAR-F)** e **Professional (CCAR-P)**.
