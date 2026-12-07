@@ -1,6 +1,6 @@
 # P0.03 — Observability em escala (**0%**)
 
-> Skill **3.4** · Conteúdo: [`../../3-integration/conteudo/34-instrumentacao-monitoramento.md`](../../3-integration/conteudo/34-instrumentacao-monitoramento.md) · Exemplo: [`../../3-integration/exemplos/observabilidade-agentic-otel.md`](../../3-integration/exemplos/observabilidade-agentic-otel.md)
+> Skill **3.4** · Conteúdo: [`../../03-integration/conteudo/34-instrumentacao-monitoramento.md`](../../03-integration/conteudo/34-instrumentacao-monitoramento.md) · Exemplo: [`../../03-integration/exemplos/observabilidade-agentic-otel.md`](../../03-integration/exemplos/observabilidade-agentic-otel.md)
 
 ## Por que zerou
 

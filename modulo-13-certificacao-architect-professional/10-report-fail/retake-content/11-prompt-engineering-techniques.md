@@ -1,6 +1,6 @@
 # P2.11 — Técnicas de prompt engineering (**50%**)
 
-> Skill **2.3** · [`23-tecnicas-prompting.md`](../../2-models-prompting-context/conteudo/23-tecnicas-prompting.md)
+> Skill **2.3** · [`23-tecnicas-prompting.md`](../../02-models-prompting-context/conteudo/23-tecnicas-prompting.md)
 
 ## Cola — qual técnica
 

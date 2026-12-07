@@ -1,6 +1,6 @@
 # P3.17 — Datasets e frameworks de avaliação (**67%**)
 
-> Skills **4.1 / 4.2** · [`41-lacunas-avaliacao.md`](../../4-evaluation-testing-optimization/conteudo/41-lacunas-avaliacao.md) · [`42-evals-processos-negocio.md`](../../4-evaluation-testing-optimization/conteudo/42-evals-processos-negocio.md) · Judge: [`43-llm-as-judge.md`](../../4-evaluation-testing-optimization/conteudo/43-llm-as-judge.md)
+> Skills **4.1 / 4.2** · [`41-lacunas-avaliacao.md`](../../04-evaluation-testing-optimization/conteudo/41-lacunas-avaliacao.md) · [`42-evals-processos-negocio.md`](../../04-evaluation-testing-optimization/conteudo/42-evals-processos-negocio.md) · Judge: [`43-llm-as-judge.md`](../../04-evaluation-testing-optimization/conteudo/43-llm-as-judge.md)
 
 ## Cola
 

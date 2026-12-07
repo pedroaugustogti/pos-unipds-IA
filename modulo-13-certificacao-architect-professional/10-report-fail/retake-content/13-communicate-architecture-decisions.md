@@ -1,6 +1,6 @@
 # P2.13 — Comunicar decisões e trade-offs (**50%**)
 
-> Skill **6.2** · [`62-architecture-decision-records.md`](../../6-stakeholder-lifecycle/conteudo/62-architecture-decision-records.md)
+> Skill **6.2** · [`62-architecture-decision-records.md`](../../06-stakeholder-lifecycle/conteudo/62-architecture-decision-records.md)
 
 ## Cola — ADR enxuto
 

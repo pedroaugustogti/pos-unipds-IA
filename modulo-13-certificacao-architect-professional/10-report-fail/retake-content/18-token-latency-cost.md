@@ -1,6 +1,6 @@
 # P3.18 — Tokens, latência e custo (**67%**)
 
-> Skills **4.6 / 2.4** · [`46-custo-latencia.md`](../../4-evaluation-testing-optimization/conteudo/46-custo-latencia.md) · [`24-contexto-tokens.md`](../../2-models-prompting-context/conteudo/24-contexto-tokens.md) · Cache: skill 2.5 (P0.01)
+> Skills **4.6 / 2.4** · [`46-custo-latencia.md`](../../04-evaluation-testing-optimization/conteudo/46-custo-latencia.md) · [`24-contexto-tokens.md`](../../02-models-prompting-context/conteudo/24-contexto-tokens.md) · Cache: skill 2.5 (P0.01)
 
 ## Cola — alavancas
 

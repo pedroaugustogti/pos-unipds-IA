@@ -1,6 +1,6 @@
 # P2.10 — System prompts, templates, guardrails (**50%**)
 
-> Skill **2.2** · [`22-diagnostico-system-prompt.md`](../../2-models-prompting-context/conteudo/22-diagnostico-system-prompt.md) · Guardrails enforce: [`51-posicionamento-guardrails.md`](../../5-governance-safety-risk/conteudo/51-posicionamento-guardrails.md)
+> Skill **2.2** · [`22-diagnostico-system-prompt.md`](../../02-models-prompting-context/conteudo/22-diagnostico-system-prompt.md) · Guardrails enforce: [`51-posicionamento-guardrails.md`](../../05-governance-safety-risk/conteudo/51-posicionamento-guardrails.md)
 
 ## Cola — diagnosticar system prompt
 

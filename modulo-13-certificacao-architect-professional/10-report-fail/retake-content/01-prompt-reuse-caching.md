@@ -1,6 +1,6 @@
 # P0.01 — Prompt reuse: caching + modular prompts (**0%**)
 
-> Skill **2.5** · Conteúdo completo: [`../../2-models-prompting-context/conteudo/25-cache-breakpoints.md`](../../2-models-prompting-context/conteudo/25-cache-breakpoints.md) · Exemplo: [`../../2-models-prompting-context/exemplos/caso-01-cache-layout.md`](../../2-models-prompting-context/exemplos/caso-01-cache-layout.md)
+> Skill **2.5** · Conteúdo completo: [`../../02-models-prompting-context/conteudo/25-cache-breakpoints.md`](../../02-models-prompting-context/conteudo/25-cache-breakpoints.md) · Exemplo: [`../../02-models-prompting-context/exemplos/caso-01-cache-layout.md`](../../02-models-prompting-context/exemplos/caso-01-cache-layout.md)
 
 ## Por que zerou
 

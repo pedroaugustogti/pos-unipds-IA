@@ -1,6 +1,6 @@
 # P2.12 — Guardrails e controles de safety (**50%**)
 
-> Skill **5.1** · [`51-posicionamento-guardrails.md`](../../5-governance-safety-risk/conteudo/51-posicionamento-guardrails.md) · Injection: [`52-prompt-injection.md`](../../5-governance-safety-risk/conteudo/52-prompt-injection.md) · HITL: [`54-hitl-checkpoints.md`](../../5-governance-safety-risk/conteudo/54-hitl-checkpoints.md)
+> Skill **5.1** · [`51-posicionamento-guardrails.md`](../../05-governance-safety-risk/conteudo/51-posicionamento-guardrails.md) · Injection: [`52-prompt-injection.md`](../../05-governance-safety-risk/conteudo/52-prompt-injection.md) · HITL: [`54-hitl-checkpoints.md`](../../05-governance-safety-risk/conteudo/54-hitl-checkpoints.md)
 
 ## Cola — onde colocar o controle
 

@@ -34,5 +34,5 @@ Translate business problems · E2E architectures · Architectural patterns · Mu
 - [ ] P0 completo (01–05) com autoteste das armadilhas
 - [ ] P1 completo (06–08)
 - [ ] P2 itens D5/D2/D6 (10–15) — mais frequentes em cenário
-- [ ] 1 simulado timed em `8-resumo-e-simulados`
+- [ ] 1 simulado timed em `08-resumo-e-simulados`
 - [ ] Releitura Exam Guide seções D3 + D7 + D2.5

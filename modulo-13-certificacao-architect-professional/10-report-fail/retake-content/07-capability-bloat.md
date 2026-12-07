@@ -1,6 +1,6 @@
 # P1.07 — Capability bloat em tools/agentes (**33%**)
 
-> Skill **3.1** · [`31-least-privilege-tools.md`](../../3-integration/conteudo/31-least-privilege-tools.md)
+> Skill **3.1** · [`31-least-privilege-tools.md`](../../03-integration/conteudo/31-least-privilege-tools.md)
 
 ## Cola — três alavancas
 

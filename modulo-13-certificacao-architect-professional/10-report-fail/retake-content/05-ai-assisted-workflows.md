@@ -1,6 +1,6 @@
 # P0.05 — Workflows com tooling AI-assisted (**0%**)
 
-> Skills **7.1 / 7.3** · [`71-packaging-workflows.md`](../../7-developer-productivity-ops/conteudo/71-packaging-workflows.md) · [`73-accountability-codigo-ia.md`](../../7-developer-productivity-ops/conteudo/73-accountability-codigo-ia.md) · Glossário: [`74-glossario-adocao.md`](../../7-developer-productivity-ops/conteudo/74-glossario-adocao.md)
+> Skills **7.1 / 7.3** · [`71-packaging-workflows.md`](../../07-developer-productivity-ops/conteudo/71-packaging-workflows.md) · [`73-accountability-codigo-ia.md`](../../07-developer-productivity-ops/conteudo/73-accountability-codigo-ia.md) · Glossário: [`74-glossario-adocao.md`](../../07-developer-productivity-ops/conteudo/74-glossario-adocao.md)
 
 ## Por que zerou
 

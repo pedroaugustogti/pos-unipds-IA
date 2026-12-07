@@ -1,6 +1,6 @@
 # P0.04 — Config Claude Code / ambientes de time (**0%**)
 
-> Skills **7.1 / 7.2** · [`71-packaging-workflows.md`](../../7-developer-productivity-ops/conteudo/71-packaging-workflows.md) · [`72-agent-sdk-config.md`](../../7-developer-productivity-ops/conteudo/72-agent-sdk-config.md) · ESTUDO D7: [`../7-developer-productivity-ops/conteudo/ESTUDO.md`](../../7-developer-productivity-ops/conteudo/ESTUDO.md)
+> Skills **7.1 / 7.2** · [`71-packaging-workflows.md`](../../07-developer-productivity-ops/conteudo/71-packaging-workflows.md) · [`72-agent-sdk-config.md`](../../07-developer-productivity-ops/conteudo/72-agent-sdk-config.md) · ESTUDO D7: [`../07-developer-productivity-ops/conteudo/ESTUDO.md`](../../07-developer-productivity-ops/conteudo/ESTUDO.md)
 
 ## Por que zerou
 
@@ -42,4 +42,4 @@ Itens de **config enforceável**: managed settings, plugins/marketplace, permiss
 
 ## Ligação
 
-3.1 least privilege · 5.4 HITL · 7.3 accountability · exemplos em `7-developer-productivity-ops/exemplos/`
+3.1 least privilege · 5.4 HITL · 7.3 accountability · exemplos em `07-developer-productivity-ops/exemplos/`

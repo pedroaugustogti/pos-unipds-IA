@@ -1,6 +1,6 @@
 # P2.14 — Stakeholders, feedback e SLAs (**50%**)
 
-> Skill **6.1** · [`61-compromissos-inviaveis.md`](../../6-stakeholder-lifecycle/conteudo/61-compromissos-inviaveis.md)
+> Skill **6.1** · [`61-compromissos-inviaveis.md`](../../06-stakeholder-lifecycle/conteudo/61-compromissos-inviaveis.md)
 
 ## Cola — compromissos inviáveis
 

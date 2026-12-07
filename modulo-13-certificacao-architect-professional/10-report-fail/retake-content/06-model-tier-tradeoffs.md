@@ -1,6 +1,6 @@
 # P1.06 — Seleção de modelo / trade-offs (**33%**)
 
-> Skill **2.1** · [`21-selecao-tier-modelo.md`](../../2-models-prompting-context/conteudo/21-selecao-tier-modelo.md) · Exemplo: [`caso-02-roteamento-modelos.md`](../../2-models-prompting-context/exemplos/caso-02-roteamento-modelos.md)
+> Skill **2.1** · [`21-selecao-tier-modelo.md`](../../02-models-prompting-context/conteudo/21-selecao-tier-modelo.md) · Exemplo: [`caso-02-roteamento-modelos.md`](../../02-models-prompting-context/exemplos/caso-02-roteamento-modelos.md)
 
 ## Cola
 

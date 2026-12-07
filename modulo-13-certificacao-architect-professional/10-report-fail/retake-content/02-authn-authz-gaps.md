@@ -1,6 +1,6 @@
 # P0.02 — AuthN/AuthZ: gaps de segurança (**0%**)
 
-> Skill **3.2** · Conteúdo: [`../../3-integration/conteudo/32-authn-authz.md`](../../3-integration/conteudo/32-authn-authz.md) · Least privilege: [`31-least-privilege-tools.md`](../../3-integration/conteudo/31-least-privilege-tools.md)
+> Skill **3.2** · Conteúdo: [`../../03-integration/conteudo/32-authn-authz.md`](../../03-integration/conteudo/32-authn-authz.md) · Least privilege: [`31-least-privilege-tools.md`](../../03-integration/conteudo/31-least-privilege-tools.md)
 
 ## Por que zerou
 

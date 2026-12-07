@@ -1,6 +1,6 @@
 # P1.08 — Riscos, limites e failure modes (**33%**)
 
-> Skill **5.3** · [`53-avaliacao-riscos.md`](../../5-governance-safety-risk/conteudo/53-avaliacao-riscos.md) · Relacionados: 5.1, 5.2, risk-register em `exemplos/`
+> Skill **5.3** · [`53-avaliacao-riscos.md`](../../05-governance-safety-risk/conteudo/53-avaliacao-riscos.md) · Relacionados: 5.1, 5.2, risk-register em `exemplos/`
 
 ## Cola — ranquear risco
 

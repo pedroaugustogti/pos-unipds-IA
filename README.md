@@ -306,22 +306,22 @@ Automação e evidências do capstone: [`modulo-11-exemplo-pratico-automacao-cap
 ## Módulo 13 — Claude Certified Architect Professional (CCAR-P)
 
 **Docente UNIPDS:** não aplicável — trilha de preparação para certificação **Anthropic** (estudo independente neste repo).  
-**Referências:** Exam Guide em [`9-certificado/`](./modulo-13-certificacao-architect-professional/9-certificado/) · [CertPrep CCAR-P](https://certprep.pratechlabs.com/claude/ccar-p/learn/)
+**Referências:** Exam Guide em [`09-certificado/`](./modulo-13-certificacao-architect-professional/09-certificado/) · [CertPrep CCAR-P](https://certprep.pratechlabs.com/claude/ccar-p/learn/)
 
 **O que você aprende:** preparar a certificação **CCAR-P** (arquiteto) — desenho de solução, modelos/prompt/contexto, integração, evals, governança, stakeholders e produtividade com Claude Code/Agent SDK.
 
 | Domínio | Pasta | Principais aprendizados |
 |---------|-------|-------------------------|
-| D1 Solution Design & Architecture | [`1-solution-design-architecture`](./modulo-13-certificacao-architect-professional/1-solution-design-architecture/) | Delegação Claude/humano, padrões, orquestrador/subagente, superfície e runtime |
-| D2 Models, Prompting & Context | [`2-models-prompting-context`](./modulo-13-certificacao-architect-professional/2-models-prompting-context/) | Tier de modelo, system prompt, CoT/thinking, cache breakpoints, lifecycle de contexto |
-| D3 Integration | [`3-integration`](./modulo-13-certificacao-architect-professional/3-integration/) | Tools least privilege, RAG/hybrid/rerank, MCP × API/CLI × A2A, confiabilidade (429, idempotência) |
-| D4 Evaluation, Testing & Optimization | [`4-evaluation-testing-optimization`](./modulo-13-certificacao-architect-professional/4-evaluation-testing-optimization/) | Evals, LLM-as-judge, shadow/canary, causa raiz, custo/latência, migração de modelo |
-| D5 Governance, Safety & Risk | [`5-governance-safety-risk`](./modulo-13-certificacao-architect-professional/5-governance-safety-risk/) | Guardrails, prompt injection, HITL, compliance (residência, ZDR, PII), bias |
-| D6 Stakeholder & Lifecycle | [`6-stakeholder-lifecycle`](./modulo-13-certificacao-architect-professional/6-stakeholder-lifecycle/) | Compromissos inviáveis, ADR, handoff, runbooks e escalonamento |
-| D7 Developer Productivity & Ops | [`7-developer-productivity-ops`](./modulo-13-certificacao-architect-professional/7-developer-productivity-ops/) | Packaging, permission modes, hooks, accountability de código gerado por IA |
-| Glossário D7 (adoção) | [`74-glossario-adocao.md`](./modulo-13-certificacao-architect-professional/7-developer-productivity-ops/conteudo/74-glossario-adocao.md) | Rollout, chat, stall, Skills, champions — vocabulário da prova vs CI/deploy |
-| Resumo e simulados | [`8-resumo-e-simulados`](./modulo-13-certificacao-architect-professional/8-resumo-e-simulados/) | Resumo, amostras do guia e simulado |
-| Certificado / guia | [`9-certificado`](./modulo-13-certificacao-architect-professional/9-certificado/) | Exam Guide e artefatos oficiais de estudo |
+| D1 Solution Design & Architecture | [`01-solution-design-architecture`](./modulo-13-certificacao-architect-professional/01-solution-design-architecture/) | Delegação Claude/humano, padrões, orquestrador/subagente, superfície e runtime |
+| D2 Models, Prompting & Context | [`02-models-prompting-context`](./modulo-13-certificacao-architect-professional/02-models-prompting-context/) | Tier de modelo, system prompt, CoT/thinking, cache breakpoints, lifecycle de contexto |
+| D3 Integration | [`03-integration`](./modulo-13-certificacao-architect-professional/03-integration/) | Tools least privilege, RAG/hybrid/rerank, MCP × API/CLI × A2A, confiabilidade (429, idempotência) |
+| D4 Evaluation, Testing & Optimization | [`04-evaluation-testing-optimization`](./modulo-13-certificacao-architect-professional/04-evaluation-testing-optimization/) | Evals, LLM-as-judge, shadow/canary, causa raiz, custo/latência, migração de modelo |
+| D5 Governance, Safety & Risk | [`05-governance-safety-risk`](./modulo-13-certificacao-architect-professional/05-governance-safety-risk/) | Guardrails, prompt injection, HITL, compliance (residência, ZDR, PII), bias |
+| D6 Stakeholder & Lifecycle | [`06-stakeholder-lifecycle`](./modulo-13-certificacao-architect-professional/06-stakeholder-lifecycle/) | Compromissos inviáveis, ADR, handoff, runbooks e escalonamento |
+| D7 Developer Productivity & Ops | [`07-developer-productivity-ops`](./modulo-13-certificacao-architect-professional/07-developer-productivity-ops/) | Packaging, permission modes, hooks, accountability de código gerado por IA |
+| Glossário D7 (adoção) | [`74-glossario-adocao.md`](./modulo-13-certificacao-architect-professional/07-developer-productivity-ops/conteudo/74-glossario-adocao.md) | Rollout, chat, stall, Skills, champions — vocabulário da prova vs CI/deploy |
+| Resumo e simulados | [`08-resumo-e-simulados`](./modulo-13-certificacao-architect-professional/08-resumo-e-simulados/) | Resumo, amostras do guia e simulado |
+| Certificado / guia | [`09-certificado`](./modulo-13-certificacao-architect-professional/09-certificado/) | Exam Guide e artefatos oficiais de estudo |
 
 **Competências do módulo:** decisões de arquitetura sob restrições reais; integration reliability; evals e rollout; governança; comunicação com stakeholders; enablement de times com Claude Code.
 

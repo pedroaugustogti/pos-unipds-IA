@@ -1,6 +1,6 @@
 # P2.09 — Business value pillars (**50%**)
 
-> Skill **1.5** · [`15-decisoes-orientadas-valor.md`](../../1-solution-design-architecture/conteudo/15-decisoes-orientadas-valor.md)
+> Skill **1.5** · [`15-decisoes-orientadas-valor.md`](../../01-solution-design-architecture/conteudo/15-decisoes-orientadas-valor.md)
 
 ## Pilares (alinhar arquitetura ao valor)
 

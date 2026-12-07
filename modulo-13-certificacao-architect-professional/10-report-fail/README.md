@@ -36,4 +36,4 @@ Score report da tentativa **05/12/2026** + trilha de reforço priorizada.
 1. Abrir [`retake-content/00-PRIORIDADE.md`](./retake-content/00-PRIORIDADE.md).
 2. Estudar **P0 → P1 → P2 → P3** na ordem dos arquivos `01`…`18`.
 3. Cada ficha: cola de decisão + armadilhas + link para o conteúdo completo do módulo.
-4. Fechar com simulado em [`../8-resumo-e-simulados/`](../8-resumo-e-simulados/).
+4. Fechar com simulado em [`../08-resumo-e-simulados/`](../08-resumo-e-simulados/).

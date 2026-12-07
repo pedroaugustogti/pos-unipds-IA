@@ -1,6 +1,6 @@
 # P2.15 — Documentar arquitetura e handoff (**50%**)
 
-> Skill **6.3** · [`63-handoff-operacional.md`](../../6-stakeholder-lifecycle/conteudo/63-handoff-operacional.md)
+> Skill **6.3** · [`63-handoff-operacional.md`](../../06-stakeholder-lifecycle/conteudo/63-handoff-operacional.md)
 
 ## Cola — handoff completo
 

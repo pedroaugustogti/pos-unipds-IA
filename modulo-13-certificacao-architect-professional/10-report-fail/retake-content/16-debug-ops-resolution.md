@@ -1,6 +1,6 @@
 # P2.16 — Debugging e resolução operacional (**50%**)
 
-> Skill **4.5** · [`45-causa-raiz-logs.md`](../../4-evaluation-testing-optimization/conteudo/45-causa-raiz-logs.md) · Traces exemplo: [`../../4-evaluation-testing-optimization/exemplos/traces/`](../../4-evaluation-testing-optimization/exemplos/traces/)
+> Skill **4.5** · [`45-causa-raiz-logs.md`](../../04-evaluation-testing-optimization/conteudo/45-causa-raiz-logs.md) · Traces exemplo: [`../../04-evaluation-testing-optimization/exemplos/traces/`](../../04-evaluation-testing-optimization/exemplos/traces/)
 
 ## Cola — isolar causa
 
