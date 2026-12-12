@@ -50,6 +50,7 @@ async function main() {
         "mcp__ecommerce__verify_payment",
         "mcp__ecommerce__report_delivery_delay",
         "mcp__ecommerce__report_product_issue",
+        "mcp__ecommerce__send_email",
         "mcp__ecommerce__process_refund",
       ],
       canUseTool: createCanUseTool(root),

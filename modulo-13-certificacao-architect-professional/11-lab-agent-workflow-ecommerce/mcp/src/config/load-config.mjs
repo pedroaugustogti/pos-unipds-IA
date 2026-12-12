@@ -72,14 +72,67 @@ function assertPostgresEvershop(pg) {
 /**
  * @param {string} [root]
  */
+function resolveToken(envName, env = process.env) {
+  if (!envName) return null;
+  const v = env[String(envName)];
+  return v == null || v === "" ? null : String(v);
+}
+
+/**
+ * @param {object} mcp
+ * @param {object} inboxPoll
+ * @param {string} root
+ * @param {NodeJS.ProcessEnv} [env]
+ */
+function loadEmailSend(mcp, inboxPoll, root, env = process.env) {
+  const es = mcp.emailSend;
+  if (!es) {
+    throw new Error("config/mcp.json: emailSend obrigatório");
+  }
+  if (!es.from) throw new Error("config/mcp.json: emailSend.from obrigatório");
+  if (!es.provider) {
+    throw new Error("config/mcp.json: emailSend.provider obrigatório");
+  }
+  if (!es.outboxDir) {
+    throw new Error("config/mcp.json: emailSend.outboxDir obrigatório");
+  }
+
+  const accountId =
+    es.accountId ||
+    inboxPoll?.cloudflare?.accountId ||
+    null;
+  const apiBaseUrl =
+    es.apiBaseUrl ||
+    inboxPoll?.cloudflare?.apiBaseUrl ||
+    "https://api.cloudflare.com/client/v4";
+  const tokenEnv = es.tokenEnv || inboxPoll?.auth?.envTokenVar || null;
+
+  return {
+    provider: String(es.provider),
+    from: String(es.from),
+    fromName: es.fromName ? String(es.fromName) : null,
+    replyTo: es.replyTo ? String(es.replyTo) : null,
+    accountId: accountId ? String(accountId) : null,
+    apiBaseUrl: String(apiBaseUrl),
+    tokenEnv: tokenEnv ? String(tokenEnv) : null,
+    token: resolveToken(tokenEnv, env),
+    outboxDir: resolve(root, String(es.outboxDir)),
+    fallbackToFile: es.fallbackToFile !== false,
+    wranglerCwd: resolve(root, "workers/email-ingress"),
+  };
+}
+
 export async function loadMcpConfig(root = findLabRoot()) {
-  const [mcpRaw, infraRaw] = await Promise.all([
+  const [mcpRaw, infraRaw, inboxPollRaw] = await Promise.all([
     readFile(join(root, "config", "mcp.json"), "utf8"),
     readFile(join(root, "config", "infra.json"), "utf8"),
+    readFile(join(root, "config", "inbox-poll.json"), "utf8"),
   ]);
   const mcp = JSON.parse(mcpRaw);
   const infra = JSON.parse(infraRaw);
+  const inboxPoll = JSON.parse(inboxPollRaw);
   const pg = infra.postgresEvershop;
+  const inboxPg = infra.postgres;
   assertPostgresEvershop(pg);
 
   if (!mcp.server?.name || !mcp.server?.version) {
@@ -93,6 +146,7 @@ export async function loadMcpConfig(root = findLabRoot()) {
   }
 
   const password = resolvePostgresPassword(pg);
+  const inboxPassword = resolvePostgresPassword(inboxPg);
   const pool = mcp.pool || {};
 
   return {
@@ -114,9 +168,18 @@ export async function loadMcpConfig(root = findLabRoot()) {
       max: Number(pool.max ?? 5),
       idleTimeoutMillis: Number(pool.idleTimeoutMillis ?? 30_000),
     },
+    inboxPostgres: {
+      host: String(inboxPg.host),
+      port: Number(inboxPg.port),
+      database: String(inboxPg.database),
+      user: String(inboxPg.user),
+      password: inboxPassword,
+      ssl: inboxPg.ssl === true ? { rejectUnauthorized: false } : false,
+    },
     support: {
       deliverySlaDays: Number(mcp.support.deliverySlaDays),
     },
+    emailSend: loadEmailSend(mcp, inboxPoll, root),
     smoke: mcp.smoke
       ? {
           email: String(mcp.smoke.email),

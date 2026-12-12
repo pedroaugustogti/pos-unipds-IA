@@ -37,6 +37,17 @@
       "fixture": "order.txt",
       "expectedIntent": "order_inquiry",
       "expectedToolsAny": ["lookup_order", "lookup_customer"]
+    },
+    {
+      "tag": "E2E-DELAY",
+      "subject": "[E2E-DELAY] Atraso na entrega",
+      "fixture": "delivery-delay.txt",
+      "expectedIntent": "delivery_delay",
+      "expectedToolsAny": [
+        "report_delivery_delay",
+        "lookup_order",
+        "lookup_customer"
+      ]
     }
   ]
 }

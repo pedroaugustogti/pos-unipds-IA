@@ -22,6 +22,8 @@ const server = new McpServer({
 registerEcommerceTools(server, {
   audit: createAuditor(config.paths.auditDir),
   deliverySlaDays: config.support.deliverySlaDays,
+  emailSend: config.emailSend,
+  inboxPostgres: config.inboxPostgres,
 });
 
 const transport = new StdioServerTransport();

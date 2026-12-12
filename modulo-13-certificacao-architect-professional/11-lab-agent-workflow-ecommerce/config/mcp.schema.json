@@ -3,7 +3,7 @@
   "$id": "mcp.schema.json",
   "title": "MCP ecommerce server config",
   "type": "object",
-  "required": ["server", "paths", "support"],
+  "required": ["server", "paths", "support", "emailSend"],
   "additionalProperties": false,
   "properties": {
     "$schema": { "type": "string" },
@@ -44,6 +44,37 @@
           "type": "integer",
           "minimum": 1,
           "description": "SLA em dias para considerar atraso na entrega"
+        }
+      }
+    },
+    "emailSend": {
+      "type": "object",
+      "required": ["provider", "from", "outboxDir"],
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": ["cloudflare", "wrangler", "file"]
+        },
+        "from": { "type": "string", "format": "email" },
+        "fromName": { "type": "string" },
+        "replyTo": { "type": "string", "format": "email" },
+        "tokenEnv": {
+          "type": "string",
+          "description": "Env var com API token Cloudflare (Email Sending)"
+        },
+        "accountId": {
+          "type": "string",
+          "description": "Opcional; default = config/inbox-poll.json cloudflare.accountId"
+        },
+        "apiBaseUrl": { "type": "string" },
+        "outboxDir": {
+          "type": "string",
+          "description": "Relativo ao lab root (fallback/arquivo)"
+        },
+        "fallbackToFile": {
+          "type": "boolean",
+          "description": "Se Cloudflare falhar, grava em outboxDir"
         }
       }
     },

@@ -11,6 +11,7 @@ Servidor MCP stdio — tools:
 | `process_refund` | Reembolso idempotente (HITL no host) |
 | `report_delivery_delay` | Caso atraso (shipment + SLA) |
 | `report_product_issue` | Caso errado/defeito/danificado/faltante |
+| `send_email` | Envia resposta (From = `emailSend.from`) |
 
 ## Layout
 
@@ -31,7 +32,13 @@ mcp/
 | Arquivo | Uso |
 |---------|-----|
 | `config/infra.json` → `postgresEvershop` | host, port, database, user, password (ou `passwordEnv`) |
-| `config/mcp.json` | `server`, `paths`, `pool`, `support.deliverySlaDays`, `smoke` |
+| `config/mcp.json` | `server`, `paths`, `pool`, `support`, `emailSend`, `smoke` |
+
+### `send_email`
+
+- Provider `cloudflare`: REST `POST /accounts/{id}/email/sending/send` (token = `emailSend.tokenEnv`)
+- Se o domínio não estiver em Email Sending / token sem permissão e `fallbackToFile=true` → grava em `data/outbox/`
+- Habilitar live: `npx wrangler email sending enable guardiaofamilia.com.br` (token com permissão Email Sending)
 
 O código **não** define defaults de host/porta/senha/e-mail.
 

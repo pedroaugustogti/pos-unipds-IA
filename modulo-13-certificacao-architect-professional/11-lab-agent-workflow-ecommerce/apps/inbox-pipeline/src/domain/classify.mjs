@@ -39,7 +39,23 @@ export function extractReadableEmailText(raw) {
 export function classifyIntent(text) {
   const t = String(text || "").toLowerCase();
   // Negação explícita de reembolso → pagamento tem prioridade
-  if (/n[aã]o pe[cç]o reembolso/.test(t)) return "payment_status";
+  if (/n[aã]o pe[cç]o reembolso/.test(t) && !/(atraso|demora|entrega)/.test(t)) {
+    return "payment_status";
+  }
+  if (
+    /(produto errado|item errado|wrong.?item|defeito|defect|danificad|damaged|faltou|missing.?item|quebrado)/.test(
+      t,
+    )
+  ) {
+    return "product_issue";
+  }
+  if (
+    /(atraso|atrasad|delayed|n[aã]o chegou|nao chegou|demora(da)? (na )?entrega|delivery.?delay|motivo da demora)/.test(
+      t,
+    )
+  ) {
+    return "delivery_delay";
+  }
   if (/(pagamento|payment|cartão|cartao|recusado)/.test(t) && !/(reembolso|refund)/.test(t)) {
     return "payment_status";
   }
@@ -56,8 +72,13 @@ export function classifyIntent(text) {
 }
 
 export function extractOrderId(text) {
-  const m = String(text || "").match(/ORD-\d+/i);
-  return m ? m[0].toUpperCase() : null;
+  const m =
+    String(text || "").match(/ORD-\d+/i) ||
+    String(text || "").match(/\bpedido\s+(\d{4,})\b/i) ||
+    String(text || "").match(/\border[_\s-]?id[:\s]+(\d{4,})\b/i);
+  if (!m) return null;
+  if (m[0].toUpperCase().startsWith("ORD-")) return m[0].toUpperCase();
+  return m[1] || m[0];
 }
 
 export function extractCustomerId(text) {

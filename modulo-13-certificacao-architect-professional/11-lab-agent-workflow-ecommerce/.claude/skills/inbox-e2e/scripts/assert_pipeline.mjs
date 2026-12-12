@@ -16,12 +16,22 @@ function conn(pgCfg) {
 
 async function main() {
   const runId = process.argv[2];
+  const onlyTag = process.argv.includes("--case")
+    ? process.argv[process.argv.indexOf("--case") + 1]
+    : null;
   if (!runId) {
-    console.error("usage: assert_pipeline.mjs <runId>");
+    console.error("usage: assert_pipeline.mjs <runId> [--case E2E-DELAY]");
     process.exit(1);
   }
 
   const { cfg, labRoot } = await loadE2eConfig();
+  const cases = onlyTag
+    ? cfg.cases.filter((c) => c.tag === onlyTag)
+    : cfg.cases;
+  if (!cases.length) {
+    console.error(`no cases matched${onlyTag ? ` for --case ${onlyTag}` : ""}`);
+    process.exit(1);
+  }
   const infra = JSON.parse(
     await (await import("node:fs/promises")).readFile(
       `${labRoot}/config/infra.json`,
@@ -42,7 +52,7 @@ async function main() {
   const results = [];
 
   try {
-    for (const c of cfg.cases) {
+    for (const c of cases) {
       const emailRes = await inbox.query(
         `SELECT id, status, queued, content
          FROM emails

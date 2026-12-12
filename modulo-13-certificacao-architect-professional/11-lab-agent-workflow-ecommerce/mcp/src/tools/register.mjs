@@ -15,6 +15,7 @@ import {
   reportDeliveryDelay,
   reportProductIssue,
 } from "../domain/support.mjs";
+import { sendSupportEmail } from "../domain/send-email.mjs";
 
 function refundKey({ order_id, reason_id, amount_cents }) {
   return (
@@ -49,9 +50,17 @@ function productIssueKey({ order_id, issue_type, sku, qty }) {
 
 /**
  * @param {import('@modelcontextprotocol/sdk/server/mcp.js').McpServer} server
- * @param {{ audit: (e: object) => void, deliverySlaDays: number }} deps
+ * @param {{
+ *   audit: (e: object) => void,
+ *   deliverySlaDays: number,
+ *   emailSend: object,
+ *   inboxPostgres: object,
+ * }} deps
  */
-export function registerEcommerceTools(server, { audit, deliverySlaDays }) {
+export function registerEcommerceTools(
+  server,
+  { audit, deliverySlaDays, emailSend, inboxPostgres },
+) {
   server.registerTool(
     "extract_email",
     {
@@ -267,6 +276,54 @@ export function registerEcommerceTools(server, { audit, deliverySlaDays }) {
           order_id: result.order_id,
           issue_type: result.issue_type,
           assessment: result.assessment,
+        });
+        return ok(result);
+      } catch (e) {
+        return fail(String(e?.message || e));
+      }
+    },
+  );
+
+  server.registerTool(
+    "send_email",
+    {
+      description:
+        "Envia e-mail de suporte (From configurado em config/mcp.json → emailSend.from, tipicamente suporte@). Idempotente. Persistência opcional em email_replies se email_id. Host deve pedir confirmação (ask).",
+      inputSchema: {
+        to: z.string().email().describe("Destinatário"),
+        subject: z.string().min(1).describe("Assunto"),
+        body: z.string().min(1).describe("Corpo texto (obrigatório)"),
+        html: z.string().optional().describe("Corpo HTML opcional"),
+        reply_to: z.string().email().optional(),
+        email_id: z
+          .string()
+          .uuid()
+          .optional()
+          .describe("UUID do e-mail inbound (grava em email_replies)"),
+        in_reply_to: z
+          .string()
+          .optional()
+          .describe("Message-ID original para threading"),
+        idempotency_key: z.string().optional(),
+      },
+    },
+    async (args) => {
+      try {
+        const result = await sendSupportEmail({
+          ...args,
+          emailSend,
+          inboxPostgres,
+        });
+        if (result?.error) return fail(result.error);
+        audit({
+          tool: "send_email",
+          replayed: result.replayed,
+          key: result.idempotency_key,
+          to: result.to,
+          status: result.status,
+          provider: result.provider,
+          message_id: result.message_id,
+          email_id: result.email_id,
         });
         return ok(result);
       } catch (e) {

@@ -2,7 +2,7 @@
   "$schema": "./mcp.schema.json",
   "server": {
     "name": "acme-ecommerce",
-    "version": "2.2.0"
+    "version": "2.3.0"
   },
   "paths": {
     "auditDir": "data/audit"
@@ -13,6 +13,14 @@
   },
   "support": {
     "deliverySlaDays": 7
+  },
+  "emailSend": {
+    "provider": "wrangler",
+    "from": "suporte@guardiaofamilia.com.br",
+    "fromName": "Suporte Acme Commerce",
+    "tokenEnv": "CLOUDFLARE_API_TOKEN",
+    "outboxDir": "data/outbox",
+    "fallbackToFile": true
   },
   "smoke": {
     "email": "pedroaugusto.gti@gmail.com",

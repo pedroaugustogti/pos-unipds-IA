@@ -28,6 +28,7 @@
     ],
     "ask": [
       "mcp__ecommerce__process_refund",
+      "mcp__ecommerce__send_email",
       "Bash(git push *)",
       "Bash(git commit *)",
       "Edit(.claude/settings.json)",

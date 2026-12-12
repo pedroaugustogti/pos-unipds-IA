@@ -25,3 +25,9 @@ npm run inbox:e2e:report -- <runId>
 - `[E2E-REFUND]` → lookup_order (+ customer); no process_refund
 - `[E2E-PAYMENT]` → verify_payment / lookup_order
 - `[E2E-ORDER]` → lookup_order / lookup_customer
+- `[E2E-DELAY]` → report_delivery_delay (+ lookup_order / customer)
+
+```bash
+npm run inbox:e2e:assert -- <runId> --case E2E-DELAY
+```
+
