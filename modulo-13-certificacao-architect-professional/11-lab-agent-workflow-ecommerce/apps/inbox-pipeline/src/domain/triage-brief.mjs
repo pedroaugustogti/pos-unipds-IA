@@ -6,6 +6,13 @@ import {
   preview,
   snippet,
 } from "./classify.mjs";
+import {
+  extractFromAddress,
+  extractMessageId,
+  extractSubject,
+  isLiveInbound,
+  isSyntheticInbound,
+} from "../../../../mcp/src/lib/inbound-email.mjs";
 
 /**
  * @typedef {{ id: string, content: string, contentExtract?: string|null, status: string, queuedAt?: string|null, consumedAt?: string|null, createdAt: string }} EmailRow
@@ -45,6 +52,14 @@ export function buildTriageBrief(history) {
   const orderId = extractOrderId(focusText) || extractOrderId(initialText);
   const customerId =
     extractCustomerId(focusText) || extractCustomerId(initialText);
+  const fromEmail =
+    extractFromAddress(email.content) ||
+    extractFromAddress(initialText) ||
+    extractFromAddress(focusText);
+  const messageId = extractMessageId(email.content);
+  const subject = extractSubject(email.content);
+  const liveInbound = isLiveInbound(email.content);
+  const syntheticInbound = isSyntheticInbound(email.content);
 
   /** @type {{ id: string, kind: string, at: string, snippet: string }[]} */
   const historyPoints = [
@@ -69,6 +84,16 @@ export function buildTriageBrief(history) {
       replyIds: sorted.map((r) => r.id),
       orderId,
       customerId,
+      fromEmail,
+      messageId,
+      subject,
+    },
+    inbound: {
+      live: liveInbound,
+      synthetic: syntheticInbound,
+      messageId,
+      fromEmail,
+      subject,
     },
     historyPoints,
     intent: classifyIntent(focusText),

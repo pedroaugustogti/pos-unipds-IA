@@ -43,12 +43,16 @@ const eml = [
   `Subject: ${subject}`,
   `Date: ${date}`,
   `Message-ID: ${messageId}`,
+  `X-Lab-Synthetic: true`,
   `MIME-Version: 1.0`,
   `Content-Type: text/plain; charset="UTF-8"`,
   `Content-Transfer-Encoding: 8bit`,
   ``,
   body,
 ].join("\r\n");
+console.error(
+  "[inject] AVISO: e-mail sintético. send_email ao vivo exige inbound real (Gmail → suporte@).",
+);
 
 const id = `${Date.now()}-e2edelay${runId}`.slice(0, 48);
 const meta = {

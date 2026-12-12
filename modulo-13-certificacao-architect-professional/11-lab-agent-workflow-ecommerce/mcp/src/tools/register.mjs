@@ -288,22 +288,30 @@ export function registerEcommerceTools(
     "send_email",
     {
       description:
-        "Envia e-mail de suporte (From configurado em config/mcp.json → emailSend.from, tipicamente suporte@). Idempotente. Persistência opcional em email_replies se email_id. Host deve pedir confirmação (ask).",
+        "Responde e-mail do cliente (reply-only). From=suporte@. Exige email_id do inbound real (Gmail→Routing). Nunca inicia fio. Auto In-Reply-To. Idempotente.",
       inputSchema: {
-        to: z.string().email().describe("Destinatário"),
-        subject: z.string().min(1).describe("Assunto"),
-        body: z.string().min(1).describe("Corpo texto (obrigatório)"),
+        to: z
+          .string()
+          .email()
+          .describe("Destinatário = From do inbound (cliente)"),
+        subject: z
+          .string()
+          .min(1)
+          .describe("Assunto Re: <assunto original>"),
+        body: z
+          .string()
+          .min(1)
+          .describe("Corpo texto multilinha (obrigatório)"),
         html: z.string().optional().describe("Corpo HTML opcional"),
         reply_to: z.string().email().optional(),
         email_id: z
           .string()
           .uuid()
-          .optional()
-          .describe("UUID do e-mail inbound (grava em email_replies)"),
+          .describe("UUID do e-mail inbound (obrigatório — reply-only)"),
         in_reply_to: z
           .string()
           .optional()
-          .describe("Message-ID original para threading"),
+          .describe("Message-ID original (auto se omitido)"),
         idempotency_key: z.string().optional(),
       },
     },

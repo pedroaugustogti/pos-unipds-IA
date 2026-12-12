@@ -25,13 +25,17 @@ export function extractReadableEmailText(raw) {
     }
   }
 
-  body = body
-    .replace(/=\r?\n/g, "")
-    .replace(/=([0-9A-F]{2})/gi, (_, h) =>
-      String.fromCharCode(parseInt(h, 16)),
-    )
-    .replace(/\s+/g, " ")
-    .trim();
+  // QP só se MIME indicar ou soft-break `=\n` — evita comer `E2E_RUN=delay…`
+  const looksQp =
+    /Content-Transfer-Encoding:\s*quoted-printable/i.test(s) || /=\r?\n/.test(body);
+  if (looksQp) {
+    body = body
+      .replace(/=\r?\n/g, "")
+      .replace(/=([0-9A-F]{2})/gi, (_, h) =>
+        String.fromCharCode(parseInt(h, 16)),
+      );
+  }
+  body = body.replace(/\s+/g, " ").trim();
 
   return [subject, body].filter(Boolean).join("\n\n");
 }

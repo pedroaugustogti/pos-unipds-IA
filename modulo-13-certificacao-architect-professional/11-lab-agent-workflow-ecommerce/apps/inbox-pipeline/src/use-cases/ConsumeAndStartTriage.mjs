@@ -113,6 +113,9 @@ export function createConsumeAndStartTriage({
             );
           }
 
+          const toolsCalled = route?.toolsCalled || [];
+          const caseResolved = Boolean(route?.resolved || route?.sendEmailOk);
+
           const enriched = {
             ...brief,
             intent: route?.intent || brief.intent,
@@ -129,6 +132,8 @@ export function createConsumeAndStartTriage({
                   usage: route.usage,
                   turns: route.turns,
                   summary: route.summary?.slice(0, 2000),
+                  sendEmailOk: Boolean(route.sendEmailOk),
+                  resolved: caseResolved,
                 }
               : { skipped: true, reason: "no_router" },
           };
@@ -136,7 +141,12 @@ export function createConsumeAndStartTriage({
           await withPhase(
             logger,
             "triage_start",
-            () => emailRepo.saveTriageBrief(emailId, enriched),
+            async () => {
+              await emailRepo.saveTriageBrief(emailId, enriched);
+              if (caseResolved) {
+                await emailRepo.updateStatus(emailId, "RESOLVED");
+              }
+            },
             {
               ...corr,
               focusKind: brief.focus.kind,
@@ -145,6 +155,7 @@ export function createConsumeAndStartTriage({
               replyCount: brief.replyCount,
               toolsCalled: route?.toolsCalled,
               usage: route?.usage,
+              resolved: caseResolved,
             },
           );
 

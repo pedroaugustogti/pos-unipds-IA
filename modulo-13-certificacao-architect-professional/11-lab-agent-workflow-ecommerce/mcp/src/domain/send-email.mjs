@@ -1,5 +1,6 @@
 /**
  * Envio de e-mail de suporte (idempotente + outbox/audit).
+ * Política: suporte NUNCA inicia fio — só responde inbound real do cliente.
  */
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -8,6 +9,14 @@ import pg from "pg";
 import { sendViaCloudflare } from "../adapters/email/cloudflare-sender.mjs";
 import { sendViaFile } from "../adapters/email/file-sender.mjs";
 import { sendViaWrangler } from "../adapters/email/wrangler-sender.mjs";
+import {
+  extractFromAddress,
+  extractMessageId,
+  extractSubject,
+  isLiveInbound,
+  isSyntheticInbound,
+  replySubject,
+} from "../lib/inbound-email.mjs";
 
 const { Pool } = pg;
 
@@ -79,7 +88,7 @@ async function saveIdempotency(outboxDir, key, payload) {
  * }} args
  */
 export async function sendSupportEmail(args) {
-  const {
+  let {
     to,
     subject,
     body,
@@ -98,6 +107,66 @@ export async function sendSupportEmail(args) {
     return { error: "config/mcp.json emailSend.from obrigatório" };
   }
 
+  // Reply-only: exige inbound persistido + Message-ID para threading.
+  if (!email_id) {
+    return {
+      error:
+        "send_email exige email_id do inbound: suporte só responde e-mails do cliente (nunca inicia o fio)",
+    };
+  }
+  if (!inboxPostgres) {
+    return { error: "inboxPostgres obrigatório para validar reply-only" };
+  }
+
+  const pool = getInboxPool(inboxPostgres);
+  const inboundRes = await pool.query(
+    `SELECT id, content, content_extract, source_kv_id
+     FROM emails WHERE id = $1::uuid LIMIT 1`,
+    [email_id],
+  );
+  const inbound = inboundRes.rows[0];
+  if (!inbound) {
+    return { error: `inbound email_id não encontrado: ${email_id}` };
+  }
+
+  const inboundRaw = String(inbound.content || "");
+  const inboundMsgId = extractMessageId(inboundRaw);
+  const inboundFrom = extractFromAddress(inboundRaw);
+  const inboundSubject = extractSubject(inboundRaw);
+
+  if (!inboundMsgId) {
+    return {
+      error:
+        "inbound sem Message-ID — impossível responder (In-Reply-To). Cliente precisa enviar e-mail real.",
+    };
+  }
+
+  const live = isLiveInbound(inboundRaw);
+  const synthetic = isSyntheticInbound(inboundRaw);
+  const provider = String(emailSend.provider || "file");
+  const liveProvider = provider === "wrangler" || provider === "cloudflare";
+
+  if (liveProvider && (synthetic || !live)) {
+    return {
+      error:
+        "suporte não envia e-mail inicial: o inbound é sintético/inject. O cliente deve enviar de verdade para suporte@ (Gmail → Email Routing) antes da resposta ao vivo.",
+      code: "REPLY_REQUIRES_LIVE_INBOUND",
+      synthetic,
+      live,
+      source_kv_id: inbound.source_kv_id || null,
+    };
+  }
+
+  if (inboundFrom && to.toLowerCase() !== inboundFrom) {
+    return {
+      error: `to (${to}) deve ser o From do inbound (${inboundFrom}) — só reply ao remetente`,
+    };
+  }
+
+  in_reply_to = in_reply_to || inboundMsgId;
+  subject = replySubject(inboundSubject, subject);
+  to = inboundFrom || to;
+
   const key = args.idempotency_key || sendKey({ to, subject, body, email_id });
   const outboxDir = emailSend.outboxDir;
   const existing = await loadIdempotency(outboxDir, key);
@@ -105,12 +174,11 @@ export async function sendSupportEmail(args) {
     return { ...existing, replayed: true, idempotency_key: key };
   }
 
-  const headers = {};
-  if (in_reply_to) {
-    headers["In-Reply-To"] = in_reply_to;
-    headers.References = in_reply_to;
-  }
-  if (email_id) headers["X-Lab-Email-Id"] = email_id;
+  const headers = {
+    "In-Reply-To": in_reply_to,
+    References: in_reply_to,
+    "X-Lab-Email-Id": email_id,
+  };
 
   const base = {
     from: emailSend.from,
@@ -120,7 +188,7 @@ export async function sendSupportEmail(args) {
     text: body,
     html: html || undefined,
     replyTo: reply_to || emailSend.replyTo || undefined,
-    headers: Object.keys(headers).length ? headers : undefined,
+    headers,
   };
 
   let delivery;
@@ -188,20 +256,17 @@ export async function sendSupportEmail(args) {
   }
 
   let replyRow = null;
-  if (email_id && inboxPostgres) {
-    try {
-      const pool = getInboxPool(inboxPostgres);
-      const insert = await pool.query(
-        `INSERT INTO email_replies (email_id, content)
-         VALUES ($1::uuid, $2)
-         RETURNING id, created_at`,
-        [email_id, body],
-      );
-      replyRow = insert.rows[0] || null;
-    } catch (e) {
-      // não falha o envio se persistência local quebrar
-      delivery.reply_persist_error = String(e.message || e);
-    }
+  try {
+    const insert = await pool.query(
+      `INSERT INTO email_replies (email_id, content)
+       VALUES ($1::uuid, $2)
+       RETURNING id, created_at`,
+      [email_id, body],
+    );
+    replyRow = insert.rows[0] || null;
+  } catch (e) {
+    // não falha o envio se persistência local quebrar
+    delivery.reply_persist_error = String(e.message || e);
   }
 
   const result = {
@@ -212,7 +277,10 @@ export async function sendSupportEmail(args) {
     to,
     subject,
     email_id: email_id || null,
+    in_reply_to,
     reply_id: replyRow?.id || null,
+    reply_only: true,
+    live_inbound: live,
     ...delivery,
   };
 

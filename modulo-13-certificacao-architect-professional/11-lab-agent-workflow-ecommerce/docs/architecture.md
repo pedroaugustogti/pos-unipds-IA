@@ -121,8 +121,9 @@ Timeline: `npm run inbox:timeline -- <emailId>` (`ORDER BY ts ASC`).
 Prompt sozinho não é controle (D5). Aqui:
 
 1. `prompt_injection_gate` — scan do extract antes do model router (`prompt-injection-guard.mjs`)
-2. Política declarativa (`policy/`)
-3. Skill com script `eval_policy.py`
-4. PreToolUse `pre_refund_gate.py` (exit 2)
-5. `permissions.ask` em `process_refund`
-6. SDK `canUseTool` para lab headless
+2. `send_email` reply-only — exige inbound real (Gmail→Routing) + `In-Reply-To`; inject sintético não dispara envio ao vivo
+3. Política declarativa (`policy/`)
+4. Skill com script `eval_policy.py`
+5. PreToolUse `pre_refund_gate.py` (exit 2)
+6. `permissions.ask` em `process_refund`
+7. SDK `canUseTool` para lab headless

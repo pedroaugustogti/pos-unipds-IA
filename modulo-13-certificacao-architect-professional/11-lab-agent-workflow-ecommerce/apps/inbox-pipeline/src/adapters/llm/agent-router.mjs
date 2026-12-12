@@ -27,9 +27,22 @@ export function createAgentRouter({ root, logger }) {
 Você é o router de triagem do lab Acme Commerce Support.
 
 Recebeu este TriageBrief (JSON). Foque no campo focus (última mensagem).
-Use APENAS as tools MCP ecommerce (EverShop DB) necessárias para entender o caso.
-IDs reais: order_number (ex. 10001), customer_id numérico/uuid, e-mail.
+Use APENAS as tools MCP ecommerce (EverShop DB) necessárias para entender e responder o caso.
+IDs reais: order_number (ex. 10001 / 10002), customer_id numérico/uuid, e-mail.
 NÃO chame process_refund. NÃO invente dados.
+
+Regra crítica: suporte NUNCA inicia e-mail. Só responde inbound do cliente.
+Se brief.inbound.live !== true, NÃO chame send_email (explique que falta e-mail real).
+
+Fluxo para delivery_delay / order_inquiry de atraso:
+1) lookup_order (e lookup_customer se útil)
+2) report_delivery_delay com order_id e customer_note do focus
+3) send_email SOMENTE se inbound.live=true:
+   - to = brief.ids.fromEmail (remetente do inbound)
+   - subject: Re: <brief.ids.subject>
+   - body: resposta curta em pt-BR (várias linhas; sem inventar tracking)
+   - email_id: ${brief.emailId}
+   - in_reply_to: brief.ids.messageId
 
 TriageBrief:
 ${JSON.stringify(brief, null, 2)}
@@ -38,6 +51,7 @@ Ao final, responda em texto curto com:
 - intent: refund | payment_status | order_inquiry | delivery_delay | product_issue | other
 - order_id / customer_id se encontrados
 - o que as tools retornaram (1-3 linhas)
+- resolved: yes|no (yes só se send_email foi enviado com sucesso)
 `.trim();
 
       await logger.info({
@@ -46,7 +60,14 @@ Ao final, responda em texto curto com:
         focusKind: brief.focus?.kind,
       });
 
-      const { toolsCalled, summary, usage, turns } = await runClaudePrint({
+      const {
+        toolsCalled,
+        summary,
+        usage,
+        turns,
+        sendEmailOk,
+        resolved,
+      } = await runClaudePrint({
         root,
         prompt,
         mcpPath,
@@ -61,9 +82,19 @@ Ao final, responda em texto curto com:
         toolsCalled,
         usage,
         turns,
+        sendEmailOk,
+        resolved,
       });
 
-      return { intent, toolsCalled, summary: summary.trim(), usage, turns };
+      return {
+        intent,
+        toolsCalled,
+        summary: summary.trim(),
+        usage,
+        turns,
+        sendEmailOk,
+        resolved,
+      };
     },
   };
 }
@@ -103,11 +134,12 @@ async function runClaudePrint({ root, prompt, mcpPath }) {
       "mcp__ecommerce__verify_payment",
       "mcp__ecommerce__report_delivery_delay",
       "mcp__ecommerce__report_product_issue",
+      "mcp__ecommerce__send_email",
     ].join(","),
     "--permission-mode",
     "bypassPermissions",
     "--max-turns",
-    "8",
+    "10",
   ];
 
   try {
@@ -173,6 +205,8 @@ function spawnLines(cmd, args, { cwd, timeoutMs }) {
  */
 function parseStreamJson(lines) {
   const toolsCalled = [];
+  /** @type {Record<string, { name: string, ok: boolean }>} */
+  const toolById = {};
   let summary = "";
   let usage = { input_tokens: 0, output_tokens: 0 };
   let turns = 0;
@@ -192,11 +226,44 @@ function parseStreamJson(lines) {
           if (block?.type === "tool_use" && block.name) {
             if (String(block.name).startsWith("mcp__ecommerce__")) {
               toolsCalled.push(block.name);
+              if (block.id) {
+                toolById[block.id] = { name: block.name, ok: false };
+              }
             }
           }
           if (block?.type === "text" && block.text) {
             summary += (summary ? "\n" : "") + block.text;
           }
+        }
+      }
+    }
+
+    if (msg.type === "user") {
+      const content = msg.message?.content;
+      if (Array.isArray(content)) {
+        for (const block of content) {
+          if (block?.type !== "tool_result" || !block.tool_use_id) continue;
+          const entry = toolById[block.tool_use_id];
+          if (!entry) continue;
+          const body =
+            typeof block.content === "string"
+              ? block.content
+              : JSON.stringify(block.content ?? "");
+          const denied =
+            block.is_error ||
+            /permission|not been granted|rejected|denied/i.test(body);
+          const failed =
+            /"ok"\s*:\s*false|"error"\s*:/i.test(body) &&
+            !/"ok"\s*:\s*true/i.test(body);
+          let ok = !denied && !failed;
+          // send_email: só conta se entregue de verdade (não fallback file)
+          if (entry.name.includes("send_email")) {
+            ok =
+              ok &&
+              /"status"\s*:\s*"sent"/i.test(body) &&
+              !/"status"\s*:\s*"queued_local"/i.test(body);
+          }
+          entry.ok = ok;
         }
       }
     }
@@ -216,7 +283,19 @@ function parseStreamJson(lines) {
     }
   }
 
-  return { toolsCalled, summary, usage, turns };
+  const sendEmailOk = Object.values(toolById).some(
+    (t) => t.name.includes("send_email") && t.ok,
+  );
+  const resolvedFlag = /\bresolved\s*[:\-–]\s*\*?\*?yes\b/i.test(summary);
+
+  return {
+    toolsCalled,
+    summary,
+    usage,
+    turns,
+    sendEmailOk,
+    resolved: sendEmailOk || resolvedFlag,
+  };
 }
 
 function parseIntent(text) {
