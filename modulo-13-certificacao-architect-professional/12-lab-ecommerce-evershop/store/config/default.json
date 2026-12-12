@@ -1,0 +1,17 @@
+{
+  "shop": {
+    "language": "pt",
+    "currency": "BRL",
+    "weightUnit": "kg",
+    "homeUrl": "http://localhost:3001"
+  },
+  "system": {
+    "extensions": [
+      {
+        "name": "sample",
+        "resolve": "extensions/sample",
+        "enabled": false
+      }
+    ]
+  }
+}

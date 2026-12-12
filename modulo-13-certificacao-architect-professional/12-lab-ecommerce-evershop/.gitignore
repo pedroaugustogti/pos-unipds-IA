@@ -1,0 +1,11 @@
+node_modules/
+store/node_modules/
+store/.env
+store/media/
+store/public/
+store/.evershop/
+store/translations/_fr_*
+store/translations/_en_*
+.env
+*.log
+.DS_Store

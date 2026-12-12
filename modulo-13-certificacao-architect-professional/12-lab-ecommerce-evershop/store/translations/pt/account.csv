@@ -1,0 +1,74 @@
+Login,Entrar
+Logout,Sair
+Email,E-mail
+Password,Senha
+Forgot your password?,Esqueceu sua senha?
+Create an account,Criar uma conta
+Register,Cadastrar
+Full Name,Nome completo
+Sign In,ENTRAR
+Order History,Histórico de pedidos
+Account Details,Detalhes da conta
+You have not placed any orders yet,Você ainda não fez nenhum pedido
+My Account,Minha conta
+Already have an account?,Já tem uma conta?
+Contact information,Informações de contato
+City,Cidade
+Account Information,Informações da conta
+Address,Endereço
+Postcode,CEP
+Telephone,Telefone
+Country,País
+Province,Estado
+Billing Address,Endereço de cobrança
+Shipping Address,Endereço de entrega
+Create A New Account,Criar nova conta
+Contact,Contato
+Customer information,Informações do cliente
+Address book,Agenda de endereços
+Account information,Informações da conta
+Recent orders,Pedidos recentes
+View all,Ver tudo
+Sign in,Entrar
+Welcome back — sign in to your account.,Bem-vindo(a) de volta — entre na sua conta.
+New here?,Novo aqui?
+Back to orders,Voltar para pedidos
+Create account,Criar conta
+You must be logged in to manage your addresses,Você deve estar conectado(a) para gerenciar seus endereços
+You must be logged in to update your profile,Você deve estar conectado(a) para atualizar seu perfil
+There is nothing to update,Não há nada a atualizar
+Email is already used,Este e-mail já está em uso
+Order #${orderNumber},Pedido #${orderNumber}
+Given name,Nome
+Family name,Sobrenome
+Company,Empresa
+Address line 3,Linha de endereço 3
+State,Estado
+Prefecture,Prefeitura
+County,Condado
+Emirate,Emirado
+Department,Departamento
+District,Distrito
+Do/Si,Do/Si
+Island,Ilha
+Oblast,Oblast
+Parish,Paróquia
+Post town,Cidade postal
+Suburb,Subúrbio
+Neighborhood,Bairro
+Village,Vila
+Village/Township,Vila/Município
+Townland,Townland
+Ward,Bairro administrativo
+ZIP code,CEP
+PIN code,Código PIN
+Eircode,Eircode
+Sorting code,Código de triagem
+${field} is not valid,${field} não é válido
+${field} is not a valid region,${field} não é uma região válida
+${field} has the wrong type,${field} tem o tipo incorreto
+${field} is not a known address field,${field} não é um campo de endereço reconhecido
+We do not sell to ${country},Não vendemos para ${country}
+Select ${field},Selecionar ${field}
+no longer available,não está mais disponível
+Please check the highlighted fields,Por favor verifique os campos destacados

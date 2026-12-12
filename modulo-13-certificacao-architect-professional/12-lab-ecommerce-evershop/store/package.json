@@ -1,0 +1,29 @@
+{
+  "name": "store",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "setup": "evershop install",
+    "setup:lab": "node scripts/install-lab.mjs",
+    "configure:brasil": "node scripts/configure-brasil.mjs",
+    "lang:pt": "node scripts/set-language-pt.mjs",
+    "seed": "evershop seed --all",
+    "start": "evershop start",
+    "build": "evershop build",
+    "dev": "evershop dev"
+  },
+  "dependencies": {
+    "@evershop/evershop": "2.4.0"
+  },
+  "devDependencies": {
+    "@parcel/watcher": "2.6.0",
+    "@types/config": "3.3.5",
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "execa": "10.2.1",
+    "typescript": "7.0.2"
+  }
+}

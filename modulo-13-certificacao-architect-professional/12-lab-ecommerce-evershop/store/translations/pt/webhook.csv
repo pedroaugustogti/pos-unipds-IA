@@ -1,0 +1,108 @@
+"${selected} of ${total} selected","${selected} de ${total} selecionado(s)"
+"A carrier label is purchased for a shipment. Sends the shipment ID, order ID, label URL (can be empty) and tracking number.","Uma etiqueta de transportadora foi adquirida para um envio. Envia o ID do envio, ID do pedido, URL da etiqueta (pode estar vazio) e número de rastreamento."
+"A category is created. Sends the category.","Uma categoria foi criada. Envia a categoria."
+"A category is deleted. Sends the deleted category.","Uma categoria foi excluída. Envia a categoria excluída."
+"A category is updated. Sends the category.","Uma categoria foi atualizada. Envia a categoria."
+"A customer account is created and active. Sends the customer (never the password).","Uma conta de cliente foi criada e está ativa. Envia os dados do cliente (nunca a senha)."
+"A customer account is created, whatever its status. Sends the customer (never the password).","Uma conta de cliente foi criada, independente do status. Envia os dados do cliente (nunca a senha)."
+"A customer account is deleted. Sends the deleted customer (never the password).","Uma conta de cliente foi excluída. Envia os dados do cliente excluído (nunca a senha)."
+"A customer account is updated. Sends the customer (never the password).","Uma conta de cliente foi atualizada. Envia os dados do cliente (nunca a senha)."
+"A product is created. Sends the product.","Um produto foi criado. Envia o produto."
+"A product is deleted. Sends the deleted product.","Um produto foi excluído. Envia o produto excluído."
+"A product is updated. Sends the product.","Um produto foi atualizado. Envia o produto."
+"A product that was out of stock can be bought again. Sends the product ID, uuid and SKU, and its inventory now.","Um produto que estava fora de estoque pode ser comprado novamente. Envia o ID do produto, uuid e SKU, e seu estoque atual."
+"A product's inventory changes. Sends the product's ID, uuid and SKU, and the inventory before and after the change.","O estoque de um produto mudou. Envia o ID do produto, uuid e SKU, e o estoque antes e depois da alteração."
+"A shipment is created for an order. Sends the shipment ID, the order ID and whether the customer should be notified.","Um envio foi criado para um pedido. Envia o ID do envio, ID do pedido e se o cliente deve ser notificado."
+"A shipment reaches the delivered phase. Sends the shipment ID and the order ID.","Um envio chegou à fase de entregue. Envia o ID do envio e o ID do pedido."
+"A shipment's status changes. Sends the shipment ID, order ID, previous and new status, and the phase.","O status de um envio mudou. Envia o ID do envio, ID do pedido, status anterior e novo status, e a fase."
+All statuses,Todos os status
+"An admin voids a shipping label. Sends the shipment ID, order ID and tracking number.","Um administrador anulou uma etiqueta de envio. Envia o ID do envio, ID do pedido e número de rastreamento."
+"An order is canceled. Sends the order ID and the reason, if one was given.","Um pedido foi cancelado. Envia o ID do pedido e o motivo, se fornecido."
+"An order is placed: payment succeeded, or the payment method (such as Cash on Delivery) does not need it up front. Use this for ""new order"" notifications. Sends the order.","Um pedido foi feito: pagamento bem-sucedido ou o método de pagamento (como pagamento na entrega) não exige pagamento antecipado. Use para notificações de ""novo pedido"". Envia o pedido."
+"An order is refunded, fully or partly. Sends the order ID, amount, currency, whether it is a full refund, the transaction ID and the payment method.","Um pedido foi reembolsado, total ou parcialmente. Envia o ID do pedido, valor, moeda, se é reembolso total, ID da transação e método de pagamento."
+"An order record is created, whatever its payment state. For online payments this can happen before ""Order placed"". Sends the order.","Um registro de pedido foi criado, independente do status de pagamento. Para pagamentos online isso pode acontecer antes de ""Pedido feito"". Envia o pedido."
+"An order's status changes. Sends the order ID and the previous and new status.","O status de um pedido mudou. Envia o ID do pedido e o status anterior e novo."
+"Attempts: ${count}","Tentativas: ${count}"
+"Between 10 and 1000.","Entre 10 e 1000."
+Category created,Categoria criada
+Category deleted,Categoria excluída
+Category updated,Categoria atualizada
+"Choose the events to send to this URL. Order, shipment and customer events include personal data such as names, emails and addresses.","Escolha os eventos a enviar para esta URL. Eventos de pedidos, envios e clientes incluem dados pessoais como nomes, e-mails e endereços."
+Could not copy the secret,Não foi possível copiar o segredo
+Create a new webhook,Criar novo webhook
+Customer created,Cliente criado
+Customer deleted,Cliente excluído
+Customer registered,Cliente cadastrado
+Customer updated,Cliente atualizado
+Delete the selected webhooks?,Excluir os webhooks selecionados?
+Delivered (HTTP ${code}),Entregue (HTTP ${code})
+Deliveries,Entregas
+Deliveries to keep per webhook,Entregas a manter por webhook
+Delivery log,Registro de entregas
+Delivery log setting saved,Configuração do registro de entregas salva
+Event,Evento
+Events,Eventos
+EverShop sends a POST request with a JSON body to this URL. It must start with https://.,EverShop envia uma requisição POST com corpo JSON para esta URL. Deve começar com https://.
+"Every delivery is logged, successful or not. This number is how many completed (delivered or canceled) deliveries are kept per webhook; older ones are deleted. Failed deliveries are kept for 30 days, and deliveries still waiting to be sent are never deleted.","Cada entrega é registrada, com sucesso ou não. Este número indica quantas entregas concluídas (entregues ou canceladas) são mantidas por webhook; as mais antigas são excluídas. Entregas com falha são mantidas por 30 dias e entregas aguardando envio nunca são excluídas."
+"Every request carries an X-EverShop-Signature header, an HMAC-SHA256 of ""<timestamp>.<body>"" made with this secret. Check it on your side to be sure the request came from your store.","Cada requisição carrega um cabeçalho X-EverShop-Signature, um HMAC-SHA256 de ""<timestamp>.<body>"" gerado com este segredo. Verifique do seu lado para garantir que a requisição veio da sua loja."
+Failed,Falhou
+Failed (${error}),Falhou (${error})
+Failed (HTTP ${code}),Falhou (HTTP ${code})
+Filter by status,Filtrar por status
+For example: Order sync,Por exemplo: Sincronização de pedidos
+HTTP ${code},HTTP ${code}
+Inventory updated,Estoque atualizado
+Last result,Último resultado
+Must be at least 10,Deve ser pelo menos 10
+Must be at most 1000,Deve ser no máximo 1000
+New webhook,Novo webhook
+Next try ${time},Próxima tentativa ${time}
+No deliveries yet.,Nenhuma entrega ainda.
+No longer available,Não disponível mais
+No webhook yet. Create one to send store events to another system.,Nenhum webhook ainda. Crie um para enviar eventos da loja para outro sistema.
+None selected,Nenhum selecionado
+Order canceled,Pedido cancelado
+Order created,Pedido criado
+Order placed,Pedido feito
+Order refunded,Pedido reembolsado
+Order status changed,Status do pedido alterado
+Product back in stock,Produto de volta ao estoque
+Product created,Produto criado
+Product deleted,Produto excluído
+Product updated,Produto atualizado
+Queued. It will be sent within a minute.,Na fila. Será enviado em até um minuto.
+Refresh the list,Atualizar a lista
+Regenerate,Regenerar
+Regenerate the signing secret?,Regenerar o segredo de assinatura?
+Retry,Tentar novamente
+Secret copied,Segredo copiado
+Select ${name},Selecionar ${name}
+Select all,Selecionar tudo
+Select at least one event,Selecione pelo menos um evento
+"Send a ""webhook_ping"" event to check the URL and the secret. It works even if the webhook is disabled, and it is not retried.","Envie um evento ""webhook_ping"" para verificar a URL e o segredo. Funciona mesmo se o webhook estiver desativado e não é reenviado."
+Send store events to other systems,Enviar eventos da loja para outros sistemas
+Send test event,Enviar evento de teste
+Sending,Enviando
+Shipment delivered,Envio entregue
+Shipment status changed,Status do envio alterado
+Shipping label created,Etiqueta de envio criada
+Shipping label voided,Etiqueta de envio anulada
+Signing secret,Segredo de assinatura
+Something went wrong,Algo deu errado
+Test,Teste
+Test event,Evento de teste
+The JSON body that is sent to the URL.,O corpo JSON enviado para a URL.
+The newest first. Failed deliveries can be retried.,As mais recentes primeiro. Entregas com falha podem ser reenviadas.
+The old secret stops working at once. Update it on the receiving side too or its signature checks will fail.,O segredo antigo para de funcionar imediatamente. Atualize-o também no lado receptor ou as verificações de assinatura falharão.
+Their delivery history is deleted too. Are you sure?,O histórico de entrega deles também será excluído. Tem certeza?
+This event is no longer provided. Untick it to remove it.,Este evento não é mais fornecido. Desmarque-o para removê-lo.
+Time,Data e hora
+URL is required,A URL é obrigatória
+View payload,Ver conteúdo enviado
+Webhook created successfully!,Webhook criado com sucesso!
+Webhooks,Webhooks
+Where to send the events and whether this webhook is active.,Para onde enviar os eventos e se este webhook está ativo.
+You can create at most ${max} webhooks,Você pode criar no máximo ${max} webhooks
+Carts,Carrinhos
+Cart email added,E-mail adicionado ao carrinho
+"An open cart gets an email: a guest enters it at checkout, or a signed-in customer has a cart. Use this for abandoned-cart emails. Sends the cart ID, the email and the customer ID.","Um carrinho aberto recebe um e-mail: um visitante o insere no pagamento ou um cliente conectado tem um carrinho. Use para e-mails de carrinho abandonado. Envia o ID do carrinho, o e-mail e o ID do cliente."

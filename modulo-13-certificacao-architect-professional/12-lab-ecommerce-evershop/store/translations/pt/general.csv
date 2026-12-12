@@ -1,0 +1,20 @@
+Discount ${discount} For All Orders Over ${price},Desconto de ${discount} em todos os pedidos acima de ${price}
+Please select,Por favor selecione
+The page you requested does not exist.,A página solicitada não existe.
+404 Page Not Found,404 Página não encontrada
+Home,Início
+Not found,Não encontrado
+Search options,Opções de busca
+Show less,Mostrar menos
+Sort by,Ordenar por
+Search products…,Buscar produtos…
+Order Note,Observação do pedido
+Add a note to your order,Adicionar uma observação ao seu pedido
+My account,Minha conta
+Log out,Sair
+Your profile has been updated,Seu perfil foi atualizado
+Update profile API not available,API de atualização de perfil não disponível
+Failed to update profile,Falha ao atualizar perfil
+Something went wrong. Please refresh the page.,Algo deu errado. Por favor atualize a página.
+${count} result for "${keyword}",${count} resultado para "${keyword}"
+${count} results for "${keyword}",${count} resultados para "${keyword}"

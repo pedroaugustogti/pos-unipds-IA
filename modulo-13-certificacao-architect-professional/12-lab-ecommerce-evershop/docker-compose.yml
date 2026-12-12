@@ -1,0 +1,31 @@
+# EverShop lab: PostgreSQL dedicado (porta 5435 — não conflita com labs 5432/5433/5434)
+#   docker compose up -d
+#   docker compose down
+
+name: lab-evershop
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: lab-evershop-postgres
+    restart: unless-stopped
+    ports:
+      - "${POSTGRES_PORT:-5435}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-evershop}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-evershop}
+      POSTGRES_DB: ${POSTGRES_DB:-evershop}
+    volumes:
+      - lab_evershop_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  lab_evershop_pg_data:
