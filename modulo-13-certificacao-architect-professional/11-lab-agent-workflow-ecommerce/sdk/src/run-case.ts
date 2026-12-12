@@ -40,10 +40,6 @@ async function main() {
         ecommerce: {
           command: "node",
           args: [resolve(root, "mcp/ecommerce-server.mjs")],
-          env: {
-            ECOM_STORE_PATH: resolve(root, "data/store.json"),
-            ECOM_AUDIT_DIR: resolve(root, "data/audit"),
-          },
         },
       },
       allowedTools: [
@@ -52,6 +48,8 @@ async function main() {
         "mcp__ecommerce__lookup_customer",
         "mcp__ecommerce__lookup_order",
         "mcp__ecommerce__verify_payment",
+        "mcp__ecommerce__report_delivery_delay",
+        "mcp__ecommerce__report_product_issue",
         "mcp__ecommerce__process_refund",
       ],
       canUseTool: createCanUseTool(root),

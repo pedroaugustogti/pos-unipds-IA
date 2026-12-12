@@ -13,8 +13,6 @@ import { join, resolve } from "node:path";
  */
 export function createAgentRouter({ root, logger }) {
   const mcpPath = resolve(root, "mcp/ecommerce-server.mjs");
-  const storePath = resolve(root, "data/store.json");
-  const auditDir = resolve(root, "data/audit");
 
   return {
     /**
@@ -29,14 +27,15 @@ export function createAgentRouter({ root, logger }) {
 Você é o router de triagem do lab Acme Commerce Support.
 
 Recebeu este TriageBrief (JSON). Foque no campo focus (última mensagem).
-Use APENAS as tools MCP ecommerce necessárias para entender o caso.
+Use APENAS as tools MCP ecommerce (EverShop DB) necessárias para entender o caso.
+IDs reais: order_number (ex. 10001), customer_id numérico/uuid, e-mail.
 NÃO chame process_refund. NÃO invente dados.
 
 TriageBrief:
 ${JSON.stringify(brief, null, 2)}
 
 Ao final, responda em texto curto com:
-- intent: refund | payment_status | order_inquiry | other
+- intent: refund | payment_status | order_inquiry | delivery_delay | product_issue | other
 - order_id / customer_id se encontrados
 - o que as tools retornaram (1-3 linhas)
 `.trim();
@@ -51,8 +50,6 @@ Ao final, responda em texto curto com:
         root,
         prompt,
         mcpPath,
-        storePath,
-        auditDir,
       });
 
       const intent = parseIntent(summary) || brief.intent || null;
@@ -72,9 +69,10 @@ Ao final, responda em texto curto com:
 }
 
 /**
- * @param {{ root: string, prompt: string, mcpPath: string, storePath: string, auditDir: string }} opts
+ * MCP lê config/infra.json + config/mcp.json (cwd = lab root).
+ * @param {{ root: string, prompt: string, mcpPath: string }} opts
  */
-async function runClaudePrint({ root, prompt, mcpPath, storePath, auditDir }) {
+async function runClaudePrint({ root, prompt, mcpPath }) {
   const dir = await mkdtemp(join(tmpdir(), "inbox-router-"));
   const mcpConfigPath = join(dir, "mcp.json");
   await writeFile(
@@ -84,10 +82,6 @@ async function runClaudePrint({ root, prompt, mcpPath, storePath, auditDir }) {
         ecommerce: {
           command: "node",
           args: [mcpPath],
-          env: {
-            ECOM_STORE_PATH: storePath,
-            ECOM_AUDIT_DIR: auditDir,
-          },
         },
       },
     }),
@@ -107,6 +101,8 @@ async function runClaudePrint({ root, prompt, mcpPath, storePath, auditDir }) {
       "mcp__ecommerce__lookup_customer",
       "mcp__ecommerce__lookup_order",
       "mcp__ecommerce__verify_payment",
+      "mcp__ecommerce__report_delivery_delay",
+      "mcp__ecommerce__report_product_issue",
     ].join(","),
     "--permission-mode",
     "bypassPermissions",
@@ -227,7 +223,7 @@ function parseIntent(text) {
   const s = String(text || "");
   // só linha explícita — menções a "reembolso" no summary não sobrescrevem brief.intent
   const m = s.match(
-    /(?:^|\n)\s*(?:[-*]\s*)?intent\s*[:\-–]\s*\*?\*?(refund|payment_status|order_inquiry|other)\b/i,
+    /(?:^|\n)\s*(?:[-*]\s*)?intent\s*[:\-–]\s*\*?\*?(refund|payment_status|order_inquiry|delivery_delay|product_issue|other)\b/i,
   );
   return m ? m[1].toLowerCase() : null;
 }

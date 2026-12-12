@@ -2,11 +2,7 @@
   "mcpServers": {
     "ecommerce": {
       "command": "node",
-      "args": ["./mcp/ecommerce-server.mjs"],
-      "env": {
-        "ECOM_STORE_PATH": "./data/store.json",
-        "ECOM_AUDIT_DIR": "./data/audit"
-      }
+      "args": ["./mcp/ecommerce-server.mjs"]
     }
   }
 }

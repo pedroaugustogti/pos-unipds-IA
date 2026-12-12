@@ -10,6 +10,7 @@
   "scripts": {
     "mcp": "node mcp/ecommerce-server.mjs",
     "mcp:inspect": "npx @modelcontextprotocol/inspector node mcp/ecommerce-server.mjs",
+    "mcp:smoke": "node mcp/scripts/smoke.mjs",
     "case": "tsx sdk/src/run-case.ts",
     "inbox:sync": "node .claude/skills/inbox-sync/scripts/sync_inbox.mjs",
     "inbox:poll": "node .claude/skills/inbox-sync/scripts/poll_inbox.mjs",

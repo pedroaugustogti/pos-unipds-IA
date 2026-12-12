@@ -4,10 +4,7 @@ dist/
 .env.*
 CLAUDE.local.md
 .claude/settings.local.json
-data/approvals/*.json
-!data/approvals/.gitkeep
-data/audit/*.jsonl
-!data/audit/.gitkeep
-data/inbox/.sync-state.json
+# runtime (inbox sync, audit, approvals, e2e reports)
+data/
 *.log
 .DS_Store

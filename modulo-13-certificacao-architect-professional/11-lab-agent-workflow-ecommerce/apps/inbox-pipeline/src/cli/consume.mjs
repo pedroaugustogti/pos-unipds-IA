@@ -60,7 +60,10 @@ async function main() {
         "[consumer] ANTHROPIC_API_KEY missing — router disabled (use --no-router to silence)",
       );
     } else {
-      agentRouter = createAgentRouter({ root: root || labRoot, logger });
+      agentRouter = createAgentRouter({
+        root: root || labRoot,
+        logger,
+      });
       console.error("[consumer] model router ON (claude -p + MCP ecommerce)");
     }
   } else {

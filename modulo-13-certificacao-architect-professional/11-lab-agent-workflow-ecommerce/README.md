@@ -8,8 +8,9 @@ Modelo de pastas alinhado a [`claude-md-hierarchy`](../../modulo-12-certificacao
 CLAUDE.md / AGENTS.md     # hierarquia de instruções
 .mcp.json                 # MCP ecommerce (stdio)
 config/inbox-poll.json    # ACCOUNT_ID, KV, emails, poll interval
-config/infra.json         # Postgres + Kafka (migração inbox)
-docker-compose.yml        # Postgres 16 + Kafka KRaft
+config/infra.json         # Postgres inbox/obs + EverShop + Kafka
+docker-compose.yml        # Postgres 16 + Kafka KRaft (inbox)
+# EverShop DB: lab 12 → docker compose (porta 5435)
 db/init/                  # SQL schema (inbox_messages / events)
 .claude/
   settings.json           # permissions + hooks
@@ -20,9 +21,9 @@ db/init/                  # SQL schema (inbox_messages / events)
   hooks/                  # Pre/PostToolUse (código)
 workers/email-ingress/    # Email Routing → KV Worker
 policy/hitl-refund.yaml   # gate determinístico (+ .json runtime)
-mcp/ecommerce-server.mjs  # tools mock
+mcp/                      # MCP EverShop (config/mcp.json + infra.postgresEvershop)
 sdk/                      # Agent SDK runner (HITL + hooks)
-data/                     # fixtures, inbox, audit, approvals
+data/                     # runtime (inbox sync, audit) — gitignored; criado sob demanda
 docs/                     # arquitetura + mapa prova
 ```
 
@@ -111,12 +112,29 @@ npm run case -- data/inbox/02-refund-high-value.eml
 # high-value: responder approve / deny no prompt HITL
 ```
 
+## MCP → EverShop
+
+Tools `lookup_*` / `verify_payment` / `process_refund` leem/escrevem o Postgres do lab 12.
+
+- Conexão: `config/infra.json` → `postgresEvershop`
+- Meta / audit / smoke: `config/mcp.json`
+- Código em `mcp/src/` (sem host/senha/e-mail hardcoded)
+
+```powershell
+# lab 12 Postgres up
+cd ../12-lab-ecommerce-evershop; docker compose up -d; cd ../11-lab-agent-workflow-ecommerce
+npm run mcp:smoke          # fixtures em config/mcp.json → smoke
+npm run mcp:inspect
+```
+
+IDs reais: `order_number`, `customer_id` / e-mail. Ver `mcp/README.md`.
+
 ## Smoke local (sem API)
 
 ```powershell
 python .claude/skills/email-intake/scripts/parse_email.py data/inbox/01-refund-request.eml
-python .claude/skills/hitl-refund-gate/scripts/eval_policy.py --order-id ORD-1001 --amount-cents 8900 --reason-id wrong_size
-npm run mcp:inspect
+python .claude/skills/hitl-refund-gate/scripts/eval_policy.py --order-id 10001 --amount-cents 3790 --reason-id cancel
+npm run mcp:smoke
 ```
 
 ## Mapa CCAR-P

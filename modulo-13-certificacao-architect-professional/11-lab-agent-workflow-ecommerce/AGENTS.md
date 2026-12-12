@@ -1,6 +1,6 @@
 # Acme Commerce — shared agent instructions
 
-- Do not invent customers, orders, or payments — use MCP `ecommerce` tools or `data/store.json`.
+- Do not invent customers, orders, or payments — use MCP `ecommerce` tools (EverShop DB).
 - Before any money movement: Skill `hitl-refund-gate` + policy in `policy/hitl-refund.yaml`.
 - Never call `process_refund` from a subagent; lead + HITL gate only.
 - Mask CPF/email in user-facing drafts; full PII only in audit/tool args when required.

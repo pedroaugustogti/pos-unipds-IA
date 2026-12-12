@@ -16,6 +16,14 @@
     "password": "lab",
     "ssl": false
   },
+  "postgresEvershop": {
+    "host": "localhost",
+    "port": 5435,
+    "database": "evershop",
+    "user": "evershop",
+    "password": "evershop",
+    "ssl": false
+  },
 
   "kafka": {
     "brokers": ["localhost:9092"],

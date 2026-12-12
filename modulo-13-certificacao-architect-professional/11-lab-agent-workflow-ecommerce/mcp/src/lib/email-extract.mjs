@@ -4,7 +4,14 @@
 import { z } from "zod";
 
 export const EmailIntentSchema = z
-  .enum(["refund", "payment_status", "order_inquiry", "other"])
+  .enum([
+    "refund",
+    "payment_status",
+    "order_inquiry",
+    "delivery_delay",
+    "product_issue",
+    "other",
+  ])
   .nullable();
 
 /** Campos estruturados — todos nullable (parcial OK). */
@@ -18,7 +25,7 @@ export const EmailExtractSchema = z.object({
   order_id: z.string().nullable().describe("Ex.: ORD-1001"),
   customer_id: z.string().nullable().describe("Ex.: CUS-001"),
   intent: EmailIntentSchema.describe(
-    "refund | payment_status | order_inquiry | other",
+    "refund | payment_status | order_inquiry | delivery_delay | product_issue | other",
   ),
   e2e_run: z.string().nullable().describe("Marcador E2E_RUN se houver"),
   notes: z.string().nullable().describe("Observação curta do extrator"),
@@ -162,6 +169,20 @@ function decodeMimeWord(v) {
 function classifyIntent(text) {
   const t = String(text || "").toLowerCase();
   if (/n[aã]o pe[cç]o reembolso/.test(t)) return "payment_status";
+  if (
+    /(produto errado|item errado|wrong.?item|defeito|defect|danificad|damaged|faltou|missing.?item|quebrado)/.test(
+      t,
+    )
+  ) {
+    return "product_issue";
+  }
+  if (
+    /(atraso|atrasad|delayed|n[aã]o chegou|nao chegou|demora(da)? (na )?entrega|delivery.?delay)/.test(
+      t,
+    )
+  ) {
+    return "delivery_delay";
+  }
   if (
     /(pagamento|payment|cartão|cartao|recusado)/.test(t) &&
     !/(reembolso|refund)/.test(t)

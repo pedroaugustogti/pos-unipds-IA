@@ -1,0 +1,21 @@
+{
+  "$schema": "./mcp.schema.json",
+  "server": {
+    "name": "acme-ecommerce",
+    "version": "2.2.0"
+  },
+  "paths": {
+    "auditDir": "data/audit"
+  },
+  "pool": {
+    "max": 5,
+    "idleTimeoutMillis": 30000
+  },
+  "support": {
+    "deliverySlaDays": 7
+  },
+  "smoke": {
+    "email": "pedroaugusto.gti@gmail.com",
+    "orderId": "10001"
+  }
+}

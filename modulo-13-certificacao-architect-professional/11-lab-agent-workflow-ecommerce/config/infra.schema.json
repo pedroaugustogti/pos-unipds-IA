@@ -28,6 +28,22 @@
         "ssl": { "type": "boolean" }
       }
     },
+    "postgresEvershop": {
+      "type": "object",
+      "required": ["host", "port", "database", "user"],
+      "properties": {
+        "host": { "type": "string" },
+        "port": { "type": "integer", "minimum": 1 },
+        "database": { "type": "string" },
+        "user": { "type": "string" },
+        "password": { "type": "string" },
+        "passwordEnv": {
+          "type": "string",
+          "description": "Nome da env var com a senha (alternativa a password)"
+        },
+        "ssl": { "type": "boolean" }
+      }
+    },
 
     "kafka": {
       "type": "object",
