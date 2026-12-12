@@ -1,0 +1,7 @@
+Bom dia,
+
+Gostaria de saber o status de entrega do pedido ORD-1001
+e confirmar se o endereço está correto.
+
+Cliente CUS-001
+E2E_RUN={{RUN_ID}}

@@ -1,0 +1,124 @@
+{
+  "env": {
+    "PYTHONUTF8": "1",
+    "ACME_LAB": "ecommerce-support"
+  },
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "disableBypassPermissionsMode": "disable",
+    "allow": [
+      "Read(**)",
+      "Grep(**)",
+      "Glob(**)",
+      "Bash(python *)",
+      "Bash(node *)",
+      "Bash(npm *)",
+      "Agent(email-triage)",
+      "Agent(customer-lookup)",
+      "Agent(payment-check)",
+      "Skill(email-intake)",
+      "Skill(hitl-refund-gate)",
+      "Skill(compose-reply)",
+      "Skill(subagent-brief)",
+      "mcp__ecommerce__lookup_customer",
+      "mcp__ecommerce__lookup_order",
+      "mcp__ecommerce__verify_payment"
+    ],
+    "ask": [
+      "mcp__ecommerce__process_refund",
+      "Bash(git push *)",
+      "Bash(git commit *)",
+      "Edit(.claude/settings.json)",
+      "Write(.claude/settings.json)",
+      "Write(data/approvals/**)",
+      "Edit(data/approvals/**)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./.env)",
+      "Write(./.env)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(rm -rf *)",
+      "Bash(curl * | bash *)",
+      "Bash(curl * | sh *)",
+      "Bash(sudo *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/block_dangerous.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__ecommerce__process_refund",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre_refund_gate.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__ecommerce__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/log_event.py\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__ecommerce__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/post_audit.py\""
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "mcp__ecommerce__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/log_event.py\""
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "email-triage|customer-lookup|payment-check",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/log_event.py\""
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/log_event.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

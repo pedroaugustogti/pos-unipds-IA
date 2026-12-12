@@ -324,6 +324,7 @@ Automação e evidências do capstone: [`modulo-11-exemplo-pratico-automacao-cap
 | Glossário D7 (adoção) | [`74-glossario-adocao.md`](./modulo-13-certificacao-architect-professional/07-developer-productivity-ops/conteudo/74-glossario-adocao.md) | Rollout, chat, stall, Skills, champions — vocabulário da prova vs CI/deploy |
 | Resumo e simulados | [`08-resumo-e-simulados`](./modulo-13-certificacao-architect-professional/08-resumo-e-simulados/) | Resumo, amostras do guia e simulado |
 | Certificado / guia | [`09-certificado`](./modulo-13-certificacao-architect-professional/09-certificado/) | Exam Guide e artefatos oficiais de estudo |
+| Lab agent workflow | [`11-lab-agent-workflow-ecommerce`](./modulo-13-certificacao-architect-professional/11-lab-agent-workflow-ecommerce/) | Claude Code + Agent SDK: e-mail e-commerce, MCP, Skills, hooks Pre/Post, HITL |
 
 **Competências do módulo:** decisões de arquitetura sob restrições reais; integration reliability; evals e rollout; governança; comunicação com stakeholders; enablement de times com Claude Code.
 

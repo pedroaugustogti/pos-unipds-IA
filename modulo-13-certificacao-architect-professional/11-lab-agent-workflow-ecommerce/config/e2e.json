@@ -1,0 +1,42 @@
+{
+  "from": "pedroaugusto.gti@gmail.com",
+  "to": "suporte@guardiaofamilia.com.br",
+  "syncTimeoutMs": 180000,
+  "syncPollMs": 15000,
+  "consumeTimeoutMs": 300000,
+  "expectedPhases": [
+    "kafka_publish",
+    "db_mark_queued",
+    "kafka_consume",
+    "db_mark_consumed",
+    "db_load_history",
+    "build_triage_brief",
+    "model_route_start",
+    "model_route_done",
+    "triage_start",
+    "triage_brief_ready"
+  ],
+  "cases": [
+    {
+      "tag": "E2E-REFUND",
+      "subject": "[E2E-REFUND] Reembolso ORD-1001",
+      "fixture": "refund.txt",
+      "expectedIntent": "refund",
+      "expectedToolsAny": ["lookup_order", "lookup_customer"]
+    },
+    {
+      "tag": "E2E-PAYMENT",
+      "subject": "[E2E-PAYMENT] Status pagamento ORD-3003",
+      "fixture": "payment.txt",
+      "expectedIntent": "payment_status",
+      "expectedToolsAny": ["verify_payment", "lookup_order"]
+    },
+    {
+      "tag": "E2E-ORDER",
+      "subject": "[E2E-ORDER] Duvida pedido ORD-1001",
+      "fixture": "order.txt",
+      "expectedIntent": "order_inquiry",
+      "expectedToolsAny": ["lookup_order", "lookup_customer"]
+    }
+  ]
+}

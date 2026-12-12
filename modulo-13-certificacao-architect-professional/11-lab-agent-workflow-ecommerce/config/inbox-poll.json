@@ -1,0 +1,35 @@
+{
+  "$schema": "./inbox-poll.schema.json",
+  "cloudflare": {
+    "accountId": "d36e715bc94a7f53a33e2feb8bcc475e",
+    "zoneId": "4143a27fac453b5d342dd9a88eb48bd0",
+    "zoneName": "guardiaofamilia.com.br",
+    "kvNamespaceId": "27427992b1d846e69fc5ddaaf7790b45",
+    "kvNamespaceTitle": "lab-ecommerce-inbox",
+    "workerName": "lab-suporte-inbox",
+    "apiBaseUrl": "https://api.cloudflare.com/client/v4"
+  },
+  "email": {
+    "acceptTo": "suporte@guardiaofamilia.com.br",
+    "forwardTo": "pedroaugusto.gti@gmail.com"
+  },
+  "paths": {
+    "inboxDir": "data/inbox",
+    "syncStateFile": "data/inbox/.sync-state.json",
+    "configFile": "config/inbox-poll.json"
+  },
+  "kvKeys": {
+    "pending": "pending",
+    "metaPrefix": "meta:",
+    "rawPrefix": "raw:"
+  },
+  "poll": {
+    "intervalSeconds": 60,
+    "filenamePad": 2,
+    "slugMaxLength": 48
+  },
+  "auth": {
+    "envTokenVar": "CLOUDFLARE_API_TOKEN",
+    "mcpRemoteTokenCache": ".mcp-auth/mcp-remote-v1/6244cf5467a6f706b7b55d5e88d4e4c4_tokens.json"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "lab-email-ingress",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "npx wrangler deploy",
+    "dev": "npx wrangler dev"
+  }
+}

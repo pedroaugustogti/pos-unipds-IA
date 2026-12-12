@@ -1,0 +1,6 @@
+{
+  "name": "@lab/inbox-pipeline",
+  "private": true,
+  "type": "module",
+  "description": "Producer/consumer: Cloudflare KV → Postgres → Kafka → triage brief"
+}

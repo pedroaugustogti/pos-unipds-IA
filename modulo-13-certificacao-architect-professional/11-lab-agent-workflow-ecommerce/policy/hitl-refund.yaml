@@ -1,0 +1,52 @@
+# Política HITL — refund e-commerce (CCAR-P D5.4)
+# Critério: reversibilidade + stakes. NÃO: confiança do modelo / sentimento.
+
+agent: ecommerce-support
+currency: BRL
+default: auto
+
+# Limiar: valor <= auto_max_cents → auto; acima → gate pré-execução
+auto_max_cents: 10000
+
+steps:
+  - { n: 1, tool: read_email,        effect: none,     gate: false }
+  - { n: 2, tool: lookup_customer,   effect: none,     gate: false }
+  - { n: 3, tool: lookup_order,      effect: none,     gate: false }
+  - { n: 4, tool: verify_payment,    effect: none,     gate: false }
+  - n: 5
+    tool: process_refund
+    effect: money_movement_irreversible
+    gate: conditional   # true quando amount_cents > auto_max_cents
+    gate_type: pre_execution
+    approver_role: finance_ops
+    show_to_approver:
+      - order_id
+      - customer_id
+      - amount_cents
+      - currency
+      - reason
+      - payment_id
+      - idempotency_key
+    bind_approval_to: sha256(tool+args)
+    timeout_s: 900
+    on_timeout: reject_and_notify
+    idempotency_key: "refund:{order_id}:{reason_id}:{amount_cents}"
+  - { n: 6, tool: compose_reply, effect: external_communication, gate: false }
+
+never_gate_on:
+  - every_tool_call
+  - model_self_reported_confidence
+  - user_sentiment
+  - plan_review_only
+
+approval_file_pattern: "data/approvals/{order_id}.json"
+
+post_hoc:
+  sampled_review_pct: 5
+  alerts:
+    - refund_without_captured_payment
+    - refund_without_approval_when_over_threshold
+
+metrics:
+  unapproved_high_value_refunds: 0
+  duplicate_refunds: 0

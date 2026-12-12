@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+CLAUDE.local.md
+.claude/settings.local.json
+data/approvals/*.json
+!data/approvals/.gitkeep
+data/audit/*.jsonl
+!data/audit/.gitkeep
+data/inbox/.sync-state.json
+*.log
+.DS_Store

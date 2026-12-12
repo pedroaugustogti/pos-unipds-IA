@@ -1,0 +1,22 @@
+{
+  // Keep in sync with config/inbox-poll.json (accountId, kvNamespaceId, workerName, email.*).
+  "name": "lab-suporte-inbox",
+  "main": "src/index.js",
+  "compatibility_date": "2025-03-01",
+  "account_id": "d36e715bc94a7f53a33e2feb8bcc475e",
+  "kv_namespaces": [
+    {
+      "binding": "INBOX",
+      "id": "27427992b1d846e69fc5ddaaf7790b45"
+    }
+  ],
+  "vars": {
+    "WORKER_NAME": "lab-suporte-inbox",
+    "ACCEPT_TO": "suporte@guardiaofamilia.com.br",
+    "FORWARD_TO": "pedroaugusto.gti@gmail.com",
+    "KV_PENDING_KEY": "pending",
+    "KV_META_PREFIX": "meta:",
+    "KV_RAW_PREFIX": "raw:",
+    "SLUG_MAX_LENGTH": "48"
+  }
+}

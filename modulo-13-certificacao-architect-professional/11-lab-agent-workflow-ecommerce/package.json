@@ -1,0 +1,42 @@
+{
+  "name": "lab-agent-workflow-ecommerce",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CCAR-P lab: multi-agent ecommerce email support with MCP tools, Skills, HITL, Pre/PostToolUse hooks, Agent SDK",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "mcp": "node mcp/ecommerce-server.mjs",
+    "mcp:inspect": "npx @modelcontextprotocol/inspector node mcp/ecommerce-server.mjs",
+    "case": "tsx sdk/src/run-case.ts",
+    "inbox:sync": "node .claude/skills/inbox-sync/scripts/sync_inbox.mjs",
+    "inbox:poll": "node .claude/skills/inbox-sync/scripts/poll_inbox.mjs",
+    "inbox:consume": "node .claude/skills/inbox-consume/scripts/consume_queue.mjs",
+    "inbox:timeline": "node apps/inbox-pipeline/src/cli/timeline.mjs",
+    "inbox:e2e:assert": "node .claude/skills/inbox-e2e/scripts/assert_pipeline.mjs",
+    "inbox:e2e:report": "node .claude/skills/inbox-e2e/scripts/build_report.mjs",
+    "inbox:migrate": "node .claude/skills/inbox-db/scripts/migrate_fs_inbox.mjs",
+
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "infra:ps": "docker compose ps",
+    "worker:email:deploy": "npm run deploy --prefix workers/email-ingress",
+    "policy:eval": "python .claude/skills/hitl-refund-gate/scripts/eval_policy.py",
+    "typecheck": "tsc -p sdk/tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.1.77",
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "kafkajs": "^2.2.4",
+    "mailparser": "^3.15.4",
+    "pg": "^8.23.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

@@ -1,0 +1,8 @@
+Oi,
+
+Tentei a compra ORD-3003 e o cartão foi recusado.
+Não peço reembolso — quero o status do pagamento e se posso tentar de novo.
+
+Ana
+CUS-001
+E2E_RUN={{RUN_ID}}

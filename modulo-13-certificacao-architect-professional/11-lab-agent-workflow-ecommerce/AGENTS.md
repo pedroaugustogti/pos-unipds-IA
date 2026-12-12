@@ -1,0 +1,14 @@
+# Acme Commerce — shared agent instructions
+
+- Do not invent customers, orders, or payments — use MCP `ecommerce` tools or `data/store.json`.
+- Before any money movement: Skill `hitl-refund-gate` + policy in `policy/hitl-refund.yaml`.
+- Never call `process_refund` from a subagent; lead + HITL gate only.
+- Mask CPF/email in user-facing drafts; full PII only in audit/tool args when required.
+- Before done: state case outcome (auto / HITL approved / denied / needs info) and audit path.
+- Never commit `.env`, approvals with secrets, or live payment keys.
+
+## Engineering (sempre)
+
+- Seguir `.claude/rules/engineering-standards.md`: layout Claude SDK, SOLID, observabilidade por fase.
+- Skills finas; lógica em `apps/` / `sdk/` / `mcp/` / `workers/`; config em `config/`.
+- Toda fase de pipeline/tooling: log JSON com `phase` + `correlationId` (ver `docs/architecture.md`).

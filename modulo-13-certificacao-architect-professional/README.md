@@ -65,6 +65,7 @@ Ordem de estudo por **peso** (pastas numeradas pelo domínio oficial 1–7).
 | 8º | [08-resumo-e-simulados](./08-resumo-e-simulados/) | Integração + simulados | — | 19–24 |
 | — | [09-certificado](./09-certificado/) | Exam Guide + artefatos | — | — |
 | — | [10-report-fail](./10-report-fail/) | Score report fail + retake priorizado | — | pós-tentativa |
+| — | [11-lab-agent-workflow-ecommerce](./11-lab-agent-workflow-ecommerce/) | Lab Claude Code + Agent SDK (e-mail → HITL refund) | — | hands-on |
 
 Cada `N-*/conteudo/ESTUDO.md` indexa os objetivos do domínio.  
 `N-*/exemplos/` — casos corporativos, snippets (TS/Python/YAML) e artefatos por domínio.
