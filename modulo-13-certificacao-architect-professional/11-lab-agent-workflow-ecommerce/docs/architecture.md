@@ -110,16 +110,19 @@ Timeline: `npm run inbox:timeline -- <emailId>` (`ORDER BY ts ASC`).
 | 5 | `kafka_consume` | consumer |
 | 6 | `db_mark_consumed` | `IN_PROCESS` |
 | 7 | `db_load_history` | email + replies |
-| 8 | `build_triage_brief` | foco = último; IDs + pontos |
-| 9 | `triage_start` | persist `email_triage_runs` |
-| 10 | `retry` / `dlq_publish` | após `maxRetries` |
+| 8 | `prompt_injection_gate` | scan determinístico do extract; block → `CANCELLED` |
+| 9 | `build_triage_brief` | foco = último; IDs + pontos |
+| 10 | `model_route` | Claude + MCP (só se gate OK) |
+| 11 | `triage_start` | persist `email_triage_runs` |
+| 12 | `retry` / `dlq_publish` | após `maxRetries` |
 
 ## Por que HITL em código
 
 Prompt sozinho não é controle (D5). Aqui:
 
-1. Política declarativa (`policy/`)
-2. Skill com script `eval_policy.py`
-3. PreToolUse `pre_refund_gate.py` (exit 2)
-4. `permissions.ask` em `process_refund`
-5. SDK `canUseTool` para lab headless
+1. `prompt_injection_gate` — scan do extract antes do model router (`prompt-injection-guard.mjs`)
+2. Política declarativa (`policy/`)
+3. Skill com script `eval_policy.py`
+4. PreToolUse `pre_refund_gate.py` (exit 2)
+5. `permissions.ask` em `process_refund`
+6. SDK `canUseTool` para lab headless

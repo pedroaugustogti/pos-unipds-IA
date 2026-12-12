@@ -16,7 +16,8 @@ npm run inbox:consume
 Per message:
 1. Mark `consumed_at` + status `IN_PROCESS`
 2. Load `emails` + `email_replies`
-3. Build `TriageBrief` — **focus = last reply** (else initial)
-4. **Model router** (Agent SDK + MCP `lookup_*` / `verify_payment`) — requires `ANTHROPIC_API_KEY` (`--no-router` to skip)
-5. Persist `email_triage_runs` (brief + route/usage) + `process_events`
-6. On failure: retry until `kafka.maxRetries`, then `emails.queue.dlq` + `CANCELLED`
+3. **Prompt-injection gate** (`prompt_injection_gate`) — scan extract/replies; se block → `CANCELLED` + brief com `guardrail` (sem model router)
+4. Build `TriageBrief` — **focus = last reply** (else initial)
+5. **Model router** (Agent SDK + MCP `lookup_*` / `verify_payment`) — requires `ANTHROPIC_API_KEY` (`--no-router` to skip)
+6. Persist `email_triage_runs` (brief + route/usage + guardrail) + `process_events`
+7. On failure: retry until `kafka.maxRetries`, then `emails.queue.dlq` + `CANCELLED`

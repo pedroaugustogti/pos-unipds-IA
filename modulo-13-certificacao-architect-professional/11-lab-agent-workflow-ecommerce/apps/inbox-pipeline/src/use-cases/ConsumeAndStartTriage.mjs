@@ -1,8 +1,9 @@
 import { buildTriageBrief } from "../domain/triage-brief.mjs";
+import { guardEmailBeforeTriage } from "../domain/prompt-injection-guard.mjs";
 import { withPhase } from "../adapters/logging/structured-logger.mjs";
 
 /**
- * Consume emailId → history → TriageBrief → model router (tools) → persist
+ * Consume emailId → history → injection gate → TriageBrief → model router → persist
  */
 export function createConsumeAndStartTriage({
   emailRepo,
@@ -36,6 +37,65 @@ export function createConsumeAndStartTriage({
             throw new Error(`email not found: ${emailId}`);
           }
 
+          const injectionGate = guardEmailBeforeTriage(history);
+          await logger.info({
+            phase: "prompt_injection_gate",
+            ...corr,
+            blocked: injectionGate.blocked,
+            matchCount: injectionGate.matches.length,
+            rules: injectionGate.matches.map((m) => m.rule),
+            scannedChars: injectionGate.scannedChars,
+          });
+
+          if (injectionGate.blocked) {
+            const blockedBrief = {
+              emailId,
+              focus: {
+                kind: "initial",
+                id: emailId,
+                preview: "[blocked: prompt_injection]",
+                createdAt: null,
+              },
+              ids: { replyIds: [], orderId: null, customerId: null },
+              historyPoints: [],
+              intent: "other",
+              replyCount: history.replies?.length ?? 0,
+              status: "CANCELLED",
+              guardrail: {
+                name: "prompt_injection_gate",
+                blocked: true,
+                matches: injectionGate.matches,
+                scannedChars: injectionGate.scannedChars,
+              },
+              route: {
+                skipped: true,
+                reason: "prompt_injection_blocked",
+              },
+            };
+
+            await withPhase(
+              logger,
+              "triage_blocked",
+              async () => {
+                await emailRepo.saveTriageBrief(emailId, blockedBrief);
+                await emailRepo.updateStatus(emailId, "CANCELLED");
+              },
+              {
+                ...corr,
+                matchCount: injectionGate.matches.length,
+                rules: injectionGate.matches.map((m) => m.rule),
+              },
+            );
+
+            await logger.warn({
+              phase: "prompt_injection_blocked",
+              ...corr,
+              matches: injectionGate.matches,
+              scannedChars: injectionGate.scannedChars,
+            });
+            return;
+          }
+
           const brief = await withPhase(
             logger,
             "build_triage_brief",
@@ -56,6 +116,12 @@ export function createConsumeAndStartTriage({
           const enriched = {
             ...brief,
             intent: route?.intent || brief.intent,
+            guardrail: {
+              name: "prompt_injection_gate",
+              blocked: false,
+              matches: [],
+              scannedChars: injectionGate.scannedChars,
+            },
             route: route
               ? {
                   intent: route.intent,
@@ -92,6 +158,7 @@ export function createConsumeAndStartTriage({
               intent: enriched.intent,
               replyCount: enriched.replyCount,
               route: enriched.route,
+              guardrail: enriched.guardrail,
             },
           });
         } catch (err) {
