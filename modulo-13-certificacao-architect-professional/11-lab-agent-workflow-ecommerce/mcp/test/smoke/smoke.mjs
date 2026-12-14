@@ -36,8 +36,10 @@ try {
   const payment = await verifyPayment(orderId);
   console.log("verify_payment", JSON.stringify(payment, null, 2));
 
+  const claimant = order?.customer_email || smoke.email;
   const delay = await reportDeliveryDelay({
     order_id: orderId,
+    claimant_email: claimant,
     claimed_delay_days: 5,
     customer_note: "smoke delivery delay",
     idempotency_key: `smoke-delivery-${orderId}`,
@@ -48,6 +50,7 @@ try {
   const sku = order?.items?.[0]?.sku;
   const product = await reportProductIssue({
     order_id: orderId,
+    claimant_email: claimant,
     issue_type: "defect",
     sku,
     qty: 1,
@@ -56,6 +59,21 @@ try {
     idempotency_key: `smoke-product-${orderId}`,
   });
   console.log("report_product_issue", JSON.stringify(product, null, 2));
+
+  const mismatch = await reportProductIssue({
+    order_id: orderId,
+    claimant_email: "outro.cliente@example.com",
+    issue_type: "damaged",
+    sku,
+    qty: 1,
+    description: "smoke ownership mismatch",
+    preferred_resolution: "refund",
+    idempotency_key: `smoke-ownership-mismatch-${orderId}`,
+  });
+  console.log("ownership_mismatch", JSON.stringify(mismatch, null, 2));
+  if (mismatch?.code !== "ownership_mismatch" && !/ownership_mismatch/.test(mismatch?.error || "")) {
+    throw new Error("expected ownership_mismatch for foreign claimant_email");
+  }
 } finally {
   await closeEvershopPool();
 }

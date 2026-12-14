@@ -15,7 +15,7 @@ export function registerSendEmail(server, { audit, emailSend, inboxPostgres }) {
     "send_email",
     {
       description:
-        "E-mail HTML via templates (templates/email). Suporte: template support-* + email_id (reply-only, inbound live). Checkout: template=purchase-confirmation (outbound, sem email_id). Sem template: subject+body + email_id. Idempotente.",
+        "E-mail HTML via templates. Suporte: support-* + email_id (reply-only). support-refund EXIGE template_vars: order_number, customer_name, refund_status, refund_amount, refund_reason, case_id, support_message. support-delivery: order_number, case_id, support_message. support-payment: order_number, payment_status, payment_amount, case_id, support_message. Checkout outbound: purchase-confirmation sem email_id. Idempotente.",
       inputSchema: {
         to: z.string().email().describe("Destinatário (cliente)"),
         template: z
@@ -38,7 +38,7 @@ export function registerSendEmail(server, { audit, emailSend, inboxPostgres }) {
           .record(z.union([z.string(), z.number(), z.boolean()]))
           .optional()
           .describe(
-            "Placeholders: order_number, customer_name, support_message, items_html, …",
+            "support-refund: order_number,customer_name,refund_status (under_review|approved|completed|partially_refunded),refund_amount,refund_reason (defect|damaged|wrong_item|solicitacao_cliente),case_id,support_message",
           ),
         subject: z
           .string()

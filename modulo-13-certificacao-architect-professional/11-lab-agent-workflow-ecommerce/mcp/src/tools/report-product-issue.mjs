@@ -12,9 +12,13 @@ export function registerReportProductIssue(server, { audit }) {
     "report_product_issue",
     {
       description:
-        "Abre/consulta caso de produto errado, defeito, danificado ou faltante. Idempotente. Sugere replacement/refund; reembolso via process_refund.",
+        "Abre/consulta caso de produto errado/defeito/danificado/faltante. Exige claimant_email = From do inbound. Idempotente.",
       inputSchema: {
         order_id: z.string().describe("order_number / uuid / id"),
+        claimant_email: z
+          .string()
+          .email()
+          .describe("From do e-mail inbound (brief.ids.fromEmail)"),
         issue_type: z
           .enum(["wrong_item", "defect", "damaged", "missing_item"])
           .describe("Tipo do problema"),
@@ -45,6 +49,7 @@ export function registerReportProductIssue(server, { audit }) {
           order_id: result.order_id,
           issue_type: result.issue_type,
           assessment: result.assessment,
+          ownership: "ok",
         });
         return ok(result);
       } catch (e) {

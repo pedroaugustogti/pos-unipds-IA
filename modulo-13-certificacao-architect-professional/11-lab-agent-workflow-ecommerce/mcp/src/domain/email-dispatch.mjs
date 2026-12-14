@@ -209,6 +209,37 @@ async function deliverEmail(opts) {
  *   html?: string|null,
  * }} input
  */
+/** Campos obrigatórios no box do HTML (evita Status/Valor/Motivo/Caso vazios). */
+const REQUIRED_SUPPORT_VARS = {
+  "support-refund": [
+    "refund_status",
+    "refund_amount",
+    "refund_reason",
+    "case_id",
+    "order_number",
+  ],
+  "support-delivery": ["case_id", "order_number"],
+  "support-payment": [
+    "payment_status",
+    "payment_amount",
+    "case_id",
+    "order_number",
+  ],
+};
+
+/**
+ * @param {string} template
+ * @param {Record<string, unknown>} vars
+ */
+function missingRequiredVars(template, vars) {
+  const required = REQUIRED_SUPPORT_VARS[template];
+  if (!required) return [];
+  return required.filter((k) => {
+    const v = vars?.[k];
+    return v == null || String(v).trim() === "";
+  });
+}
+
 async function resolveTemplatedContent(input) {
   const template = input.template ? String(input.template).trim() : null;
   if (!template) {
@@ -229,11 +260,19 @@ async function resolveTemplatedContent(input) {
     };
   }
 
-  const vars = humanizeEmailTemplateVars({
+  const rawVars = {
     store_name: "Acme Commerce",
     support_email: "suporte@guardiaofamilia.com.br",
     ...(input.template_vars || {}),
-  });
+  };
+  const missing = missingRequiredVars(template, rawVars);
+  if (missing.length) {
+    return {
+      error: `template ${template} exige template_vars: ${missing.join(", ")}`,
+    };
+  }
+
+  const vars = humanizeEmailTemplateVars(rawVars);
   const rendered = await renderEmailTemplate(template, vars);
   const subject = input.subject
     ? String(input.subject)

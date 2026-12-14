@@ -19,8 +19,10 @@ Processe o e-mail: ${eml}
 Fluxo obrigatório:
 1) Skill/procedimento email-intake (python .claude/skills/email-intake/scripts/parse_email.py)
 2) lookup_customer e/ou lookup_order + verify_payment via MCP ecommerce
+   — passe SEMPRE claimant_email = From do .eml em lookup_order/verify_payment/report_*/process_refund
+   — se ownership_mismatch: NÃO mutar pedido; peça e-mail da compra
 3) Se refund: avalie política (python .claude/skills/hitl-refund-gate/scripts/eval_policy.py ...)
-4) process_refund só se elegível; high-value depende de HITL (canUseTool)
+4) process_refund só se elegível + ownership ok; high-value depende de HITL (canUseTool)
 5) Redija resposta ao cliente (compose-reply)
 Não invente dados — use tools/MCP.
 `.trim();

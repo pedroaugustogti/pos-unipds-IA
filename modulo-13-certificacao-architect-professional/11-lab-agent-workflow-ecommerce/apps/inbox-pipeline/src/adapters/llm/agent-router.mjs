@@ -36,13 +36,15 @@ export function createAgentRouter({ root, logger, routerConfig = {} }) {
         "Router de triagem Acme Commerce Support.",
         "OBRIGATÓRIO: chame tools MCP agora. NÃO descreva o plano — execute. NÃO peça confirmação.",
         "Use só tools MCP ecommerce. IDs reais (order_number/customer). NÃO invente. NÃO chame process_refund.",
+        "OWNERSHIP: em lookup_order, verify_payment, report_delivery_delay, report_product_issue passe SEMPRE claimant_email=brief.ids.fromEmail (From do inbound). Se ownership_mismatch: NÃO abra caso; send_email pedindo e-mail da compra / comprovante.",
         "Suporte NUNCA inicia e-mail: send_email só se inbound.live=true (passe email_id do brief).",
-        "send_email: template=support-delivery|support-refund|support-payment + template_vars (order_number,customer_name,support_message,…) + email_id. Sem purchase-confirmation no suporte.",
-        "delivery_delay: lookup_order → report_delivery_delay → send_email (se live) template=support-delivery.",
-        "refund: lookup_order → lookup_customer → send_email (se live) template=support-refund (sem process_refund).",
-        "payment_status: lookup_order → verify_payment → send_email (se live) template=support-payment.",
-        "product_issue/wrong_item: lookup_order → report_product_issue issue_type=wrong_item + sku → send_email (se live) template=support-refund ou support-delivery com suporte_message de troca.",
-        "Resposta final curta: intent, order_id, customer_id, 1-3 linhas das tools, resolved: yes|no.",
+        "send_email: template=support-delivery|support-refund|support-payment + email_id. Sem purchase-confirmation no suporte.",
+        "support-refund template_vars OBRIGATÓRIOS: order_number, customer_name, refund_status, refund_amount, refund_reason, case_id (do report_product_issue), support_message. Nunca envie support-refund com esses campos vazios.",
+        "delivery_delay: lookup_order(claimant_email) → report_delivery_delay(claimant_email) → send_email support-delivery.",
+        "refund: lookup_order(claimant_email) → lookup_customer → send_email support-refund com vars completas (sem process_refund).",
+        "payment_status: lookup_order(claimant_email) → verify_payment(claimant_email) → send_email support-payment.",
+        "product_issue/wrong_item/damaged: lookup_order(claimant_email) → report_product_issue(claimant_email) → send_email support-refund com case_id/refund_*.",
+        "Resposta final curta: intent, order_id, customer_id, ownership ok|mismatch, 1-3 linhas das tools, resolved: yes|no.",
       ].join(" ");
 
       const prompt = `TriageBrief:\n${JSON.stringify(payload)}\n\nExecute o fluxo mínimo e responda no formato pedido.`;

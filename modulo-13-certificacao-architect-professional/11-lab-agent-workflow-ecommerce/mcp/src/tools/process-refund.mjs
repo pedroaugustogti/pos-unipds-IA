@@ -12,9 +12,13 @@ export function registerProcessRefund(server, { audit }) {
     "process_refund",
     {
       description:
-        "Reembolso idempotente no EverShop (payment_transaction refund + payment_status). Host aplica HITL se amount_cents > limiar. Aceita COD pending/paid.",
+        "Reembolso idempotente no EverShop. Exige claimant_email = From do inbound. Host aplica HITL se amount_cents > limiar.",
       inputSchema: {
         order_id: z.string().describe("order_number / uuid / id"),
+        claimant_email: z
+          .string()
+          .email()
+          .describe("From do e-mail inbound (brief.ids.fromEmail)"),
         amount_cents: z.number().int().positive(),
         currency: z.enum(["BRL", "USD"]),
         reason_id: z.string().describe("Ex.: wrong_size | defect | cancel"),
@@ -35,6 +39,7 @@ export function registerProcessRefund(server, { audit }) {
           key,
           refund_id: result.refund_id,
           order_id: result.order_id,
+          ownership: "ok",
         });
         return ok(result);
       } catch (e) {

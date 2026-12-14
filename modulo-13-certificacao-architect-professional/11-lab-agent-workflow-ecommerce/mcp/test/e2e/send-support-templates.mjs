@@ -44,8 +44,10 @@ let template_vars = { ...base };
 if (template === "support-delivery") {
   const delay = await reportDeliveryDelay({
     order_id: orderNumber,
+    claimant_email: order.customer_email || base.customer_email,
     claimed_delay_days: 3,
     customer_note: "atraso eval templates",
+    idempotency_key: `tpl-delay-${orderNumber}`,
     deliverySlaDays: config.support.deliverySlaDays,
   });
   if (delay?.error) {

@@ -3,6 +3,7 @@
  * Persistência: order_activity + order.meta_data (idempotente).
  */
 import { getEvershopPool } from "../db/pool.mjs";
+import { assertOrderClaimant } from "../lib/order-ownership.mjs";
 import { toCents } from "./money.mjs";
 
 const PRODUCT_ISSUE_TYPES = new Set([
@@ -118,6 +119,7 @@ function readMeta(row) {
  * Atraso na entrega: avalia shipment + SLA, registra caso idempotente.
  * @param {{
  *   order_id: string,
+ *   claimant_email: string,
  *   claimed_delay_days?: number,
  *   customer_note?: string,
  *   idempotency_key: string,
@@ -127,6 +129,7 @@ function readMeta(row) {
 export async function reportDeliveryDelay(args) {
   const {
     order_id,
+    claimant_email,
     claimed_delay_days,
     customer_note,
     idempotency_key,
@@ -140,6 +143,12 @@ export async function reportDeliveryDelay(args) {
     if (!row) {
       await client.query("ROLLBACK");
       return { error: `Pedido ${order_id} não encontrado` };
+    }
+
+    const ownership = assertOrderClaimant(row, claimant_email);
+    if (!ownership.ok) {
+      await client.query("ROLLBACK");
+      return { error: ownership.error, code: ownership.code };
     }
 
     const meta = readMeta(row);
@@ -256,6 +265,7 @@ export async function reportDeliveryDelay(args) {
  * Produto errado / defeito / danificado / faltante.
  * @param {{
  *   order_id: string,
+ *   claimant_email: string,
  *   issue_type: string,
  *   sku?: string,
  *   qty?: number,
@@ -267,6 +277,7 @@ export async function reportDeliveryDelay(args) {
 export async function reportProductIssue(args) {
   const {
     order_id,
+    claimant_email,
     issue_type,
     sku,
     qty,
@@ -298,6 +309,12 @@ export async function reportProductIssue(args) {
     if (!row) {
       await client.query("ROLLBACK");
       return { error: `Pedido ${order_id} não encontrado` };
+    }
+
+    const ownership = assertOrderClaimant(row, claimant_email);
+    if (!ownership.ok) {
+      await client.query("ROLLBACK");
+      return { error: ownership.error, code: ownership.code };
     }
 
     const meta = readMeta(row);

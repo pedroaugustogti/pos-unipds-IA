@@ -11,22 +11,28 @@ export function registerVerifyPayment(server, { audit }) {
     "verify_payment",
     {
       description:
-        "Verifica pagamento do pedido EverShop (payment_status + payment_transaction). Status lab: captured/pending/failed/refunded.",
+        "Verifica pagamento do pedido. Exige claimant_email = From do inbound (ownership).",
       inputSchema: {
         order_id: z
           .string()
           .describe("order_number, ORD-10001, uuid ou id numérico"),
+        claimant_email: z
+          .string()
+          .email()
+          .describe("From do e-mail inbound (brief.ids.fromEmail)"),
       },
     },
-    async ({ order_id }) => {
+    async ({ order_id, claimant_email }) => {
       try {
-        const payment = await verifyPayment(order_id);
+        const payment = await verifyPayment(order_id, { claimant_email });
         if (!payment) return fail(`Pagamento para ${order_id} não encontrado`);
+        if (payment.error) return fail(payment.error);
         audit({
           tool: "verify_payment",
           order_id: payment.order_id,
           payment_id: payment.id,
           status: payment.status,
+          ownership: "ok",
         });
         return ok(payment);
       } catch (e) {

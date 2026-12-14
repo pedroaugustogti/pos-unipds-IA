@@ -12,9 +12,13 @@ export function registerReportDeliveryDelay(server, { audit, deliverySlaDays }) 
     "report_delivery_delay",
     {
       description:
-        "Abre/consulta caso de atraso na entrega (shipment + SLA). Idempotente. Retorna assessment e recommended_actions. Não reembolsa — use process_refund se necessário.",
+        "Abre/consulta caso de atraso. Exige claimant_email = From do inbound. Idempotente. Não reembolsa.",
       inputSchema: {
         order_id: z.string().describe("order_number / uuid / id"),
+        claimant_email: z
+          .string()
+          .email()
+          .describe("From do e-mail inbound (brief.ids.fromEmail)"),
         claimed_delay_days: z
           .number()
           .int()
@@ -43,6 +47,7 @@ export function registerReportDeliveryDelay(server, { audit, deliverySlaDays }) 
           key,
           order_id: result.order_id,
           assessment: result.assessment,
+          ownership: "ok",
         });
         return ok(result);
       } catch (e) {

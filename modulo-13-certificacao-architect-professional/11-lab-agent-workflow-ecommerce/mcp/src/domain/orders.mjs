@@ -2,6 +2,7 @@
  * Lookups + refund idempotente no schema EverShop.
  */
 import { getEvershopPool } from "../db/pool.mjs";
+import { assertOrderClaimant } from "../lib/order-ownership.mjs";
 import { toCents, fromCents } from "./money.mjs";
 
 const REFUNDABLE_PAYMENT = new Set([
@@ -208,9 +209,20 @@ export async function findCustomer({ customer_id, email }) {
   return row ? customerDto(row) : null;
 }
 
-export async function verifyPayment(orderRef) {
+/**
+ * @param {string} orderRef
+ * @param {{ claimant_email?: string }} [opts] Se claimant_email informado, aplica ownership gate
+ */
+export async function verifyPayment(orderRef, opts = {}) {
   const order = await findOrder(orderRef);
   if (!order) return null;
+
+  if (Object.prototype.hasOwnProperty.call(opts, "claimant_email")) {
+    const ownership = assertOrderClaimant(order, opts.claimant_email);
+    if (!ownership.ok) {
+      return { error: ownership.error, code: ownership.code };
+    }
+  }
 
   const pool = getEvershopPool();
   const txs = await loadTransactions(pool, Number(order.id));
@@ -263,6 +275,14 @@ async function loadOrderRow(client, orderRef) {
 
 /**
  * Refund idempotente: payment_transaction.payment_action=refund + update order.
+ * @param {{
+ *   order_id: string,
+ *   amount_cents: number,
+ *   currency: string,
+ *   reason_id: string,
+ *   idempotency_key: string,
+ *   claimant_email: string,
+ * }} args
  */
 export async function processRefund({
   order_id,
@@ -270,6 +290,7 @@ export async function processRefund({
   currency,
   reason_id,
   idempotency_key,
+  claimant_email,
 }) {
   const pool = getEvershopPool();
   const client = await pool.connect();
@@ -280,6 +301,12 @@ export async function processRefund({
     if (!row) {
       await client.query("ROLLBACK");
       return { error: `Pedido ${order_id} não encontrado` };
+    }
+
+    const ownership = assertOrderClaimant(row, claimant_email);
+    if (!ownership.ok) {
+      await client.query("ROLLBACK");
+      return { error: ownership.error, code: ownership.code };
     }
 
     const orderCurrency = String(row.currency || "").toUpperCase();
