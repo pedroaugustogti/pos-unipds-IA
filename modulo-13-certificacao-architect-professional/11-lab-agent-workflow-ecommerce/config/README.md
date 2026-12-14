@@ -6,6 +6,8 @@
 |---------|--------|
 | `mcp.json` | Servidor MCP, pool, support SLA, emailSend |
 | `infra.json` | Postgres (inbox/obs/evershop via `passwordEnv`), Kafka — senhas só no `.env` |
+| `models.json` | Pin Haiku (lead/router/subagents) + env overrides |
+| `model-reliability.json` | Dimensões + limiares de upgrade (ver `docs/MODEL-RELIABILITY.md`) |
 | `inbox-poll.json` | Cloudflare Email Routing / KV / poll |
 | `router.json` | Model router (Haiku/Sonnet) no consume |
 

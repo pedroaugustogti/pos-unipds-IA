@@ -6,6 +6,7 @@
 - Mask CPF/email in user-facing drafts via MCP `redact_pii`; full PII only in audit/tool args when required (ex. claimant_email).
 - Before done: state case outcome (auto / HITL approved / denied / needs info) and audit path.
 - Never commit `.env`, approvals with secrets, or live payment keys.
+- Model default: **haiku** (lead/router/subagents). Score reliability in `docs/MODEL-RELIABILITY.md` before any upgrade.
 
 ## Engineering (sempre)
 

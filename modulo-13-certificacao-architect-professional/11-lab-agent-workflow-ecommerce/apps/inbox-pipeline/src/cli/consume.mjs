@@ -15,7 +15,10 @@ import {
   createAgentRouter,
   loadRouterConfig,
 } from "../adapters/llm/agent-router.mjs";
+import { createModelReliabilityStore } from "../adapters/fs/model-reliability-store.mjs";
 import { createConsumeAndStartTriage } from "../use-cases/ConsumeAndStartTriage.mjs";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
 function obsConfig(infra) {
   return (
@@ -76,12 +79,29 @@ async function main() {
     console.error("[consumer] model router OFF (--no-router)");
   }
 
+  let reliabilityConfig = null;
+  try {
+    reliabilityConfig = JSON.parse(
+      await readFile(
+        join(root || labRoot, "config", "model-reliability.json"),
+        "utf8",
+      ),
+    );
+  } catch {
+    /* optional */
+  }
+  const reliabilityStore = createModelReliabilityStore(root || labRoot, {
+    logPath: reliabilityConfig?.logPath,
+  });
+
   const useCase = createConsumeAndStartTriage({
     emailRepo,
     queueConsumer,
     logger,
     agentRouter,
     maxRetries: infra.kafka.maxRetries ?? 3,
+    reliabilityStore,
+    reliabilityConfig,
   });
 
   console.error(

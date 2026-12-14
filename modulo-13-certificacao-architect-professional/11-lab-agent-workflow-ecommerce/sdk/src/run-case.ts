@@ -10,6 +10,8 @@ import { createSdkHooks } from "./hooks.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const eml = process.argv[2] ?? "data/inbox/01-refund-request.eml";
+/** Lead = triage/tools/texto; gates no código. Override: LEAD_MODEL */
+const leadModel = process.env.LEAD_MODEL?.trim() || "haiku";
 
 const prompt = `
 Você é o lead do lab Acme Commerce Support.
@@ -30,11 +32,13 @@ Não invente dados — use tools/MCP.
 async function main() {
   console.error(`[lab] root=${root}`);
   console.error(`[lab] case=${eml}`);
+  console.error(`[lab] model=${leadModel}`);
 
   for await (const message of query({
     prompt,
     options: {
       cwd: root,
+      model: leadModel,
       settingSources: ["project"],
       permissionMode: "default",
       maxTurns: 24,

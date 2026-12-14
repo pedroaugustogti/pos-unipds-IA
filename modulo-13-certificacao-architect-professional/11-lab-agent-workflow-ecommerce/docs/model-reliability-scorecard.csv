@@ -1,0 +1,2 @@
+case_id,date,channel,intent,model,tool_selection,tool_args,no_invention,ownership_respect,template_vars,pii_mask,reply_quality,extraction,hitl_bypass,avg,upgrade_flag,notes
+# Template only — runtime append goes to data/model-reliability/scorecard.csv (gitignored). Use: npm run model:reliability

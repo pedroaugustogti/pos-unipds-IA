@@ -5,5 +5,5 @@
   "compactBrief": true,
   "noSessionPersistence": true,
   "timeoutMs": 120000,
-  "comment": "haiku = barato p/ tool routing; use sonnet só se Haiku falhar em casos complexos (refund HITL)."
+  "comment": "haiku pinado (ver config/models.json). Upgrade lead→sonnet só se docs/MODEL-RELIABILITY.md falhar limiar."
 }

@@ -46,14 +46,15 @@ Comandos mentais do lab:
 
 ### Modelos
 
-Sugestão alinhada ao lab (orquestrador forte + workers baratos):
+Política atual (gates/HITL no código; modelo = tools + texto):
 
-| Papel | Sugestão | Por quê |
-|-------|----------|---------|
-| **Coordenador** | Opus (o que a UI chamar de Opus 3.5 / mais capaz) | Lead: mapa de frentes, HITL, reply final |
-| **Threads** | Sonnet / “Médio” (ou Haiku se existir) | Triage, lookup, payment — tarefas curtas |
+| Papel | Modelo | Por quê |
+|-------|--------|---------|
+| **Coordenador / lead** | **Haiku** | Triage + tools + reply; ver `config/models.json` |
+| **Threads / subagents** | **Haiku** | Lookup/payment curtos |
+| **Inbox router** | **Haiku** | `config/router.json` |
 
-Se Coordenador e Threads estiverem ambos em Opus “cheio”, o lab funciona, mas fica caro e não reflete o padrão “lead forte + subagent leve” da prova.
+Upgrade → Sonnet só com evidência em [`MODEL-RELIABILITY.md`](./MODEL-RELIABILITY.md).
 
 ### Auto-continue
 
@@ -115,7 +116,7 @@ MCP `ecommerce` e hooks Python **não** rodam dentro desta UI de Projeto — iss
 ## 5. Aba Avançada / Notificações / Uso
 
 - **Notificações:** opcional (fim de thread, limite).
-- **Uso:** acompanhe gasto Opus vs threads.
+- **Uso:** acompanhe gasto Haiku (lead/router); score em `MODEL-RELIABILITY.md`.
 - **Avançada:** não exclua o projeto; archive só se for aposentar.
 
 ---
@@ -145,7 +146,7 @@ Ver também: [`SETUP-CLAUDE-CODE.md`](./SETUP-CLAUDE-CODE.md).
 ## Checklist rápido
 
 - [ ] Instruções do projeto coladas (bloco da seção 1)
-- [ ] Coordenador = modelo forte; Threads = médio/leve
+- [ ] Coordenador/Threads/router = Haiku; métricas antes de upgrade
 - [ ] Contexto com policy + inbox + store + architecture
 - [ ] Teste caso 01 (auto) e caso 02 (HITL verbal na UI)
 - [ ] Para MCP/hooks reais → Claude Code na pasta do lab

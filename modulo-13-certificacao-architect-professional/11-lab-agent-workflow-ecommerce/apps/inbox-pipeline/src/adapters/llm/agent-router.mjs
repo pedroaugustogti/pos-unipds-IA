@@ -62,6 +62,7 @@ export function createAgentRouter({ root, logger, routerConfig = {} }) {
 
       const {
         toolsCalled,
+        tools,
         summary,
         usage,
         turns,
@@ -96,6 +97,7 @@ export function createAgentRouter({ root, logger, routerConfig = {} }) {
       return {
         intent,
         toolsCalled,
+        tools,
         summary: summary.trim(),
         usage,
         turns,
@@ -279,7 +281,7 @@ function spawnLines(cmd, args, { cwd, timeoutMs }) {
  */
 function parseStreamJson(lines) {
   const toolsCalled = [];
-  /** @type {Record<string, { name: string, ok: boolean }>} */
+  /** @type {Record<string, { name: string, ok: boolean, input: unknown, result: string }>} */
   const toolById = {};
   let summary = "";
   let usage = { input_tokens: 0, output_tokens: 0 };
@@ -301,7 +303,12 @@ function parseStreamJson(lines) {
             if (String(block.name).startsWith("mcp__ecommerce__")) {
               toolsCalled.push(block.name);
               if (block.id) {
-                toolById[block.id] = { name: block.name, ok: false };
+                toolById[block.id] = {
+                  name: block.name,
+                  ok: false,
+                  input: block.input ?? null,
+                  result: "",
+                };
               }
             }
           }
@@ -323,6 +330,7 @@ function parseStreamJson(lines) {
             typeof block.content === "string"
               ? block.content
               : JSON.stringify(block.content ?? "");
+          entry.result = body.slice(0, 4000);
           const denied =
             block.is_error ||
             /permission|not been granted|rejected|denied/i.test(body);
@@ -377,13 +385,18 @@ function parseStreamJson(lines) {
     }
   }
 
-  const sendEmailOk = Object.values(toolById).some(
-    (t) => t.name.includes("send_email") && t.ok,
-  );
+  const tools = Object.values(toolById).map((t) => ({
+    name: String(t.name).replace(/^mcp__ecommerce__/, ""),
+    ok: t.ok,
+    input: t.input,
+    result: t.result,
+  }));
+  const sendEmailOk = tools.some((t) => t.name === "send_email" && t.ok);
   const resolvedFlag = /\bresolved\s*[:\-–]\s*\*?\*?yes\b/i.test(summary);
 
   return {
     toolsCalled,
+    tools,
     summary,
     usage,
     turns,

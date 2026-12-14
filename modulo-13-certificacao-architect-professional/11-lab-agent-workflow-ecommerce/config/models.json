@@ -1,0 +1,10 @@
+{
+  "lead": "haiku",
+  "router": "haiku",
+  "subagents": "haiku",
+  "comment": "Gates/HITL/ownership no código. Modelo = triage tools + texto + resumo/extração. Upgrade só se métricas em docs/MODEL-RELIABILITY.md falharem limiar.",
+  "envOverrides": {
+    "lead": "LEAD_MODEL",
+    "router": "ROUTER_MODEL"
+  }
+}

@@ -1,5 +1,9 @@
 import { buildTriageBrief } from "../domain/triage-brief.mjs";
 import { guardEmailBeforeTriage } from "../domain/prompt-injection-guard.mjs";
+import {
+  evaluateUpgrade,
+  scoreModelReliability,
+} from "../domain/model-reliability-score.mjs";
 import { withPhase } from "../adapters/logging/structured-logger.mjs";
 
 /**
@@ -11,6 +15,8 @@ export function createConsumeAndStartTriage({
   logger,
   agentRouter = null,
   maxRetries = 3,
+  reliabilityStore = null,
+  reliabilityConfig = null,
 }) {
   return {
     async execute() {
@@ -116,6 +122,44 @@ export function createConsumeAndStartTriage({
           const toolsCalled = route?.toolsCalled || [];
           const caseResolved = Boolean(route?.resolved || route?.sendEmailOk);
 
+          let reliability = null;
+          if (route && !route.skipped) {
+            reliability = scoreModelReliability({
+              brief,
+              route,
+              model: route.model || "haiku",
+              channel: "consume",
+            });
+            if (reliabilityStore) {
+              try {
+                await reliabilityStore.append(reliability);
+                if (reliabilityConfig) {
+                  const all = await reliabilityStore.readAll();
+                  const decision = evaluateUpgrade(reliabilityConfig, all);
+                  await reliabilityStore.writeSummary({
+                    updatedAt: new Date().toISOString(),
+                    lastCase: reliability.case_id,
+                    decision,
+                  });
+                  await logger.info({
+                    phase: "model_reliability_scored",
+                    ...corr,
+                    avg: reliability.avg,
+                    upgrade_flag: reliability.upgrade_flag,
+                    recommend_upgrade: decision.recommend_upgrade,
+                    breaches: decision.breaches,
+                  });
+                }
+              } catch (scoreErr) {
+                await logger.warn({
+                  phase: "model_reliability_persist_error",
+                  ...corr,
+                  error: String(scoreErr?.message || scoreErr),
+                });
+              }
+            }
+          }
+
           const enriched = {
             ...brief,
             intent: route?.intent || brief.intent,
@@ -134,6 +178,15 @@ export function createConsumeAndStartTriage({
                   summary: route.summary?.slice(0, 2000),
                   sendEmailOk: Boolean(route.sendEmailOk),
                   resolved: caseResolved,
+                  model: route.model || null,
+                  reliability: reliability
+                    ? {
+                        scores: reliability.scores,
+                        avg: reliability.avg,
+                        upgrade_flag: reliability.upgrade_flag,
+                        auto: true,
+                      }
+                    : null,
                 }
               : { skipped: true, reason: "no_router" },
           };
@@ -156,6 +209,7 @@ export function createConsumeAndStartTriage({
               toolsCalled: route?.toolsCalled,
               usage: route?.usage,
               resolved: caseResolved,
+              reliabilityAvg: reliability?.avg,
             },
           );
 
