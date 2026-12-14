@@ -16,7 +16,7 @@ const REFUNDABLE_PAYMENT = new Set([
  * @param {string | null} paymentStatus
  * @param {Array<{ payment_action?: string }>} transactions
  */
-export function mapPaymentStatus(paymentStatus, transactions = []) {
+function mapPaymentStatus(paymentStatus, transactions = []) {
   const raw = String(paymentStatus || "").toLowerCase();
   if (raw === "refunded") return "refunded";
   if (raw === "partially_refunded") return "partially_refunded";

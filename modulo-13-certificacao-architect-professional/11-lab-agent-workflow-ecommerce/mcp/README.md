@@ -11,20 +11,30 @@ Servidor MCP stdio — tools:
 | `process_refund` | Reembolso idempotente (HITL no host) |
 | `report_delivery_delay` | Caso atraso (shipment + SLA) |
 | `report_product_issue` | Caso errado/defeito/danificado/faltante |
-| `send_email` | Envia resposta (From = `emailSend.from`) |
+| `send_email` | Templates HTML + reply (suporte) / outbound (`purchase-confirmation`) |
 
 ## Layout
 
 ```
 mcp/
-  ecommerce-server.mjs   # entry (compat .mcp.json / npm run mcp)
-  src/
-    index.mjs            # bootstrap
-    config/load-config.mjs
-    db/pool.mjs
-    domain/commerce.mjs
-    tools/register.mjs
-  scripts/smoke.mjs
+  ecommerce-server.mjs          # entry (npm run mcp / .mcp.json)
+  src/                          # código de produção
+    index.mjs                   # bootstrap
+    config/                     # load-config
+    db/                         # pool EverShop
+    domain/                     # orders, support-cases, email-dispatch, purchase-confirmation, money
+    adapters/email/             # wrangler | cloudflare | file
+    lib/                        # mcp-response/audit + email-* helpers
+    tools/                      # 1 arquivo por tool + register.mjs
+  scripts/                      # CLIs de ops (produção)
+    send-purchase-from-order.mjs
+    resend-live-reply.mjs
+    ops/                        # lab destrutivo
+      wipe-lab-state.mjs
+  test/                         # validação (não é runtime)
+    unit/
+    smoke/
+    e2e/
 ```
 
 ## Configuração (sem hardcode)
@@ -36,9 +46,11 @@ mcp/
 
 ### `send_email`
 
-- Provider `cloudflare`: REST `POST /accounts/{id}/email/sending/send` (token = `emailSend.tokenEnv`)
-- Se o domínio não estiver em Email Sending / token sem permissão e `fallbackToFile=true` → grava em `data/outbox/`
-- Habilitar live: `npx wrangler email sending enable guardiaofamilia.com.br` (token com permissão Email Sending)
+- Templates: `templates/email/html/{purchase-confirmation,support-refund,support-delivery,support-payment}.html`
+- Suporte (`support-*`): reply-only — exige `email_id` de inbound live (Gmail→Routing); subject/thread do inbound
+- Labels PT-BR: `src/lib/email-labels.mjs` (aplicado no dispatch de templates)
+- Checkout (`purchase-confirmation`): outbound — EverShop `order_placed` ou `npm run mcp:send-purchase -- <order>`
+- Provider `cloudflare` / `wrangler` / `file`; `fallbackToFile=true` → `data/outbox/`
 
 O código **não** define defaults de host/porta/senha/e-mail.
 
@@ -46,6 +58,11 @@ O código **não** define defaults de host/porta/senha/e-mail.
 
 ```bash
 npm run mcp
-npm run mcp:smoke
 npm run mcp:inspect
+npm run mcp:smoke
+npm run mcp:test:unit
+npm run mcp:send-purchase -- 10001
+npm run mcp:ops:wipe          # destrutivo — lab only
 ```
+
+Detalhes de teste: [`test/README.md`](./test/README.md).

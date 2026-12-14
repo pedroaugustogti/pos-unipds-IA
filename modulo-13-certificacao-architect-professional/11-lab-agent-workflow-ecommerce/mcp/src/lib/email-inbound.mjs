@@ -3,6 +3,18 @@
  */
 
 /**
+ * Garante Message-ID com ângulos RFC 5322 (`<id@host>`).
+ * @param {string|null|undefined} id
+ * @returns {string|null}
+ */
+export function normalizeMessageId(id) {
+  const raw = String(id || "").trim().replace(/\s+/g, "");
+  if (!raw) return null;
+  if (raw.startsWith("<") && raw.endsWith(">")) return raw;
+  return `<${raw.replace(/^<|>$/g, "")}>`;
+}
+
+/**
  * @param {string|null|undefined} raw
  * @returns {string|null}
  */
@@ -11,7 +23,35 @@ export function extractMessageId(raw) {
   const m =
     s.match(/^Message-ID:\s*(.+)$/im) || s.match(/^Message-Id:\s*(.+)$/im);
   if (!m?.[1]) return null;
-  return m[1].trim().replace(/\s+/g, "");
+  return normalizeMessageId(m[1]);
+}
+
+/**
+ * Extrai cadeia References do inbound (se houver).
+ * @param {string|null|undefined} raw
+ * @returns {string[]}
+ */
+function extractReferences(raw) {
+  const m = String(raw || "").match(/^References:\s*(.+)$/im);
+  if (!m?.[1]) return [];
+  const ids = m[1].match(/<[^>]+>/g) || [];
+  return ids.map((id) => normalizeMessageId(id)).filter(Boolean);
+}
+
+/**
+ * References para reply: refs existentes + Message-ID do inbound.
+ * @param {string|null|undefined} inboundRaw
+ * @param {string|null|undefined} inboundMsgId
+ * @returns {string|null}
+ */
+export function buildReplyReferences(inboundRaw, inboundMsgId) {
+  const mid = normalizeMessageId(inboundMsgId || extractMessageId(inboundRaw));
+  const refs = extractReferences(inboundRaw);
+  const ordered = [];
+  for (const id of [...refs, mid]) {
+    if (id && !ordered.includes(id)) ordered.push(id);
+  }
+  return ordered.length ? ordered.join(" ") : null;
 }
 
 /**
@@ -21,6 +61,17 @@ export function extractMessageId(raw) {
 export function extractSubject(raw) {
   const m = String(raw || "").match(/^Subject:\s*(.+)$/im);
   return m?.[1]?.trim() || null;
+}
+
+/**
+ * Assunto base sem prefixos Re:/Fwd: (Thread-Topic / matching).
+ * @param {string|null|undefined} subject
+ */
+export function stripReplyPrefixes(subject) {
+  return String(subject || "")
+    .trim()
+    .replace(/^(?:(?:re|fw|fwd)\s*:\s*)+/i, "")
+    .trim();
 }
 
 /**
@@ -61,16 +112,19 @@ export function isLiveInbound(raw) {
 }
 
 /**
- * Assunto de reply a partir do original.
+ * Assunto de reply: SEMPRE preserva o subject do inbound (histórico/thread).
+ * Template subject só entra se não houver subject original.
  * @param {string|null|undefined} originalSubject
  * @param {string|null|undefined} proposed
  */
 export function replySubject(originalSubject, proposed) {
   const orig = String(originalSubject || "").trim();
-  const prop = String(proposed || "").trim();
-  if (prop && /^re\s*:/i.test(prop)) return prop;
   if (orig) {
     return /^re\s*:/i.test(orig) ? orig : `Re: ${orig}`;
   }
-  return prop || "Re: seu contato";
+  const prop = String(proposed || "").trim();
+  if (prop) {
+    return /^re\s*:/i.test(prop) ? prop : `Re: ${prop}`;
+  }
+  return "Re: seu contato";
 }

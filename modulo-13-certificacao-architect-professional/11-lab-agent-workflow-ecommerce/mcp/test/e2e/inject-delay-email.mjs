@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 /**
  * Injeta e-mail de atraso na KV (mesmo formato do Worker) + .eml local.
- * Uso: node mcp/scripts/inject-delay-email.mjs <runId> <orderNumber>
+ * Uso: node mcp/test/e2e/inject-delay-email.mjs <runId> <orderNumber>
  */
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadLabEnv } from "../../../lib/load-lab-env.mjs";
 
-const labRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const labRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+loadLabEnv(labRoot);
 const runId = process.argv[2];
 const orderNumber = process.argv[3] || "10002";
 if (!runId) {

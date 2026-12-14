@@ -430,4 +430,3 @@ export async function reportProductIssue(args) {
   }
 }
 
-export { PRODUCT_ISSUE_TYPES, RESOLUTIONS };

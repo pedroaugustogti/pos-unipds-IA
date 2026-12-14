@@ -1,63 +1,60 @@
 /**
  * Model router: TriageBrief → Claude CLI (-p) → MCP ecommerce tools.
- * Usa `claude -p` (stream-json): o Agent SDK `query()` trava neste ambiente Windows.
- * Sem process_refund (HITL fora deste route).
+ * Otimizado p/ custo: --bare + model haiku + brief compacto + maxTurns baixo.
  */
 import { spawn } from "node:child_process";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, writeFile, rm, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
+const DEFAULT_ROUTER = {
+  model: "haiku",
+  maxTurns: 5,
+  bare: true,
+  compactBrief: true,
+  noSessionPersistence: true,
+  timeoutMs: 120_000,
+};
+
 /**
- * @param {{ root: string, logger: object }} deps
+ * @param {{ root: string, logger: object, routerConfig?: object }} deps
  */
-export function createAgentRouter({ root, logger }) {
+export function createAgentRouter({ root, logger, routerConfig = {} }) {
   const mcpPath = resolve(root, "mcp/ecommerce-server.mjs");
+  const cfg = { ...DEFAULT_ROUTER, ...routerConfig };
 
   return {
     /**
      * @param {object} brief TriageBrief
      */
     async route(brief) {
-      if (!process.env.ANTHROPIC_API_KEY && !process.env.CLAUDE_CODE_OAUTH_TOKEN) {
-        throw new Error("ANTHROPIC_API_KEY (or CLAUDE_CODE_OAUTH_TOKEN) required for model router");
-      }
+      const model = process.env.ROUTER_MODEL || cfg.model || "haiku";
+      const maxTurns = Number(process.env.ROUTER_MAX_TURNS || cfg.maxTurns || 5);
+      const payload = cfg.compactBrief ? compactBrief(brief) : brief;
 
-      const prompt = `
-Você é o router de triagem do lab Acme Commerce Support.
+      const systemPrompt = [
+        "Router de triagem Acme Commerce Support.",
+        "OBRIGATÓRIO: chame tools MCP agora. NÃO descreva o plano — execute. NÃO peça confirmação.",
+        "Use só tools MCP ecommerce. IDs reais (order_number/customer). NÃO invente. NÃO chame process_refund.",
+        "Suporte NUNCA inicia e-mail: send_email só se inbound.live=true (passe email_id do brief).",
+        "send_email: template=support-delivery|support-refund|support-payment + template_vars (order_number,customer_name,support_message,…) + email_id. Sem purchase-confirmation no suporte.",
+        "delivery_delay: lookup_order → report_delivery_delay → send_email (se live) template=support-delivery.",
+        "refund: lookup_order → lookup_customer → send_email (se live) template=support-refund (sem process_refund).",
+        "payment_status: lookup_order → verify_payment → send_email (se live) template=support-payment.",
+        "product_issue/wrong_item: lookup_order → report_product_issue issue_type=wrong_item + sku → send_email (se live) template=support-refund ou support-delivery com suporte_message de troca.",
+        "Resposta final curta: intent, order_id, customer_id, 1-3 linhas das tools, resolved: yes|no.",
+      ].join(" ");
 
-Recebeu este TriageBrief (JSON). Foque no campo focus (última mensagem).
-Use APENAS as tools MCP ecommerce (EverShop DB) necessárias para entender e responder o caso.
-IDs reais: order_number (ex. 10001 / 10002), customer_id numérico/uuid, e-mail.
-NÃO chame process_refund. NÃO invente dados.
-
-Regra crítica: suporte NUNCA inicia e-mail. Só responde inbound do cliente.
-Se brief.inbound.live !== true, NÃO chame send_email (explique que falta e-mail real).
-
-Fluxo para delivery_delay / order_inquiry de atraso:
-1) lookup_order (e lookup_customer se útil)
-2) report_delivery_delay com order_id e customer_note do focus
-3) send_email SOMENTE se inbound.live=true:
-   - to = brief.ids.fromEmail (remetente do inbound)
-   - subject: Re: <brief.ids.subject>
-   - body: resposta curta em pt-BR (várias linhas; sem inventar tracking)
-   - email_id: ${brief.emailId}
-   - in_reply_to: brief.ids.messageId
-
-TriageBrief:
-${JSON.stringify(brief, null, 2)}
-
-Ao final, responda em texto curto com:
-- intent: refund | payment_status | order_inquiry | delivery_delay | product_issue | other
-- order_id / customer_id se encontrados
-- o que as tools retornaram (1-3 linhas)
-- resolved: yes|no (yes só se send_email foi enviado com sucesso)
-`.trim();
+      const prompt = `TriageBrief:\n${JSON.stringify(payload)}\n\nExecute o fluxo mínimo e responda no formato pedido.`;
 
       await logger.info({
         phase: "model_route_start",
         correlationId: brief.emailId,
         focusKind: brief.focus?.kind,
+        model,
+        maxTurns,
+        bare: Boolean(cfg.bare),
+        compactBrief: Boolean(cfg.compactBrief),
       });
 
       const {
@@ -70,7 +67,13 @@ Ao final, responda em texto curto com:
       } = await runClaudePrint({
         root,
         prompt,
+        systemPrompt,
         mcpPath,
+        model,
+        maxTurns,
+        bare: cfg.bare !== false,
+        noSessionPersistence: cfg.noSessionPersistence !== false,
+        timeoutMs: Number(cfg.timeoutMs || 120_000),
       });
 
       const intent = parseIntent(summary) || brief.intent || null;
@@ -84,6 +87,7 @@ Ao final, responda em texto curto com:
         turns,
         sendEmailOk,
         resolved,
+        model,
       });
 
       return {
@@ -94,16 +98,76 @@ Ao final, responda em texto curto com:
         turns,
         sendEmailOk,
         resolved,
+        model,
       };
     },
   };
 }
 
+/** @param {string} root */
+export async function loadRouterConfig(root) {
+  try {
+    const raw = await readFile(join(root, "config", "router.json"), "utf8");
+    const j = JSON.parse(raw);
+    const { comment, $schema, ...rest } = j;
+    return rest;
+  } catch {
+    return {};
+  }
+}
+
 /**
- * MCP lê config/infra.json + config/mcp.json (cwd = lab root).
- * @param {{ root: string, prompt: string, mcpPath: string }} opts
+ * Corta tokens: sem historyPoints longos / campos irrelevantes.
+ * @param {object} brief
  */
-async function runClaudePrint({ root, prompt, mcpPath }) {
+function compactBrief(brief) {
+  return {
+    emailId: brief.emailId,
+    intent: brief.intent,
+    focus: {
+      kind: brief.focus?.kind,
+      preview: String(brief.focus?.preview || "").slice(0, 400),
+    },
+    ids: {
+      orderId: brief.ids?.orderId ?? null,
+      customerId: brief.ids?.customerId ?? null,
+      fromEmail: brief.ids?.fromEmail ?? null,
+      messageId: brief.ids?.messageId ?? null,
+      subject: brief.ids?.subject ?? null,
+    },
+    inbound: brief.inbound
+      ? {
+          live: Boolean(brief.inbound.live),
+          synthetic: Boolean(brief.inbound.synthetic),
+        }
+      : undefined,
+  };
+}
+
+/**
+ * @param {{
+ *   root: string,
+ *   prompt: string,
+ *   systemPrompt: string,
+ *   mcpPath: string,
+ *   model: string,
+ *   maxTurns: number,
+ *   bare: boolean,
+ *   noSessionPersistence: boolean,
+ *   timeoutMs: number,
+ * }} opts
+ */
+async function runClaudePrint({
+  root,
+  prompt,
+  systemPrompt,
+  mcpPath,
+  model,
+  maxTurns,
+  bare,
+  noSessionPersistence,
+  timeoutMs,
+}) {
   const dir = await mkdtemp(join(tmpdir(), "inbox-router-"));
   const mcpConfigPath = join(dir, "mcp.json");
   await writeFile(
@@ -119,12 +183,19 @@ async function runClaudePrint({ root, prompt, mcpPath }) {
     "utf8",
   );
 
-  const args = [
+  /** @type {string[]} */
+  const args = [];
+  if (bare) args.push("--bare");
+  args.push(
     "-p",
     prompt,
+    "--system-prompt",
+    systemPrompt,
     "--output-format",
     "stream-json",
     "--verbose",
+    "--model",
+    model,
     "--mcp-config",
     mcpConfigPath,
     "--allowedTools",
@@ -139,11 +210,12 @@ async function runClaudePrint({ root, prompt, mcpPath }) {
     "--permission-mode",
     "bypassPermissions",
     "--max-turns",
-    "10",
-  ];
+    String(maxTurns),
+  );
+  if (noSessionPersistence) args.push("--no-session-persistence");
 
   try {
-    const lines = await spawnLines("claude", args, { cwd: root, timeoutMs: 180_000 });
+    const lines = await spawnLines("claude", args, { cwd: root, timeoutMs });
     return parseStreamJson(lines);
   } finally {
     await rm(dir, { recursive: true, force: true }).catch(() => undefined);
@@ -157,11 +229,10 @@ async function runClaudePrint({ root, prompt, mcpPath }) {
  */
 function spawnLines(cmd, args, { cwd, timeoutMs }) {
   return new Promise((resolvePromise, reject) => {
-    // shell:false — no Windows, shell:true concatena args e quebra o prompt/MCP.
     const child = spawn(cmd, args, {
       cwd,
       env: process.env,
-      shell: false,
+      shell: process.platform === "win32",
       windowsHide: true,
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -256,7 +327,6 @@ function parseStreamJson(lines) {
             /"ok"\s*:\s*false|"error"\s*:/i.test(body) &&
             !/"ok"\s*:\s*true/i.test(body);
           let ok = !denied && !failed;
-          // send_email: só conta se entregue de verdade (não fallback file)
           if (entry.name.includes("send_email")) {
             ok =
               ok &&
@@ -272,9 +342,30 @@ function parseStreamJson(lines) {
       turns = msg.num_turns ?? turns;
       if (msg.result) summary = summary || String(msg.result);
       const u = msg.usage || {};
+      let input = u.input_tokens ?? u.inputTokens ?? 0;
+      let output = u.output_tokens ?? u.outputTokens ?? 0;
+      const since = msg.model_usage_since_last_result || msg.modelUsageSinceLastResult;
+      if (since && typeof since === "object") {
+        for (const m of Object.values(since)) {
+          if (!m || typeof m !== "object") continue;
+          input += Number(m.inputTokens ?? m.input_tokens ?? 0);
+          output += Number(m.outputTokens ?? m.output_tokens ?? 0);
+          if (m.cacheReadInputTokens) {
+            input += Number(m.cacheReadInputTokens);
+          }
+          if (m.cacheCreationInputTokens) {
+            input += Number(m.cacheCreationInputTokens);
+          }
+          if (m.costUSD != null) {
+            usage.total_cost_usd =
+              (usage.total_cost_usd || 0) + Number(m.costUSD);
+          }
+        }
+      }
       usage = {
-        input_tokens: u.input_tokens ?? usage.input_tokens,
-        output_tokens: u.output_tokens ?? usage.output_tokens,
+        ...usage,
+        input_tokens: input || usage.input_tokens,
+        output_tokens: output || usage.output_tokens,
       };
       if (msg.total_cost_usd != null) usage.total_cost_usd = msg.total_cost_usd;
       if (msg.is_error) {
@@ -300,7 +391,6 @@ function parseStreamJson(lines) {
 
 function parseIntent(text) {
   const s = String(text || "");
-  // só linha explícita — menções a "reembolso" no summary não sobrescrevem brief.intent
   const m = s.match(
     /(?:^|\n)\s*(?:[-*]\s*)?intent\s*[:\-–]\s*\*?\*?(refund|payment_status|order_inquiry|delivery_delay|product_issue|other)\b/i,
   );

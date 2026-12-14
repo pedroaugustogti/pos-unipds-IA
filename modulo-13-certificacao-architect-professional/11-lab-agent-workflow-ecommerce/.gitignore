@@ -2,6 +2,7 @@ node_modules/
 dist/
 .env
 .env.*
+!.env.example
 CLAUDE.local.md
 .claude/settings.local.json
 # runtime (inbox sync, audit, approvals, e2e reports)

@@ -6,6 +6,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadLabEnv } from "../../../lib/load-lab-env.mjs";
 
 const REQUIRED_PG = ["host", "port", "database", "user"];
 
@@ -123,6 +124,7 @@ function loadEmailSend(mcp, inboxPoll, root, env = process.env) {
 }
 
 export async function loadMcpConfig(root = findLabRoot()) {
+  loadLabEnv(root);
   const [mcpRaw, infraRaw, inboxPollRaw] = await Promise.all([
     readFile(join(root, "config", "mcp.json"), "utf8"),
     readFile(join(root, "config", "infra.json"), "utf8"),

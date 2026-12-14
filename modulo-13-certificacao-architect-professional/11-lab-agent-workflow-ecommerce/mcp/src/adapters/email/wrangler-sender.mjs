@@ -1,16 +1,48 @@
 /**
- * Envio via `wrangler email sending send` (OAuth local do Wrangler).
+ * Envio via Wrangler Email Sending (OAuth local).
  *
- * Gaps corrigidos:
- * - Windows shell:true + --text multilinha cortava no 1º \n (Gmail via só "Olá Pedro,")
- * - spawn npx.cmd shell:false → ENOENT/EINVAL no Windows
+ * Windows: NÃO usar npx.cmd/PowerShell para --text/--html — cmd.exe
+ * corta multilinha e HTML (`<`, `&`, …). Gmail recebia só o <title>.
  *
- * Estratégia: gera .ps1 temp que lê body via Get-Content -Raw e chama npx wrangler.
+ * Estratégia: node <wrangler.js> com argv (CreateProcessW, sem shell).
  */
 import { spawn } from "node:child_process";
-import { writeFile, mkdtemp, rm } from "node:fs/promises";
+import { access, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+
+const require = createRequire(import.meta.url);
+
+/**
+ * @param {string} cwd
+ */
+async function resolveWranglerEntry(cwd) {
+  const candidates = [];
+  try {
+    const pkg = require.resolve("wrangler/package.json", { paths: [cwd] });
+    candidates.push(join(dirname(pkg), "bin", "wrangler.js"));
+    candidates.push(join(dirname(pkg), "wrangler-dist", "cli.js"));
+  } catch {
+    /* not in cwd node_modules */
+  }
+  candidates.push(join(cwd, "node_modules", "wrangler", "bin", "wrangler.js"));
+  candidates.push(
+    join(cwd, "node_modules", "wrangler", "wrangler-dist", "cli.js"),
+  );
+
+  for (const p of candidates) {
+    try {
+      await access(p);
+      return p;
+    } catch {
+      /* next */
+    }
+  }
+  throw new Error(
+    `wrangler CLI não encontrado em ${cwd}. Rode: npm install --prefix workers/email-ingress`,
+  );
+}
 
 /**
  * @param {{
@@ -26,35 +58,42 @@ import { join } from "node:path";
  * }} opts
  */
 export async function sendViaWrangler(opts) {
-  const tmp = await mkdtemp(join(tmpdir(), "wrangler-mail-"));
-  const textPath = join(tmp, "body.txt");
-  const scriptPath = join(tmp, "send.ps1");
-  await writeFile(textPath, opts.text, "utf8");
+  const cwd = opts.cwd || process.cwd();
+  const wranglerJs = await resolveWranglerEntry(cwd);
 
-  let htmlPath = null;
-  if (opts.html) {
-    htmlPath = join(tmp, "body.html");
-    await writeFile(htmlPath, opts.html, "utf8");
+  const args = [
+    wranglerJs,
+    "email",
+    "sending",
+    "send",
+    "--from",
+    opts.from,
+    "--to",
+    opts.to,
+    "--subject",
+    opts.subject,
+    "--text",
+    opts.text,
+  ];
+  if (opts.fromName) args.push("--from-name", opts.fromName);
+  if (opts.replyTo) args.push("--reply-to", opts.replyTo);
+  if (opts.html) args.push("--html", opts.html);
+  for (const [k, v] of Object.entries(opts.headers || {})) {
+    if (v == null || v === "") continue;
+    args.push("--header", `${k}:${v}`);
   }
-
-  const ps = buildPs1({
-    textPath,
-    htmlPath,
-    from: opts.from,
-    fromName: opts.fromName,
-    to: opts.to,
-    subject: opts.subject,
-    replyTo: opts.replyTo,
-    headers: opts.headers || {},
-  });
-  await writeFile(scriptPath, ps, "utf8");
 
   const env = { ...process.env };
   delete env.CLOUDFLARE_API_TOKEN;
 
+  // Debug dump (sem token): útil se Gmail voltar truncado
+  const tmp = await mkdtemp(join(tmpdir(), "wrangler-mail-"));
   try {
-    const result = await spawnPsFile(scriptPath, {
-      cwd: opts.cwd || process.cwd(),
+    await writeFile(join(tmp, "body.txt"), opts.text, "utf8");
+    if (opts.html) await writeFile(join(tmp, "body.html"), opts.html, "utf8");
+
+    const result = await spawnNode(args, {
+      cwd,
       env,
       timeoutMs: 120_000,
     });
@@ -79,7 +118,13 @@ export async function sendViaWrangler(opts) {
       queued: [],
       permanent_bounces: [],
       suppressed_recipients: [],
-      raw: { stdout: result.stdout.trim(), stderr: result.stderr.trim() },
+      raw: {
+        stdout: result.stdout.trim(),
+        stderr: result.stderr.trim(),
+        wrangler: wranglerJs,
+        text_bytes: Buffer.byteLength(opts.text, "utf8"),
+        html_bytes: opts.html ? Buffer.byteLength(opts.html, "utf8") : 0,
+      },
     };
   } finally {
     await rm(tmp, { recursive: true, force: true }).catch(() => undefined);
@@ -87,68 +132,18 @@ export async function sendViaWrangler(opts) {
 }
 
 /**
- * @param {{
- *   textPath: string,
- *   htmlPath: string|null,
- *   from: string,
- *   fromName?: string,
- *   to: string,
- *   subject: string,
- *   replyTo?: string,
- *   headers: Record<string, string>,
- * }} p
- */
-function buildPs1(p) {
-  const lit = (s) => `'${String(s).replace(/'/g, "''")}'`;
-  const lines = [
-    "$ErrorActionPreference = 'Stop'",
-    `$text = Get-Content -Raw -Encoding utf8 -LiteralPath ${lit(p.textPath)}`,
-    "$argsList = @(",
-    "  '--yes','wrangler','email','sending','send',",
-    `  '--from', ${lit(p.from)},`,
-    `  '--to', ${lit(p.to)},`,
-    `  '--subject', ${lit(p.subject)},`,
-    "  '--text', $text",
-    ")",
-  ];
-  if (p.fromName) {
-    lines.push(`$argsList += @('--from-name', ${lit(p.fromName)})`);
-  }
-  if (p.replyTo) {
-    lines.push(`$argsList += @('--reply-to', ${lit(p.replyTo)})`);
-  }
-  if (p.htmlPath) {
-    lines.push(
-      `$html = Get-Content -Raw -Encoding utf8 -LiteralPath ${lit(p.htmlPath)}`,
-    );
-    lines.push(`$argsList += @('--html', $html)`);
-  }
-  for (const [k, v] of Object.entries(p.headers)) {
-    if (v == null || v === "") continue;
-    lines.push(`$argsList += @('--header', ${lit(`${k}:${v}`)})`);
-  }
-  lines.push("npx @argsList");
-  lines.push("exit $LASTEXITCODE");
-  return lines.join("\n");
-}
-
-/**
- * @param {string} scriptPath
+ * @param {string[]} args node argv (first = script)
  * @param {{ cwd: string, env: NodeJS.ProcessEnv, timeoutMs: number }} opts
  */
-function spawnPsFile(scriptPath, { cwd, env, timeoutMs }) {
+function spawnNode(args, { cwd, env, timeoutMs }) {
   return new Promise((resolvePromise, reject) => {
-    const child = spawn(
-      "powershell.exe",
-      ["-NoProfile", "-NonInteractive", "-File", scriptPath],
-      {
-        cwd,
-        env,
-        shell: false,
-        windowsHide: true,
-        stdio: ["ignore", "pipe", "pipe"],
-      },
-    );
+    const child = spawn(process.execPath, args, {
+      cwd,
+      env,
+      shell: false,
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
     let stdout = "";
     let stderr = "";
     const timer = setTimeout(() => {
@@ -173,3 +168,5 @@ function spawnPsFile(scriptPath, { cwd, env, timeoutMs }) {
     });
   });
 }
+
+export { resolveWranglerEntry };

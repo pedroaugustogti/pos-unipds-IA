@@ -8,7 +8,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { loadMcpConfig } from "./config/load-config.mjs";
 import { initEvershopPool } from "./db/pool.mjs";
-import { createAuditor } from "./lib/audit.mjs";
+import { createAuditor } from "./lib/mcp-audit.mjs";
 import { registerEcommerceTools } from "./tools/register.mjs";
 
 const config = await loadMcpConfig();

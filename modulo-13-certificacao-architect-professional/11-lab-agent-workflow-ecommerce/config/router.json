@@ -1,0 +1,10 @@
+{
+  "$schema": "./router.schema.json",
+  "model": "haiku",
+  "maxTurns": 8,
+  "bare": true,
+  "compactBrief": true,
+  "noSessionPersistence": true,
+  "timeoutMs": 120000,
+  "comment": "haiku = barato p/ tool routing; use sonnet só se Haiku falhar em casos complexos (refund HITL)."
+}

@@ -10,7 +10,11 @@
   "scripts": {
     "mcp": "node mcp/ecommerce-server.mjs",
     "mcp:inspect": "npx @modelcontextprotocol/inspector node mcp/ecommerce-server.mjs",
-    "mcp:smoke": "node mcp/scripts/smoke.mjs",
+    "mcp:smoke": "node mcp/test/smoke/smoke.mjs",
+    "mcp:test:unit": "node mcp/test/unit/email-labels.test.mjs",
+    "mcp:test:e2e:templates": "node mcp/test/e2e/send-support-templates.mjs",
+    "mcp:send-purchase": "node mcp/scripts/send-purchase-from-order.mjs",
+    "mcp:ops:wipe": "node mcp/scripts/ops/wipe-lab-state.mjs",
     "case": "tsx sdk/src/run-case.ts",
     "inbox:sync": "node .claude/skills/inbox-sync/scripts/sync_inbox.mjs",
     "inbox:poll": "node .claude/skills/inbox-sync/scripts/poll_inbox.mjs",

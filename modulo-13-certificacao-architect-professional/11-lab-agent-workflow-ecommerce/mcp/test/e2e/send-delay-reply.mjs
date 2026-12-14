@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
  * Envia resposta de atraso (MCP sendSupportEmail) e marca RESOLVED.
- * Uso: node mcp/scripts/send-delay-reply.mjs <emailId> <orderNumber>
+ * Uso: node mcp/test/e2e/send-delay-reply.mjs <emailId> <orderNumber>
  */
 import { readFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import { sendSupportEmail } from "../src/domain/send-email.mjs";
+import { sendSupportEmail } from "../../src/domain/email-dispatch.mjs";
 
-const labRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const labRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const emailId = process.argv[2];
 const orderNumber = process.argv[3] || "10002";
 if (!emailId) {

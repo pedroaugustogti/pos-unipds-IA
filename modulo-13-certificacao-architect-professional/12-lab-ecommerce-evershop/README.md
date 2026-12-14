@@ -10,12 +10,23 @@ Loja EverShop 2.4 para familiarização de layout (storefront + admin) e base de
 ├── .env.example
 └── store/               # app create-evershop-app (@evershop/evershop 2.4)
     ├── .env             # DB_* + PORT (não versionar)
-    ├── config/default.json   # theme sample desligado → layout core + seed
-    ├── extensions/sample/    # scaffold create-evershop-app (disabled)
+    ├── config/default.json   # lab-email ON; order_confirmation core OFF
+    ├── extensions/lab-email/ # order_placed → purchase-confirmation (lab 11)
+    ├── extensions/sample/    # scaffold (disabled)
     ├── themes/sample/
     ├── scripts/install-lab.mjs
     └── package.json
 ```
+
+## E-mail na finalização da compra
+
+Extension `lab-email` escuta `order_placed` e chama o lab 11:
+
+`node mcp/scripts/send-purchase-from-order.mjs <order_number>`
+
+(templates HTML + Wrangler). Core `system.notification_emails.order_confirmation.enabled=false` evita e-mail SMTP duplicado.
+
+Opcional: `LAB11_ROOT` se o path relativo ao lab 11 falhar.
 
 
 ## Pré-requisitos

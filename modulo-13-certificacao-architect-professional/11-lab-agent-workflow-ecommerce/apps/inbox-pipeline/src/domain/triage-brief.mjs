@@ -12,7 +12,7 @@ import {
   extractSubject,
   isLiveInbound,
   isSyntheticInbound,
-} from "../../../../mcp/src/lib/inbound-email.mjs";
+} from "../../../../mcp/src/lib/email-inbound.mjs";
 
 /**
  * @typedef {{ id: string, content: string, contentExtract?: string|null, status: string, queuedAt?: string|null, consumedAt?: string|null, createdAt: string }} EmailRow

@@ -4,17 +4,17 @@
  * Fixtures: config/mcp.json → smoke
  * Conexão: config/infra.json → postgresEvershop
  */
-import { loadMcpConfig } from "../src/config/load-config.mjs";
-import { initEvershopPool, closeEvershopPool } from "../src/db/pool.mjs";
+import { loadMcpConfig } from "../../src/config/load-config.mjs";
+import { initEvershopPool, closeEvershopPool } from "../../src/db/pool.mjs";
 import {
   findCustomer,
   findOrder,
   verifyPayment,
-} from "../src/domain/commerce.mjs";
+} from "../../src/domain/orders.mjs";
 import {
   reportDeliveryDelay,
   reportProductIssue,
-} from "../src/domain/support.mjs";
+} from "../../src/domain/support-cases.mjs";
 
 const config = await loadMcpConfig();
 if (!config.smoke?.email || !config.smoke?.orderId) {

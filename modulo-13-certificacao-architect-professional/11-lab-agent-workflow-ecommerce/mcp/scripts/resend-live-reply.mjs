@@ -1,20 +1,21 @@
 #!/usr/bin/env node
 /**
  * Reenvia reply ao vivo para um inbound real (após falha wrangler/fallback file).
+ * Ops: reenvio de reply após falha/fallback.
  * Uso: node mcp/scripts/resend-live-reply.mjs <emailId>
  */
 import { readFile, unlink } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import { sendSupportEmail } from "../src/domain/send-email.mjs";
+import { sendSupportEmail } from "../src/domain/email-dispatch.mjs";
 import {
   extractFromAddress,
   extractMessageId,
   extractSubject,
   isLiveInbound,
   replySubject,
-} from "../src/lib/inbound-email.mjs";
+} from "../src/lib/email-inbound.mjs";
 
 const labRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const emailId = process.argv[2];

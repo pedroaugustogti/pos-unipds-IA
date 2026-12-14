@@ -1,0 +1,6 @@
+{
+  "purchase-confirmation": "Pedido {{order_number}} confirmado - {{store_name}}",
+  "support-refund": "Reembolso pedido {{order_number}}",
+  "support-delivery": "Entrega pedido {{order_number}}",
+  "support-payment": "Pagamento pedido {{order_number}}"
+}

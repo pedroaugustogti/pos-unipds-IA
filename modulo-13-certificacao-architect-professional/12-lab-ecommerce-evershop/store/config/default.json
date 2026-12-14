@@ -6,11 +6,21 @@
     "homeUrl": "http://localhost:3001"
   },
   "system": {
+    "notification_emails": {
+      "order_confirmation": {
+        "enabled": false
+      }
+    },
     "extensions": [
       {
         "name": "sample",
         "resolve": "extensions/sample",
         "enabled": false
+      },
+      {
+        "name": "lab-email",
+        "resolve": "extensions/lab-email",
+        "enabled": true
       }
     ]
   }

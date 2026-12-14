@@ -12,7 +12,10 @@ import { createStructuredLogger } from "../adapters/logging/structured-logger.mj
 import { createEmailRepository } from "../adapters/postgres/email-repository.mjs";
 import { createProcessEventsRepository } from "../adapters/postgres/process-events-repository.mjs";
 import { createKafkaClients } from "../adapters/kafka/queue.mjs";
-import { createAgentRouter } from "../adapters/llm/agent-router.mjs";
+import {
+  createAgentRouter,
+  loadRouterConfig,
+} from "../adapters/llm/agent-router.mjs";
 import { createConsumeAndStartTriage } from "../use-cases/ConsumeAndStartTriage.mjs";
 
 function obsConfig(infra) {
@@ -55,17 +58,23 @@ async function main() {
 
   let agentRouter = null;
   if (!noRouter) {
-    if (!process.env.ANTHROPIC_API_KEY) {
+    if (
+      !process.env.ANTHROPIC_API_KEY &&
+      !process.env.CLAUDE_CODE_OAUTH_TOKEN
+    ) {
       console.error(
-        "[consumer] ANTHROPIC_API_KEY missing — router disabled (use --no-router to silence)",
+        "[consumer] sem ANTHROPIC_API_KEY/OAUTH — router usa login do Claude CLI se existir",
       );
-    } else {
-      agentRouter = createAgentRouter({
-        root: root || labRoot,
-        logger,
-      });
-      console.error("[consumer] model router ON (claude -p + MCP ecommerce)");
     }
+    const routerConfig = await loadRouterConfig(root || labRoot);
+    agentRouter = createAgentRouter({
+      root: root || labRoot,
+      logger,
+      routerConfig,
+    });
+    console.error(
+      `[consumer] model router ON model=${process.env.ROUTER_MODEL || routerConfig.model || "haiku"} maxTurns=${routerConfig.maxTurns ?? 5} bare=${routerConfig.bare !== false}`,
+    );
   } else {
     console.error("[consumer] model router OFF (--no-router)");
   }

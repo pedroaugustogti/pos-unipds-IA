@@ -1,0 +1,8 @@
+{
+  "name": "lab-email",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Lab: order_placed → purchase-confirmation (lab 11 templates + wrangler)",
+  "license": "ISC"
+}

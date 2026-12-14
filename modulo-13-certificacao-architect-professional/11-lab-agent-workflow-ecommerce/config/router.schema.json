@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "router.schema.json",
+  "title": "Inbox model router cost controls",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "$schema": { "type": "string" },
+    "model": {
+      "type": "string",
+      "description": "Alias Claude Code: haiku | sonnet | opus | ou id completo"
+    },
+    "maxTurns": { "type": "integer", "minimum": 1, "maximum": 20 },
+    "bare": {
+      "type": "boolean",
+      "description": "Skip CLAUDE.md/hooks/plugins — corta input tokens"
+    },
+    "compactBrief": {
+      "type": "boolean",
+      "description": "Envia só campos essenciais do TriageBrief"
+    },
+    "noSessionPersistence": { "type": "boolean" },
+    "timeoutMs": { "type": "integer", "minimum": 10000 },
+    "comment": { "type": "string" }
+  }
+}

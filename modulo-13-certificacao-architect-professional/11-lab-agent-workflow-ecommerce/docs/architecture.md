@@ -112,7 +112,7 @@ Timeline: `npm run inbox:timeline -- <emailId>` (`ORDER BY ts ASC`).
 | 7 | `db_load_history` | email + replies |
 | 8 | `prompt_injection_gate` | scan determinístico do extract; block → `CANCELLED` |
 | 9 | `build_triage_brief` | foco = último; IDs + pontos |
-| 10 | `model_route` | Claude + MCP (só se gate OK) |
+| 10 | `model_route` | Claude + MCP (só se gate OK); custo: `config/router.json` (`haiku` + `--bare`) |
 | 11 | `triage_start` | persist `email_triage_runs` |
 | 12 | `retry` / `dlq_publish` | após `maxRetries` |
 
@@ -121,7 +121,7 @@ Timeline: `npm run inbox:timeline -- <emailId>` (`ORDER BY ts ASC`).
 Prompt sozinho não é controle (D5). Aqui:
 
 1. `prompt_injection_gate` — scan do extract antes do model router (`prompt-injection-guard.mjs`)
-2. `send_email` reply-only — exige inbound real (Gmail→Routing) + `In-Reply-To`; inject sintético não dispara envio ao vivo
+2. `send_email` — suporte reply-only (`support-*` + `email_id` live); checkout outbound (`purchase-confirmation` via EverShop `lab-email` / `order_placed`)
 3. Política declarativa (`policy/`)
 4. Skill com script `eval_policy.py`
 5. PreToolUse `pre_refund_gate.py` (exit 2)

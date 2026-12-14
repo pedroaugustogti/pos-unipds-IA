@@ -3,7 +3,7 @@
  */
 import { z } from "zod";
 
-export const EmailIntentSchema = z
+const EmailIntentSchema = z
   .enum([
     "refund",
     "payment_status",
@@ -15,7 +15,7 @@ export const EmailIntentSchema = z
   .nullable();
 
 /** Campos estruturados — todos nullable (parcial OK). */
-export const EmailExtractSchema = z.object({
+const EmailExtractSchema = z.object({
   subject: z.string().nullable().describe("Assunto"),
   from: z.string().nullable().describe("Remetente"),
   to: z.string().nullable().describe("Destinatário"),
@@ -43,7 +43,7 @@ export const ExtractEmailToolInputSchema = EmailExtractSchema.extend({
  * @param {unknown} input
  * @returns {z.infer<typeof EmailExtractSchema>}
  */
-export function emptyExtract() {
+function emptyExtract() {
   return {
     subject: null,
     from: null,
@@ -63,7 +63,7 @@ export function emptyExtract() {
  * @param {string|null|undefined} raw
  * @returns {z.infer<typeof EmailExtractSchema>}
  */
-export function extractEmailFields(raw) {
+function extractEmailFields(raw) {
   const out = emptyExtract();
   if (raw == null || raw === "") return out;
 

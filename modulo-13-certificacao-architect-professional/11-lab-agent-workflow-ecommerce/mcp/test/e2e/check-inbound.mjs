@@ -7,9 +7,9 @@ import {
   extractMessageId,
   isLiveInbound,
   isSyntheticInbound,
-} from "../src/lib/inbound-email.mjs";
+} from "../../src/lib/email-inbound.mjs";
 
-const labRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const labRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const infra = JSON.parse(await readFile(join(labRoot, "config/infra.json"), "utf8"));
 const c = new pg.Client({
   connectionString: `postgresql://${infra.postgres.user}:${infra.postgres.password}@${infra.postgres.host}:${infra.postgres.port}/${infra.postgres.database}`,

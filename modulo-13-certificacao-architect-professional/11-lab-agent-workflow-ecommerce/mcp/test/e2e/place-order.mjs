@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * Compra EverShop (lab 12) como customer logado.
- * Uso: node mcp/scripts/place-order.mjs
+ * Uso: node mcp/test/e2e/place-order.mjs
  */
 import { readFile } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const labRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const labRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const base = process.env.EVERSHOP_BASE_URL || "http://localhost:3001";
 const password =
   process.argv[2] ||

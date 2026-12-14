@@ -2,6 +2,7 @@
 /**
  * Zera estado do lab: inbox, obs, pedidos EverShop, Kafka topics, outbox/audit/inbox/reports.
  * Mantém customer EverShop.
+ * Uso: node mcp/scripts/ops/wipe-lab-state.mjs
  */
 import { readFile, rm, readdir } from "node:fs/promises";
 import { join, dirname } from "node:path";
@@ -9,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { Kafka } from "kafkajs";
 
-const labRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const labRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const infra = JSON.parse(await readFile(join(labRoot, "config/infra.json"), "utf8"));
 
 function cs(cfg) {

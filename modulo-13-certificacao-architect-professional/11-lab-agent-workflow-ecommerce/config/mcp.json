@@ -2,7 +2,7 @@
   "$schema": "./mcp.schema.json",
   "server": {
     "name": "acme-ecommerce",
-    "version": "2.3.0"
+    "version": "2.4.0"
   },
   "paths": {
     "auditDir": "data/audit"

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * Insert local .eml into emails + publish Kafka (bypass KV race).
- * Uso: node mcp/scripts/enqueue-local-eml.mjs <emlPath> [sourceKvId]
+ * Uso: node mcp/test/e2e/enqueue-local-eml.mjs <emlPath> [sourceKvId]
  */
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import pg from "pg";
 import { Kafka } from "kafkajs";
-import { extractReadableEmailText } from "../../apps/inbox-pipeline/src/domain/classify.mjs";
+import { extractReadableEmailText } from "../../../apps/inbox-pipeline/src/domain/classify.mjs";
 
 const emlPath = process.argv[2];
 const sourceKvId = process.argv[3] || `local-${Date.now()}`;
@@ -16,7 +16,7 @@ if (!emlPath) {
   process.exit(1);
 }
 
-const labRoot = resolve(import.meta.dirname, "../..");
+const labRoot = resolve(import.meta.dirname, "../../..");
 const infra = JSON.parse(await readFile(resolve(labRoot, "config/infra.json"), "utf8"));
 const eml = await readFile(resolve(emlPath), "utf8");
 const cs = `postgresql://${infra.postgres.user}:${infra.postgres.password}@${infra.postgres.host}:${infra.postgres.port}/${infra.postgres.database}`;
