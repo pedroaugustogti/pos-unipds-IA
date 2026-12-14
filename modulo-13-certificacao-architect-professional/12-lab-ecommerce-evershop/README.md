@@ -57,7 +57,7 @@ npm run dev
 | http://localhost:3001 | Storefront |
 | http://localhost:3001/admin | Admin |
 
-**Admin lab:** `admin@evershop.local` / `Admin123!`
+**Admin:** `ADMIN_EMAIL` / `ADMIN_PASSWORD` em `store/.env` (nunca no git).
 
 ## Portas
 

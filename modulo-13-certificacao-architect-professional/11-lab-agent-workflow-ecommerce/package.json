@@ -11,7 +11,7 @@
     "mcp": "node mcp/ecommerce-server.mjs",
     "mcp:inspect": "npx @modelcontextprotocol/inspector node mcp/ecommerce-server.mjs",
     "mcp:smoke": "node mcp/test/smoke/smoke.mjs",
-    "mcp:test:unit": "node mcp/test/unit/email-labels.test.mjs && node mcp/test/unit/order-ownership.test.mjs",
+    "mcp:test:unit": "node mcp/test/unit/email-labels.test.mjs && node mcp/test/unit/order-ownership.test.mjs && node mcp/test/unit/pii.test.mjs && node mcp/test/unit/resolve-pg.test.mjs",
     "mcp:test:e2e:templates": "node mcp/test/e2e/send-support-templates.mjs",
     "mcp:send-purchase": "node mcp/scripts/send-purchase-from-order.mjs",
     "mcp:send-shipment": "node mcp/scripts/send-shipment-notification.mjs",

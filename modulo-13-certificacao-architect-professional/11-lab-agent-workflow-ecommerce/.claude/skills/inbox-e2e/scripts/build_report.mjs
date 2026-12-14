@@ -6,12 +6,12 @@ import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
 import { loadE2eConfig } from "../lib/expectations.mjs";
+import {
+  postgresConnectionString,
+  resolvePgFromLab,
+} from "../../../../lib/resolve-pg.mjs";
 
 const { Client } = pg;
-
-function conn(pgCfg) {
-  return `postgresql://${encodeURIComponent(pgCfg.user)}:${encodeURIComponent(pgCfg.password)}@${pgCfg.host}:${pgCfg.port}/${pgCfg.database}`;
-}
 
 async function main() {
   const runId = process.argv[2];
@@ -21,15 +21,23 @@ async function main() {
   }
 
   const { cfg, labRoot } = await loadE2eConfig();
-  const infra = JSON.parse(
+  const infraRaw = JSON.parse(
     await readFile(join(labRoot, "config", "infra.json"), "utf8"),
   );
+  const inboxPg = resolvePgFromLab(labRoot, infraRaw.postgres);
+  const obsPg = resolvePgFromLab(
+    labRoot,
+    infraRaw.postgresObs || {
+      ...infraRaw.postgres,
+      database: "ecommerce_obs",
+    },
+  );
 
-  const inbox = new Client({ connectionString: conn(infra.postgres) });
+  const inbox = new Client({
+    connectionString: postgresConnectionString(inboxPg),
+  });
   const obs = new Client({
-    connectionString: conn(
-      infra.postgresObs || { ...infra.postgres, database: "ecommerce_obs" },
-    ),
+    connectionString: postgresConnectionString(obsPg),
   });
   await inbox.connect();
   await obs.connect();

@@ -11,6 +11,7 @@ Servidor MCP stdio — tools:
 | `process_refund` | Reembolso idempotente (HITL no host) |
 | `report_delivery_delay` | Caso atraso (shipment + SLA) |
 | `report_product_issue` | Caso errado/defeito/danificado/faltante |
+| `redact_pii` | Máscara e-mail/CPF/telefone/cartão (drafts/logs) |
 | `send_email` | Templates HTML + reply (suporte) / outbound (`purchase-confirmation`) |
 
 ## Layout
@@ -41,7 +42,7 @@ mcp/
 
 | Arquivo | Uso |
 |---------|-----|
-| `config/infra.json` → `postgresEvershop` | host, port, database, user, password (ou `passwordEnv`) |
+| `config/infra.json` → `postgresEvershop` | host, port, database, user, `passwordEnv` → `.env` |
 | `config/mcp.json` | `server`, `pool`, `support`, `emailSend` |
 | `config/test/smoke.json` | Fixtures smoke/e2e (`email`, `orderId`) |
 | `ecommerce_obs.process_events` | Audit MCP / pipeline |

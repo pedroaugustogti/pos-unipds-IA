@@ -8,6 +8,10 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { sendSupportEmail } from "../../src/domain/email-dispatch.mjs";
+import {
+  postgresConnectionString,
+  resolvePgFromLab,
+} from "../../../lib/resolve-pg.mjs";
 
 const labRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const emailId = process.argv[2];
@@ -18,7 +22,10 @@ if (!emailId) {
 }
 
 const mcp = JSON.parse(await readFile(resolve(labRoot, "config/mcp.json"), "utf8"));
-const infra = JSON.parse(await readFile(resolve(labRoot, "config/infra.json"), "utf8"));
+const infraRaw = JSON.parse(
+  await readFile(resolve(labRoot, "config/infra.json"), "utf8"),
+);
+const inboxPg = resolvePgFromLab(labRoot, infraRaw.postgres);
 
 const subject = `Re: [E2E-DELAY] Atraso na entrega pedido ${orderNumber}`;
 const body = `Olá Pedro,
@@ -52,12 +59,12 @@ const result = await sendSupportEmail({
   idempotency_key: `delay-reply-${emailId}`,
   emailSend,
   inboxPostgres: {
-    host: infra.postgres.host,
-    port: infra.postgres.port,
-    user: infra.postgres.user,
-    password: infra.postgres.password,
-    database: infra.postgres.database,
-    ssl: infra.postgres.ssl === true ? { rejectUnauthorized: false } : false,
+    host: inboxPg.host,
+    port: inboxPg.port,
+    user: inboxPg.user,
+    password: inboxPg.password,
+    database: inboxPg.database,
+    ssl: inboxPg.ssl === true ? { rejectUnauthorized: false } : false,
   },
 });
 
@@ -66,8 +73,9 @@ if (result?.error) {
   process.exit(1);
 }
 
-const cs = `postgresql://${infra.postgres.user}:${infra.postgres.password}@${infra.postgres.host}:${infra.postgres.port}/${infra.postgres.database}`;
-const c = new pg.Client({ connectionString: cs });
+const c = new pg.Client({
+  connectionString: postgresConnectionString(inboxPg),
+});
 await c.connect();
 await c.query(`UPDATE emails SET status = 'RESOLVED' WHERE id = $1`, [emailId]);
 const triage = await c.query(

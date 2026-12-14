@@ -1,7 +1,10 @@
 /** Define storeLanguage + adminLanguage = pt (requer server no ar). */
 const BASE = process.env.EVERSHOP_URL || 'http://127.0.0.1:3001';
 const EMAIL = process.env.ADMIN_EMAIL || 'admin@evershop.local';
-const PASSWORD = process.env.ADMIN_PASSWORD || 'Admin123!';
+const PASSWORD = process.env.ADMIN_PASSWORD;
+if (!PASSWORD) {
+  throw new Error('ADMIN_PASSWORD obrigatório no store/.env');
+}
 
 function collectCookies(res, jar) {
   const raw = res.headers.getSetCookie?.() || [];

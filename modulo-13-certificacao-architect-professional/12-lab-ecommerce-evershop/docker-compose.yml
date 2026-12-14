@@ -4,16 +4,19 @@
 
 name: lab-evershop
 
+# Senha: só via .env (POSTGRES_PASSWORD). Sem default no compose.
 services:
   postgres:
     image: postgres:16-alpine
     container_name: lab-evershop-postgres
     restart: unless-stopped
+    env_file:
+      - .env
     ports:
       - "${POSTGRES_PORT:-5435}:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-evershop}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-evershop}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required in .env}
       POSTGRES_DB: ${POSTGRES_DB:-evershop}
     volumes:
       - lab_evershop_pg_data:/var/lib/postgresql/data

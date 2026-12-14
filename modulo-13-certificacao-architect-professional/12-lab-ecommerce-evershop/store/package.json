@@ -5,9 +5,9 @@
   "private": true,
   "scripts": {
     "setup": "evershop install",
-    "setup:lab": "node scripts/install-lab.mjs",
-    "configure:brasil": "node scripts/configure-brasil.mjs",
-    "lang:pt": "node scripts/set-language-pt.mjs",
+    "setup:lab": "node scripts/run-with-dotenv.mjs scripts/install-lab.mjs",
+    "configure:brasil": "node scripts/run-with-dotenv.mjs scripts/configure-brasil.mjs",
+    "lang:pt": "node scripts/run-with-dotenv.mjs scripts/set-language-pt.mjs",
     "seed": "evershop seed --all",
     "start": "evershop start",
     "build": "evershop build",

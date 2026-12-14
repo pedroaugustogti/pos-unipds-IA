@@ -17,6 +17,10 @@ import {
   isLiveInbound,
   replySubject,
 } from "../src/lib/email-inbound.mjs";
+import {
+  postgresConnectionString,
+  resolvePgFromLab,
+} from "../../lib/resolve-pg.mjs";
 
 const labRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const emailId = process.argv[2];
@@ -26,18 +30,13 @@ if (!emailId) {
 }
 
 const mcp = JSON.parse(await readFile(join(labRoot, "config/mcp.json"), "utf8"));
-const infra = JSON.parse(await readFile(join(labRoot, "config/infra.json"), "utf8"));
-const inboxPg = {
-  host: infra.postgres.host,
-  port: infra.postgres.port,
-  user: infra.postgres.user,
-  password: infra.postgres.password,
-  database: infra.postgres.database,
-  ssl: false,
-};
+const infraRaw = JSON.parse(
+  await readFile(join(labRoot, "config/infra.json"), "utf8"),
+);
+const inboxPg = resolvePgFromLab(labRoot, infraRaw.postgres);
 
 const c = new pg.Client({
-  connectionString: `postgresql://${inboxPg.user}:${inboxPg.password}@${inboxPg.host}:${inboxPg.port}/${inboxPg.database}`,
+  connectionString: postgresConnectionString(inboxPg),
 });
 await c.connect();
 const row = (

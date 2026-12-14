@@ -5,7 +5,7 @@
 | Arquivo | Função |
 |---------|--------|
 | `mcp.json` | Servidor MCP, pool, support SLA, emailSend |
-| `infra.json` | Postgres (inbox/obs/evershop), Kafka |
+| `infra.json` | Postgres (inbox/obs/evershop via `passwordEnv`), Kafka — senhas só no `.env` |
 | `inbox-poll.json` | Cloudflare Email Routing / KV / poll |
 | `router.json` | Model router (Haiku/Sonnet) no consume |
 

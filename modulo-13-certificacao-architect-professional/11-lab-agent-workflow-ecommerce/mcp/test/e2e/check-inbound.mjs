@@ -9,10 +9,18 @@ import {
   isSyntheticInbound,
 } from "../../src/lib/email-inbound.mjs";
 
+import {
+  postgresConnectionString,
+  resolvePgFromLab,
+} from "../../../lib/resolve-pg.mjs";
+
 const labRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const infra = JSON.parse(await readFile(join(labRoot, "config/infra.json"), "utf8"));
+const infraRaw = JSON.parse(
+  await readFile(join(labRoot, "config/infra.json"), "utf8"),
+);
+const inboxPg = resolvePgFromLab(labRoot, infraRaw.postgres);
 const c = new pg.Client({
-  connectionString: `postgresql://${infra.postgres.user}:${infra.postgres.password}@${infra.postgres.host}:${infra.postgres.port}/${infra.postgres.database}`,
+  connectionString: postgresConnectionString(inboxPg),
 });
 await c.connect();
 const r = await c.query(

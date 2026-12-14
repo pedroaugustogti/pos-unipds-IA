@@ -8,4 +8,4 @@ Inicie a migração da inbox FS → PostgreSQL (+ Kafka) usando Skill `inbox-db`
 2. Aguarde health de `postgres` e `kafka`.
 3. Rode `npm run inbox:migrate`.
 4. Mostre contagem: `SELECT status, count(*) FROM inbox_messages GROUP BY 1;`
-5. Não imprima senhas do `config/infra.json` no chat.
+5. Não imprima senhas do `.env` no chat (`passwordEnv` em `infra.json`).

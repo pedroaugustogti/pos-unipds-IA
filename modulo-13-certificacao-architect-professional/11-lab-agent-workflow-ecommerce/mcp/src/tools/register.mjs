@@ -6,6 +6,7 @@ import { registerExtractEmail } from "./extract-email.mjs";
 import { registerLookupCustomer } from "./lookup-customer.mjs";
 import { registerLookupOrder } from "./lookup-order.mjs";
 import { registerProcessRefund } from "./process-refund.mjs";
+import { registerRedactPii } from "./redact-pii.mjs";
 import { registerReportDeliveryDelay } from "./report-delivery-delay.mjs";
 import { registerReportProductIssue } from "./report-product-issue.mjs";
 import { registerSendEmail } from "./send-email.mjs";
@@ -28,5 +29,6 @@ export function registerEcommerceTools(server, deps) {
   registerProcessRefund(server, deps);
   registerReportDeliveryDelay(server, deps);
   registerReportProductIssue(server, deps);
+  registerRedactPii(server, deps);
   registerSendEmail(server, deps);
 }

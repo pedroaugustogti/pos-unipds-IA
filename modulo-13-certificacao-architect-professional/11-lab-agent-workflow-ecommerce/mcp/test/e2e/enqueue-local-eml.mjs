@@ -8,6 +8,10 @@ import { resolve } from "node:path";
 import pg from "pg";
 import { Kafka } from "kafkajs";
 import { extractReadableEmailText } from "../../../apps/inbox-pipeline/src/domain/classify.mjs";
+import {
+  postgresConnectionString,
+  resolvePgFromLab,
+} from "../../../lib/resolve-pg.mjs";
 
 const emlPath = process.argv[2];
 const sourceKvId = process.argv[3] || `local-${Date.now()}`;
@@ -17,10 +21,17 @@ if (!emlPath) {
 }
 
 const labRoot = resolve(import.meta.dirname, "../../..");
-const infra = JSON.parse(await readFile(resolve(labRoot, "config/infra.json"), "utf8"));
+const infraRaw = JSON.parse(
+  await readFile(resolve(labRoot, "config/infra.json"), "utf8"),
+);
+const infra = {
+  ...infraRaw,
+  postgres: resolvePgFromLab(labRoot, infraRaw.postgres),
+};
 const eml = await readFile(resolve(emlPath), "utf8");
-const cs = `postgresql://${infra.postgres.user}:${infra.postgres.password}@${infra.postgres.host}:${infra.postgres.port}/${infra.postgres.database}`;
-const c = new pg.Client({ connectionString: cs });
+const c = new pg.Client({
+  connectionString: postgresConnectionString(infra.postgres),
+});
 await c.connect();
 
 const existing = await c.query(

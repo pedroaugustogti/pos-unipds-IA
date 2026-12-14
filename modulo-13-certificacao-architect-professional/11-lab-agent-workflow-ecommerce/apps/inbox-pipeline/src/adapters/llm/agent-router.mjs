@@ -40,6 +40,7 @@ export function createAgentRouter({ root, logger, routerConfig = {} }) {
         "Suporte NUNCA inicia e-mail: send_email só se inbound.live=true (passe email_id do brief).",
         "send_email: template=support-delivery|support-refund|support-payment + email_id. Sem purchase-confirmation no suporte.",
         "support-refund template_vars OBRIGATÓRIOS: order_number, customer_name, refund_status, refund_amount, refund_reason, case_id (do report_product_issue), support_message. Nunca envie support-refund com esses campos vazios.",
+        "PII: antes de support_message/drafts ao cliente, chame redact_pii (mode=mask). Nunca espelhe CPF/e-mail/telefone completos no corpo.",
         "delivery_delay: lookup_order(claimant_email) → report_delivery_delay(claimant_email) → send_email support-delivery.",
         "refund: lookup_order(claimant_email) → lookup_customer → send_email support-refund com vars completas (sem process_refund).",
         "payment_status: lookup_order(claimant_email) → verify_payment(claimant_email) → send_email support-payment.",

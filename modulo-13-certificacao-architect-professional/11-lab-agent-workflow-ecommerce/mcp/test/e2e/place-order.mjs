@@ -10,9 +10,12 @@ import { fileURLToPath } from "node:url";
 const labRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const base = process.env.EVERSHOP_BASE_URL || "http://localhost:3001";
 const password =
-  process.argv[2] ||
-  process.env.EVERSHOP_CUSTOMER_PASSWORD ||
-  "LabCustomer1!";
+  process.argv[2] || process.env.EVERSHOP_CUSTOMER_PASSWORD;
+if (!password) {
+  throw new Error(
+    "EVERSHOP_CUSTOMER_PASSWORD no .env (lab 11) ou argv[2] obrigatório",
+  );
+}
 
 const smoke = JSON.parse(
   await readFile(join(labRoot, "config", "test", "smoke.json"), "utf8"),

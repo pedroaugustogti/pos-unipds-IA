@@ -4,16 +4,19 @@
 
 name: lab-ecommerce-inbox
 
+# Senhas: só via .env (INBOX_POSTGRES_PASSWORD). Sem default no compose.
 services:
   postgres:
     image: postgres:16-alpine
     container_name: lab-inbox-postgres
     restart: unless-stopped
+    env_file:
+      - .env
     ports:
       - "${POSTGRES_PORT:-5434}:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-lab}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lab}
+      POSTGRES_PASSWORD: ${INBOX_POSTGRES_PASSWORD:?INBOX_POSTGRES_PASSWORD required in .env}
       POSTGRES_DB: ${POSTGRES_DB:-ecommerce_inbox}
     volumes:
       - lab_pg_data:/var/lib/postgresql/data

@@ -9,12 +9,30 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { Kafka } from "kafkajs";
+import {
+  postgresConnectionString,
+  resolvePgFromLab,
+} from "../../../lib/resolve-pg.mjs";
 
 const labRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const infra = JSON.parse(await readFile(join(labRoot, "config/infra.json"), "utf8"));
+const infraRaw = JSON.parse(
+  await readFile(join(labRoot, "config/infra.json"), "utf8"),
+);
+const infra = {
+  ...infraRaw,
+  postgres: resolvePgFromLab(labRoot, infraRaw.postgres),
+  postgresObs: resolvePgFromLab(
+    labRoot,
+    infraRaw.postgresObs || {
+      ...infraRaw.postgres,
+      database: "ecommerce_obs",
+    },
+  ),
+  postgresEvershop: resolvePgFromLab(labRoot, infraRaw.postgresEvershop),
+};
 
 function cs(cfg) {
-  return `postgresql://${cfg.user}:${cfg.password}@${cfg.host}:${cfg.port}/${cfg.database}`;
+  return postgresConnectionString(cfg);
 }
 
 async function wipeInbox() {

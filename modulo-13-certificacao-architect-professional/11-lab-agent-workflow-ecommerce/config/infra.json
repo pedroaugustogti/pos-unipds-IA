@@ -4,7 +4,7 @@
     "port": 5434,
     "database": "ecommerce_inbox",
     "user": "lab",
-    "password": "lab",
+    "passwordEnv": "INBOX_POSTGRES_PASSWORD",
     "ssl": false
   },
   "postgresObs": {
@@ -12,7 +12,7 @@
     "port": 5434,
     "database": "ecommerce_obs",
     "user": "lab",
-    "password": "lab",
+    "passwordEnv": "INBOX_POSTGRES_PASSWORD",
     "ssl": false
   },
   "postgresEvershop": {
@@ -20,7 +20,7 @@
     "port": 5435,
     "database": "evershop",
     "user": "evershop",
-    "password": "evershop",
+    "passwordEnv": "EVERSHOP_POSTGRES_PASSWORD",
     "ssl": false
   },
 

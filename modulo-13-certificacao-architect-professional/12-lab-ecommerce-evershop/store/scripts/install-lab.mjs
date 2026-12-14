@@ -31,11 +31,19 @@ const { getCoreModules } = await import(
   toUrl(path.join(evershopRoot, 'dist/bin/lib/loadModules.js'))
 );
 
+function requireEnv(name) {
+  const v = process.env[name];
+  if (v == null || String(v).trim() === '') {
+    throw new Error(`${name} obrigatório no store/.env (sem fallback no código)`);
+  }
+  return String(v);
+}
+
 const cfg = {
   host: process.env.DB_HOST || 'localhost',
   port: Number(process.env.DB_PORT || 5435),
   user: process.env.DB_USER || 'evershop',
-  password: process.env.DB_PASSWORD || 'evershop',
+  password: requireEnv('DB_PASSWORD'),
   database: process.env.DB_NAME || 'evershop',
   max: 10,
   idleTimeoutMillis: 30000
@@ -43,7 +51,7 @@ const cfg = {
 
 const admin = {
   email: process.env.ADMIN_EMAIL || 'admin@evershop.local',
-  password: process.env.ADMIN_PASSWORD || 'Admin123!',
+  password: requireEnv('ADMIN_PASSWORD'),
   fullName: process.env.ADMIN_FULLNAME || 'Lab Admin'
 };
 

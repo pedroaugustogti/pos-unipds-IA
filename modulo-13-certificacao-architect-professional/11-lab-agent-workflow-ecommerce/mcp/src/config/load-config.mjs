@@ -8,8 +8,11 @@ import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadLabEnv } from "../../../lib/load-lab-env.mjs";
+import { resolvePostgresPassword } from "../../../lib/resolve-pg.mjs";
 
-const REQUIRED_PG = ["host", "port", "database", "user"];
+export { resolvePostgresPassword };
+
+const REQUIRED_PG = ["host", "port", "database", "user", "passwordEnv"];
 
 /**
  * Sobe diretórios até achar lab root (config/infra.json + config/mcp.json).
@@ -32,29 +35,6 @@ export function findLabRoot(startDir = dirname(fileURLToPath(import.meta.url))) 
     }
     dir = parent;
   }
-}
-
-/**
- * @param {Record<string, unknown>} pg
- * @param {NodeJS.ProcessEnv} [env]
- */
-export function resolvePostgresPassword(pg, env = process.env) {
-  if (pg.passwordEnv) {
-    const key = String(pg.passwordEnv);
-    const fromEnv = env[key];
-    if (fromEnv == null || fromEnv === "") {
-      throw new Error(
-        `postgresEvershop.passwordEnv=${key} definido, mas env ausente/vazio`,
-      );
-    }
-    return fromEnv;
-  }
-  if (pg.password == null || pg.password === "") {
-    throw new Error(
-      "postgresEvershop exige password em config/infra.json ou passwordEnv",
-    );
-  }
-  return String(pg.password);
 }
 
 /**
