@@ -4,12 +4,16 @@
  * - support-*: reply-only (exige inbound live)
  */
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
 import { sendViaCloudflare } from "../adapters/email/cloudflare-sender.mjs";
 import { sendViaFile } from "../adapters/email/file-sender.mjs";
 import { sendViaWrangler } from "../adapters/email/wrangler-sender.mjs";
+import {
+  loadSendIdempotency,
+  saveSendIdempotency,
+} from "../db/idempotency.mjs";
 import {
   buildReplyReferences,
   extractFromAddress,
@@ -32,7 +36,14 @@ const { Pool } = pg;
 /** @type {import('pg').Pool | null} */
 let inboxPool = null;
 
-const OUTBOUND_TEMPLATES = new Set(["purchase-confirmation"]);
+const OUTBOUND_TEMPLATES = new Set([
+  "purchase-confirmation",
+  "shipment-shipped",
+  "shipment-delivered",
+  "shipment-canceled",
+  "payment-identified",
+  "payment-refunded",
+]);
 const REPLY_TEMPLATES = new Set([
   "support-refund",
   "support-delivery",
@@ -66,32 +77,10 @@ function sendKey({ to, subject, body, email_id, template }) {
   );
 }
 
-/** Windows-safe idempotency filename (no : * ? etc). */
-function safeIdempotencyFileKey(key) {
-  return String(key || "")
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/-+/g, "-")
-    .slice(0, 180);
-}
-
-async function loadIdempotency(outboxDir, key) {
-  try {
-    const raw = await readFile(
-      join(outboxDir, `.idempotency-${safeIdempotencyFileKey(key)}.json`),
-      "utf8",
-    );
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
-}
-
-async function saveIdempotency(outboxDir, key, payload) {
-  await mkdir(outboxDir, { recursive: true });
-  await writeFile(
-    join(outboxDir, `.idempotency-${safeIdempotencyFileKey(key)}.json`),
-    JSON.stringify(payload, null, 2),
-    "utf8",
+/** Fallback file provider: tmp OS (não usa data/). */
+function resolveFileOutboxDir(emailSend) {
+  return (
+    emailSend.outboxDir || join(tmpdir(), "lab-email-outbox")
   );
 }
 
@@ -134,7 +123,7 @@ function htmlToPlainText(html) {
  */
 async function deliverEmail(opts) {
   const { emailSend } = opts;
-  const outboxDir = emailSend.outboxDir;
+  const outboxDir = resolveFileOutboxDir(emailSend);
   const base = {
     from: emailSend.from,
     fromName: emailSend.fromName || undefined,
@@ -373,11 +362,15 @@ export async function sendSupportEmail(args) {
     to = inboundFrom || to;
   }
 
+  if (!args.inboxPostgres) {
+    return { error: "inboxPostgres obrigatório para idempotência de envio" };
+  }
+  pool = pool || getInboxPool(args.inboxPostgres);
+
   const key =
     args.idempotency_key ||
     sendKey({ to, subject, body, email_id, template });
-  const outboxDir = emailSend.outboxDir;
-  const existing = await loadIdempotency(outboxDir, key);
+  const existing = await loadSendIdempotency(pool, key);
   if (existing) {
     return { ...existing, replayed: true, idempotency_key: key };
   }
@@ -440,7 +433,7 @@ export async function sendSupportEmail(args) {
     ...delivery,
   };
 
-  await saveIdempotency(outboxDir, key, result);
+  await saveSendIdempotency(pool, key, result);
   return result;
 }
 
@@ -463,5 +456,6 @@ export async function sendPurchaseConfirmationEmail(args) {
       args.idempotency_key ||
       `purchase:${args.template_vars?.order_number || args.to}`,
     emailSend: args.emailSend,
+    inboxPostgres: args.inboxPostgres,
   });
 }

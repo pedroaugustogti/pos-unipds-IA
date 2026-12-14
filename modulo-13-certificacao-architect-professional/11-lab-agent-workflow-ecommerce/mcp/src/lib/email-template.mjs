@@ -13,6 +13,11 @@ let subjectsCache = null;
 
 const TEMPLATES = new Set([
   "purchase-confirmation",
+  "shipment-shipped",
+  "shipment-delivered",
+  "shipment-canceled",
+  "payment-identified",
+  "payment-refunded",
   "support-refund",
   "support-delivery",
   "support-payment",

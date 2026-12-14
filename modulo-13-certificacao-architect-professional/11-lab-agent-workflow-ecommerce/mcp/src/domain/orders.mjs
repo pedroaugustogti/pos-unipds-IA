@@ -85,8 +85,17 @@ async function loadTransactions(client, orderId) {
   return rows;
 }
 
-function orderDto(row, items, transactions) {
+function orderDto(row, items, transactions, shipping = null) {
   const grand = Number(row.grand_total);
+  const shippingRecipient = shipping?.recipient
+    ? String(shipping.recipient).trim()
+    : null;
+  const shippingGiven = shipping?.given_name
+    ? String(shipping.given_name).trim()
+    : null;
+  const shippingFamily = shipping?.family_name
+    ? String(shipping.family_name).trim()
+    : null;
   return {
     id: String(row.order_id),
     order_id: String(row.order_number),
@@ -95,6 +104,9 @@ function orderDto(row, items, transactions) {
     customer_id: row.customer_id != null ? String(row.customer_id) : null,
     customer_email: row.customer_email,
     customer_full_name: row.customer_full_name,
+    shipping_recipient: shippingRecipient,
+    shipping_given_name: shippingGiven,
+    shipping_family_name: shippingFamily,
     status: row.status,
     payment_status: row.payment_status,
     shipment_status: row.shipment_status,
@@ -115,6 +127,18 @@ function orderDto(row, items, transactions) {
     created_at: row.created_at,
     placed_at: row.placed_at,
   };
+}
+
+async function loadShippingAddress(client, shippingAddressId) {
+  if (shippingAddressId == null) return null;
+  const { rows } = await client.query(
+    `SELECT recipient, given_name, family_name
+     FROM order_address
+     WHERE order_address_id = $1
+     LIMIT 1`,
+    [shippingAddressId],
+  );
+  return rows[0] || null;
 }
 
 /**
@@ -148,7 +172,11 @@ export async function findOrder(orderRef) {
 
   const items = await loadOrderItems(pool, rows[0].order_id);
   const transactions = await loadTransactions(pool, rows[0].order_id);
-  return orderDto(rows[0], items, transactions);
+  const shipping = await loadShippingAddress(
+    pool,
+    rows[0].shipping_address_id,
+  );
+  return orderDto(rows[0], items, transactions, shipping);
 }
 
 export async function findCustomer({ customer_id, email }) {

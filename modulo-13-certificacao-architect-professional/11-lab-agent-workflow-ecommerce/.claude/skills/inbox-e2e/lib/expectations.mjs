@@ -7,7 +7,7 @@ const labRoot = join(skillRoot, "../../..");
 
 export async function loadE2eConfig() {
   const cfg = JSON.parse(
-    await readFile(join(labRoot, "config", "e2e.json"), "utf8"),
+    await readFile(join(labRoot, "config", "test", "e2e.json"), "utf8"),
   );
   return { labRoot, skillRoot, cfg };
 }

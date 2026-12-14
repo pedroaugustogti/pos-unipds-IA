@@ -42,7 +42,10 @@ mcp/
 | Arquivo | Uso |
 |---------|-----|
 | `config/infra.json` → `postgresEvershop` | host, port, database, user, password (ou `passwordEnv`) |
-| `config/mcp.json` | `server`, `paths`, `pool`, `support`, `emailSend`, `smoke` |
+| `config/mcp.json` | `server`, `pool`, `support`, `emailSend` |
+| `config/test/smoke.json` | Fixtures smoke/e2e (`email`, `orderId`) |
+| `ecommerce_obs.process_events` | Audit MCP / pipeline |
+| `ecommerce_inbox.email_send_idempotency` | Idempotência de envio |
 
 ### `send_email`
 
@@ -50,7 +53,7 @@ mcp/
 - Suporte (`support-*`): reply-only — exige `email_id` de inbound live (Gmail→Routing); subject/thread do inbound
 - Labels PT-BR: `src/lib/email-labels.mjs` (aplicado no dispatch de templates)
 - Checkout (`purchase-confirmation`): outbound — EverShop `order_placed` ou `npm run mcp:send-purchase -- <order>`
-- Provider `cloudflare` / `wrangler` / `file`; `fallbackToFile=true` → `data/outbox/`
+- Provider `cloudflare` / `wrangler` / `file`; `fallbackToFile=true` → tmp OS (não `data/`)
 
 O código **não** define defaults de host/porta/senha/e-mail.
 

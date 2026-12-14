@@ -1,5 +1,10 @@
 {
   "purchase-confirmation": "Pedido {{order_number}} confirmado - {{store_name}}",
+  "shipment-shipped": "Pedido {{order_number}} enviado - {{store_name}}",
+  "shipment-delivered": "Pedido {{order_number}} entregue - {{store_name}}",
+  "shipment-canceled": "Envio do pedido {{order_number}} cancelado - {{store_name}}",
+  "payment-identified": "Pagamento do pedido {{order_number}} identificado - {{store_name}}",
+  "payment-refunded": "Reembolso do pedido {{order_number}} realizado - {{store_name}}",
   "support-refund": "Reembolso pedido {{order_number}}",
   "support-delivery": "Entrega pedido {{order_number}}",
   "support-payment": "Pagamento pedido {{order_number}}"

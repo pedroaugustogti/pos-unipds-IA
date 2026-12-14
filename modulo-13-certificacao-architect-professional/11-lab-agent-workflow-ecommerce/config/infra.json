@@ -1,5 +1,4 @@
 {
-  "$schema": "./infra.schema.json",
   "postgres": {
     "host": "localhost",
     "port": 5434,

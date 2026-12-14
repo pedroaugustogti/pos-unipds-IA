@@ -1,5 +1,4 @@
 {
-  "$schema": "./router.schema.json",
   "model": "haiku",
   "maxTurns": 8,
   "bare": true,

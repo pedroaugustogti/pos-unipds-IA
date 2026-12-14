@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Zera estado do lab: inbox, obs, pedidos EverShop, Kafka topics, outbox/audit/inbox/reports.
+ * Zera estado do lab: inbox (+ idempotência), obs, pedidos EverShop, Kafka topics.
  * Mantém customer EverShop.
  * Uso: node mcp/scripts/ops/wipe-lab-state.mjs
  */
-import { readFile, rm, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
@@ -23,6 +23,11 @@ async function wipeInbox() {
   await c.query(
     "TRUNCATE email_triage_runs, email_replies, emails RESTART IDENTITY CASCADE",
   );
+  try {
+    await c.query("TRUNCATE email_send_idempotency RESTART IDENTITY CASCADE");
+  } catch {
+    /* migration 008 ainda não aplicada */
+  }
   try {
     await c.query("TRUNCATE inbox_messages RESTART IDENTITY CASCADE");
   } catch {
@@ -109,25 +114,8 @@ async function wipeKafka() {
   await admin.disconnect();
 }
 
-async function wipeFs() {
-  for (const dir of ["data/outbox", "data/audit", "data/inbox", "data/reports"]) {
-    const abs = join(labRoot, dir);
-    try {
-      const files = await readdir(abs);
-      for (const f of files) {
-        if (f === ".gitkeep") continue;
-        await rm(join(abs, f), { recursive: true, force: true });
-      }
-      console.log("fs cleared", dir, files.filter((f) => f !== ".gitkeep").length);
-    } catch (e) {
-      console.log("fs", dir, e.message);
-    }
-  }
-}
-
 await wipeInbox();
 await wipeObs();
 await wipeEvershop();
 await wipeKafka();
-await wipeFs();
 console.log("WIPE_DONE");

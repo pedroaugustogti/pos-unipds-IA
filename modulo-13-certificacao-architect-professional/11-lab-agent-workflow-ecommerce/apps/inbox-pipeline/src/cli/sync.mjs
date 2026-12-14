@@ -27,7 +27,6 @@ function obsConfig(infra) {
 async function main() {
   const useFs = process.argv.includes("--fs");
   const { root, inboxPoll, infra } = await loadPipelineConfig();
-  const auditPath = resolveLabPath(root, "data/audit/inbox-pipeline.jsonl");
 
   const eventsRepo = createProcessEventsRepository(
     postgresConnectionString(obsConfig(infra)),
@@ -36,7 +35,6 @@ async function main() {
 
   const logger = createStructuredLogger({
     service: "inbox-producer",
-    auditPath,
     eventsRepo,
   });
 

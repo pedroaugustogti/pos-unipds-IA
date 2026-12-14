@@ -5,6 +5,11 @@ Pasta: `templates/email/html/`
 | Arquivo | Cenário |
 |---------|---------|
 | `purchase-confirmation.html` | Confirmação de compra |
+| `shipment-shipped.html` | Pedido enviado (admin Criar envio) |
+| `shipment-delivered.html` | Pedido entregue (admin Marcar entregue) |
+| `shipment-canceled.html` | Envio cancelado (admin Cancelar envio) |
+| `payment-identified.html` | Pagamento identificado (admin Capturar pagamento) |
+| `payment-refunded.html` | Reembolso realizado (admin Reembolso) |
 | `support-refund.html` | Suporte — reembolso |
 | `support-delivery.html` | Suporte — entrega / atraso |
 | `support-payment.html` | Suporte — pagamento |

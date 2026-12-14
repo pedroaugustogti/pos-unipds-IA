@@ -33,6 +33,7 @@ try {
   const result = await sendOrderPurchaseConfirmation({
     order,
     emailSend: config.emailSend,
+    inboxPostgres: config.inboxPostgres,
     support_email: config.emailSend.from,
   });
 

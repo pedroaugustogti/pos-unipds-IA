@@ -5,7 +5,6 @@
 import {
   loadPipelineConfig,
   postgresConnectionString,
-  resolveLabPath,
   labRoot,
 } from "../config/load-config.mjs";
 import { createStructuredLogger } from "../adapters/logging/structured-logger.mjs";
@@ -30,7 +29,6 @@ function obsConfig(infra) {
 async function main() {
   const noRouter = process.argv.includes("--no-router");
   const { root, infra } = await loadPipelineConfig();
-  const auditPath = resolveLabPath(root, "data/audit/inbox-pipeline.jsonl");
 
   const eventsRepo = createProcessEventsRepository(
     postgresConnectionString(obsConfig(infra)),
@@ -39,7 +37,6 @@ async function main() {
 
   const logger = createStructuredLogger({
     service: "inbox-consumer",
-    auditPath,
     eventsRepo,
   });
 

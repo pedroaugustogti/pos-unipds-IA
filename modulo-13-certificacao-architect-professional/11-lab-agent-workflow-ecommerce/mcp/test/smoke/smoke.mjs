@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 /**
  * Smoke: lookups + support cases.
- * Fixtures: config/mcp.json → smoke
+ * Fixtures: config/test/smoke.json
  * Conexão: config/infra.json → postgresEvershop
  */
-import { loadMcpConfig } from "../../src/config/load-config.mjs";
+import {
+  loadMcpConfig,
+  loadSmokeConfig,
+} from "../../src/config/load-config.mjs";
 import { initEvershopPool, closeEvershopPool } from "../../src/db/pool.mjs";
 import {
   findCustomer,
@@ -17,18 +20,14 @@ import {
 } from "../../src/domain/support-cases.mjs";
 
 const config = await loadMcpConfig();
-if (!config.smoke?.email || !config.smoke?.orderId) {
-  throw new Error(
-    "config/mcp.json: smoke.email e smoke.orderId obrigatórios para mcp:smoke",
-  );
-}
+const smoke = await loadSmokeConfig(config.root);
 
 initEvershopPool(config);
 
-const orderId = config.smoke.orderId;
+const orderId = smoke.orderId;
 
 try {
-  const customer = await findCustomer({ email: config.smoke.email });
+  const customer = await findCustomer({ email: smoke.email });
   console.log("lookup_customer", JSON.stringify(customer, null, 2));
 
   const order = await findOrder(orderId);

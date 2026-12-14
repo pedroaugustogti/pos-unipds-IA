@@ -9,6 +9,15 @@
     "notification_emails": {
       "order_confirmation": {
         "enabled": false
+      },
+      "shipment_created": {
+        "enabled": false
+      },
+      "shipment_delivered": {
+        "enabled": false
+      },
+      "order_refunded": {
+        "enabled": false
       }
     },
     "extensions": [

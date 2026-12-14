@@ -18,15 +18,19 @@ Loja EverShop 2.4 para familiarização de layout (storefront + admin) e base de
     └── package.json
 ```
 
-## E-mail na finalização da compra
+## E-mail (lab-email → lab 11)
 
-Extension `lab-email` escuta `order_placed` e chama o lab 11:
+| Evento | Ação no admin | Template |
+|--------|---------------|----------|
+| `order_placed` | Checkout | `purchase-confirmation` |
+| `shipment_created` | **Criar envio** | `shipment-shipped` |
+| `shipment_delivered` | **Marcar como entregue** | `shipment-delivered` |
 
-`node mcp/scripts/send-purchase-from-order.mjs <order_number>`
+CLI lab 11: `npm run mcp:send-purchase -- <order>` · `npm run mcp:send-shipment -- <shipmentId> <template>`
 
-(templates HTML + Wrangler). Core `system.notification_emails.order_confirmation.enabled=false` evita e-mail SMTP duplicado.
+Core SMTP (`order_confirmation` / `shipment_created` / `shipment_delivered`) fica `enabled=false` para não duplicar.
 
-Opcional: `LAB11_ROOT` se o path relativo ao lab 11 falhar.
+Opcional: `LAB11_ROOT`, `LAB_EMAIL_PROVIDER`.
 
 
 ## Pré-requisitos

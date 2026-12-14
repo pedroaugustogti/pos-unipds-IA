@@ -14,6 +14,7 @@
     "mcp:test:unit": "node mcp/test/unit/email-labels.test.mjs",
     "mcp:test:e2e:templates": "node mcp/test/e2e/send-support-templates.mjs",
     "mcp:send-purchase": "node mcp/scripts/send-purchase-from-order.mjs",
+    "mcp:send-shipment": "node mcp/scripts/send-shipment-notification.mjs",
     "mcp:ops:wipe": "node mcp/scripts/ops/wipe-lab-state.mjs",
     "case": "tsx sdk/src/run-case.ts",
     "inbox:sync": "node .claude/skills/inbox-sync/scripts/sync_inbox.mjs",

@@ -1,6 +1,7 @@
 /**
  * Carrega config MCP + Postgres EverShop (sem defaults de conexão no código).
- * Fontes: config/mcp.json + config/infra.json → postgresEvershop
+ * Runtime: config/mcp.json + config/infra.json + config/inbox-poll.json
+ * Teste: loadSmokeConfig → config/test/smoke.json
  */
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -94,10 +95,6 @@ function loadEmailSend(mcp, inboxPoll, root, env = process.env) {
   if (!es.provider) {
     throw new Error("config/mcp.json: emailSend.provider obrigatório");
   }
-  if (!es.outboxDir) {
-    throw new Error("config/mcp.json: emailSend.outboxDir obrigatório");
-  }
-
   const accountId =
     es.accountId ||
     inboxPoll?.cloudflare?.accountId ||
@@ -117,9 +114,29 @@ function loadEmailSend(mcp, inboxPoll, root, env = process.env) {
     apiBaseUrl: String(apiBaseUrl),
     tokenEnv: tokenEnv ? String(tokenEnv) : null,
     token: resolveToken(tokenEnv, env),
-    outboxDir: resolve(root, String(es.outboxDir)),
+    /** Só fallback provider=file → tmp; idempotência vive no Postgres. */
+    outboxDir: es.outboxDir ? resolve(root, String(es.outboxDir)) : null,
     fallbackToFile: es.fallbackToFile !== false,
     wranglerCwd: resolve(root, "workers/email-ingress"),
+  };
+}
+
+/**
+ * Fixtures de teste (`config/test/smoke.json`).
+ * @param {string} [root]
+ */
+export async function loadSmokeConfig(root = findLabRoot()) {
+  const path = join(root, "config", "test", "smoke.json");
+  if (!existsSync(path)) {
+    throw new Error("config/test/smoke.json obrigatório (email, orderId)");
+  }
+  const raw = JSON.parse(await readFile(path, "utf8"));
+  if (!raw?.email || !raw?.orderId) {
+    throw new Error("config/test/smoke.json: email e orderId obrigatórios");
+  }
+  return {
+    email: String(raw.email),
+    orderId: String(raw.orderId),
   };
 }
 
@@ -135,13 +152,14 @@ export async function loadMcpConfig(root = findLabRoot()) {
   const inboxPoll = JSON.parse(inboxPollRaw);
   const pg = infra.postgresEvershop;
   const inboxPg = infra.postgres;
+  const obsPg = infra.postgresObs || {
+    ...infra.postgres,
+    database: "ecommerce_obs",
+  };
   assertPostgresEvershop(pg);
 
   if (!mcp.server?.name || !mcp.server?.version) {
     throw new Error("config/mcp.json: server.name e server.version obrigatórios");
-  }
-  if (!mcp.paths?.auditDir) {
-    throw new Error("config/mcp.json: paths.auditDir obrigatório");
   }
   if (mcp.support?.deliverySlaDays == null) {
     throw new Error("config/mcp.json: support.deliverySlaDays obrigatório");
@@ -149,6 +167,7 @@ export async function loadMcpConfig(root = findLabRoot()) {
 
   const password = resolvePostgresPassword(pg);
   const inboxPassword = resolvePostgresPassword(inboxPg);
+  const obsPassword = resolvePostgresPassword(obsPg);
   const pool = mcp.pool || {};
 
   return {
@@ -156,9 +175,6 @@ export async function loadMcpConfig(root = findLabRoot()) {
     server: {
       name: String(mcp.server.name),
       version: String(mcp.server.version),
-    },
-    paths: {
-      auditDir: resolve(root, String(mcp.paths.auditDir)),
     },
     postgres: {
       host: String(pg.host),
@@ -178,15 +194,17 @@ export async function loadMcpConfig(root = findLabRoot()) {
       password: inboxPassword,
       ssl: inboxPg.ssl === true ? { rejectUnauthorized: false } : false,
     },
+    obsPostgres: {
+      host: String(obsPg.host),
+      port: Number(obsPg.port),
+      database: String(obsPg.database),
+      user: String(obsPg.user),
+      password: obsPassword,
+      ssl: obsPg.ssl === true ? { rejectUnauthorized: false } : false,
+    },
     support: {
       deliverySlaDays: Number(mcp.support.deliverySlaDays),
     },
     emailSend: loadEmailSend(mcp, inboxPoll, root),
-    smoke: mcp.smoke
-      ? {
-          email: String(mcp.smoke.email),
-          orderId: String(mcp.smoke.orderId),
-        }
-      : null,
   };
 }

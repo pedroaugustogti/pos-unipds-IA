@@ -16,6 +16,7 @@ const PAYMENT_METHOD = {
 
 const PAYMENT_STATUS = {
   cod_pending: "Aguardando pagamento",
+  cod_captured: "Pago",
   pending: "Pendente",
   processing: "Em processamento",
   paid: "Pago",
@@ -141,6 +142,42 @@ export function labelTracking(tracking) {
     return "Indisponível";
   }
   return raw;
+}
+
+/**
+ * Nome para saudação "Olá …" — nunca e-mail.
+ * Preferência: full_name → name → shipping_recipient → given+family → "cliente".
+ * @param {object|null|undefined} order
+ * @param {string} [fallback="cliente"]
+ */
+export function resolveCustomerGreetingName(order, fallback = "cliente") {
+  const email = String(order?.customer_email || order?.email || "")
+    .trim()
+    .toLowerCase();
+  const given = String(order?.shipping_given_name || order?.given_name || "").trim();
+  const family = String(
+    order?.shipping_family_name || order?.family_name || "",
+  ).trim();
+  const composed = [given, family].filter(Boolean).join(" ").trim();
+
+  const candidates = [
+    order?.customer_full_name,
+    order?.customer_name,
+    order?.shipping_recipient,
+    order?.recipient,
+    composed || null,
+    order?.full_name,
+    order?.name,
+  ];
+
+  for (const c of candidates) {
+    const name = String(c ?? "").trim();
+    if (!name) continue;
+    if (name.includes("@")) continue;
+    if (email && name.toLowerCase() === email) continue;
+    return name;
+  }
+  return fallback;
 }
 
 /**

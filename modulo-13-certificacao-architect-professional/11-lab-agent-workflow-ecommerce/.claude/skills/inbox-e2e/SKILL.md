@@ -8,7 +8,7 @@ description: >
 
 # Inbox E2E
 
-Config: `config/e2e.json` · fixtures: `.claude/skills/inbox-e2e/fixtures/`
+Config: `config/test/e2e.json` · fixtures: `.claude/skills/inbox-e2e/fixtures/`
 
 ## After emails sent (manual/browser)
 

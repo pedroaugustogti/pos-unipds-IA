@@ -2,7 +2,7 @@
 /**
  * MCP ecommerce (stdio) — tools contra Postgres EverShop (lab 12).
  * Conexão: config/infra.json → postgresEvershop
- * Meta/paths: config/mcp.json
+ * Audit: ecommerce_obs.process_events · Idempotência: ecommerce_inbox.email_send_idempotency
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -20,7 +20,7 @@ const server = new McpServer({
 });
 
 registerEcommerceTools(server, {
-  audit: createAuditor(config.paths.auditDir),
+  audit: createAuditor(config.obsPostgres),
   deliverySlaDays: config.support.deliverySlaDays,
   emailSend: config.emailSend,
   inboxPostgres: config.inboxPostgres,

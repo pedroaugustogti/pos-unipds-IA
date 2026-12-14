@@ -41,7 +41,7 @@ Suporte Acme Commerce
 
 const emailSend = {
   ...mcp.emailSend,
-  outboxDir: resolve(labRoot, String(mcp.emailSend.outboxDir || "data/outbox")),
+  wranglerCwd: resolve(labRoot, "workers/email-ingress"),
 };
 
 const result = await sendSupportEmail({

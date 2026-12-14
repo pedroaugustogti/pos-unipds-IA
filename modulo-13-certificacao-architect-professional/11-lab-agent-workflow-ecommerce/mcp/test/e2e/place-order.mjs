@@ -14,11 +14,11 @@ const password =
   process.env.EVERSHOP_CUSTOMER_PASSWORD ||
   "LabCustomer1!";
 
-const mcp = JSON.parse(
-  await readFile(join(labRoot, "config", "mcp.json"), "utf8"),
+const smoke = JSON.parse(
+  await readFile(join(labRoot, "config", "test", "smoke.json"), "utf8"),
 );
-const email = mcp.smoke?.email;
-if (!email) throw new Error("config/mcp.json smoke.email obrigatório");
+const email = smoke?.email;
+if (!email) throw new Error("config/test/smoke.json: email obrigatório");
 
 const jar = new Map();
 

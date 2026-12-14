@@ -23,7 +23,7 @@ workers/email-ingress/    # Email Routing → KV Worker
 policy/hitl-refund.yaml   # gate determinístico (+ .json runtime)
 mcp/                      # MCP EverShop (config/mcp.json + infra.postgresEvershop)
 sdk/                      # Agent SDK runner (HITL + hooks)
-data/                     # runtime (inbox sync, audit) — gitignored; criado sob demanda
+db/                       # SQL init (inbox + obs + idempotency)
 docs/                     # arquitetura + mapa prova
 ```
 
@@ -84,7 +84,7 @@ npm run infra:down
 ```
 
 Pipeline: `apps/inbox-pipeline` · config [`config/infra.json`](./config/infra.json) (Postgres **5434**).  
-DBs: `ecommerce_inbox` (negócio) · `ecommerce_obs` (`process_events`).  
+DBs: `ecommerce_inbox` (e-mails + `email_send_idempotency`) · `ecommerce_obs` (`process_events`).  
 Topics: `emails.queue` · `emails.queue.dlq`.
 
 ## Inbox ao vivo (`suporte@guardiaofamilia.com.br`)
@@ -117,13 +117,13 @@ npm run case -- data/inbox/02-refund-high-value.eml
 Tools `lookup_*` / `verify_payment` / `process_refund` leem/escrevem o Postgres do lab 12.
 
 - Conexão: `config/infra.json` → `postgresEvershop`
-- Meta / audit / smoke: `config/mcp.json`
+- Meta / audit: `config/mcp.json` · smoke: `config/test/smoke.json`
 - Código em `mcp/src/` (sem host/senha/e-mail hardcoded)
 
 ```powershell
 # lab 12 Postgres up
 cd ../12-lab-ecommerce-evershop; docker compose up -d; cd ../11-lab-agent-workflow-ecommerce
-npm run mcp:smoke          # fixtures em config/mcp.json → smoke
+npm run mcp:smoke          # fixtures em config/test/smoke.json
 npm run mcp:inspect
 ```
 

@@ -1,5 +1,4 @@
 {
-  "$schema": "./inbox-poll.schema.json",
   "cloudflare": {
     "accountId": "d36e715bc94a7f53a33e2feb8bcc475e",
     "zoneId": "4143a27fac453b5d342dd9a88eb48bd0",
@@ -15,8 +14,7 @@
   },
   "paths": {
     "inboxDir": "data/inbox",
-    "syncStateFile": "data/inbox/.sync-state.json",
-    "configFile": "config/inbox-poll.json"
+    "syncStateFile": "data/inbox/.sync-state.json"
   },
   "kvKeys": {
     "pending": "pending",

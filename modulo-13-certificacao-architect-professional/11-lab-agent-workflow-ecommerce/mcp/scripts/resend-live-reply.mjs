@@ -4,11 +4,12 @@
  * Ops: reenvio de reply após falha/fallback.
  * Uso: node mcp/scripts/resend-live-reply.mjs <emailId>
  */
-import { readFile, unlink } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { sendSupportEmail } from "../src/domain/email-dispatch.mjs";
+import { deleteSendIdempotency } from "../src/db/idempotency.mjs";
 import {
   extractFromAddress,
   extractMessageId,
@@ -71,15 +72,11 @@ const to = extractFromAddress(row.content);
 const subject = replySubject(extractSubject(row.content));
 const in_reply_to = extractMessageId(row.content);
 const idem = `reply-${emailId}`;
-
-// limpa idempotência do fallback file
-const outboxDir = join(labRoot, String(mcp.emailSend.outboxDir || "data/outbox"));
-await unlink(join(outboxDir, `.idempotency-${idem}.json`)).catch(() => undefined);
+await deleteSendIdempotency(c, idem).catch(() => undefined);
 
 const emailSend = {
   ...mcp.emailSend,
-  outboxDir,
-  wranglerCwd: labRoot,
+  wranglerCwd: join(labRoot, "workers/email-ingress"),
 };
 
 const result = await sendSupportEmail({

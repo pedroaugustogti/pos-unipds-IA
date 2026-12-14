@@ -21,13 +21,18 @@ export function registerSendEmail(server, { audit, emailSend, inboxPostgres }) {
         template: z
           .enum([
             "purchase-confirmation",
+            "shipment-shipped",
+            "shipment-delivered",
+            "shipment-canceled",
+            "payment-identified",
+            "payment-refunded",
             "support-refund",
             "support-delivery",
             "support-payment",
           ])
           .optional()
           .describe(
-            "HTML template. purchase-confirmation=outbound; support-*=reply",
+            "HTML template. purchase/shipment-*/payment-*=outbound; support-*=reply",
           ),
         template_vars: z
           .record(z.union([z.string(), z.number(), z.boolean()]))
