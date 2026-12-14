@@ -1690,3 +1690,13 @@ Open menu,Abrir menu
 Footer,Rodapé
 Go to slide ${n},Ir para o slide ${n}
 Powered by EverShop,Desenvolvido por EverShop
+Processing,Em Andamento
+Pending,Pendente
+Paid,Pago
+New,Novo
+Closed,Fechado
+Refunded,Reembolsado
+Partial Refunded,Reembolso parcial
+Partially Shipped,Parcialmente enviado
+Partially Delivered,Parcialmente entregue
+Partially Canceled,Parcialmente cancelado

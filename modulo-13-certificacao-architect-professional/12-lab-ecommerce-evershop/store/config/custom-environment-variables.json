@@ -1,0 +1,13 @@
+{
+  "system": {
+    "stripe": {
+      "publishableKey": "STRIPE_PUBLISHABLE_KEY",
+      "secretKey": "STRIPE_SECRET_KEY",
+      "endpointSecret": "STRIPE_WEBHOOK_SECRET",
+      "status": {
+        "__name": "STRIPE_PAYMENT_STATUS",
+        "__format": "number"
+      }
+    }
+  }
+}

@@ -8,4 +8,5 @@ CLAUDE.local.md
 # runtime (inbox sync, audit, approvals, e2e reports)
 data/
 *.log
+logs/
 .DS_Store

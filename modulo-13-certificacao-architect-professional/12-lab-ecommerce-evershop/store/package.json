@@ -10,8 +10,10 @@
     "lang:pt": "node scripts/run-with-dotenv.mjs scripts/set-language-pt.mjs",
     "seed": "evershop seed --all",
     "start": "evershop start",
-    "build": "evershop build",
-    "dev": "evershop dev"
+    "build": "node extensions/lab-storefront/compile.mjs && evershop build && node scripts/fix-windows-chunk-imports.mjs",
+    "fix:chunks": "node scripts/fix-windows-chunk-imports.mjs",
+    "dev": "evershop dev",
+    "configure:stripe": "node scripts/run-with-dotenv.mjs scripts/configure-stripe-display.mjs"
   },
   "dependencies": {
     "@evershop/evershop": "2.4.0"
