@@ -33,6 +33,7 @@ import { _ } from '@evershop/evershop/lib/locale/translate/_';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useWatch } from 'react-hook-form';
 import { useQuery } from 'urql';
+import { CepAutofill } from './CepAutofill.js';
 
 const CUSTOMER_ADDRESSES_QUERY = `
   query LabCheckoutPrefillAddresses {
@@ -393,31 +394,40 @@ export function Shipment() {
     ]
   );
 
-  // Só 1 método → seleciona automaticamente
+  // Pré-seleciona o frete mais barato ao chegar no checkout (empate → 1º da lista)
   useEffect(() => {
     if (noShippingRequired || fetchingShippingMethods) return;
-    const methods = availableShippingMethods || [];
-    if (methods.length !== 1) {
-      autoSelectedMethodRef.current = null;
-      return;
-    }
-    const only = methods[0];
-    if (!only?.code || !only.providerCode) return;
-    if (selectedShippingMethod === only.code) {
-      autoSelectedMethodRef.current = only.code;
-      return;
-    }
-    if (form.getValues('shippingMethod') === only.code) {
-      autoSelectedMethodRef.current = only.code;
-      return;
-    }
-    if (autoSelectedMethodRef.current === only.code) return;
-    if (formAddressIncomplete(form.getValues('shippingAddress')) && !addressForForm) {
+    const methods = (availableShippingMethods || []).filter(
+      (m) => m?.code && m?.providerCode
+    );
+    if (!methods.length) return;
+
+    // Já tem seleção válida → não sobrescreve escolha manual
+    if (
+      selectedShippingMethod &&
+      methods.some((m) => m.code === selectedShippingMethod)
+    ) {
+      autoSelectedMethodRef.current = selectedShippingMethod;
       return;
     }
 
-    autoSelectedMethodRef.current = only.code;
-    updateShipment(only).then((ok) => {
+    const cheapest = methods.reduce((best, m) => {
+      const cost = Number(m.cost?.value ?? Number.POSITIVE_INFINITY);
+      const bestCost = Number(best.cost?.value ?? Number.POSITIVE_INFINITY);
+      return cost < bestCost ? m : best;
+    }, methods[0]);
+
+    if (!cheapest?.code) return;
+    if (autoSelectedMethodRef.current === cheapest.code) return;
+    if (
+      formAddressIncomplete(form.getValues('shippingAddress')) &&
+      !addressForForm
+    ) {
+      return;
+    }
+
+    autoSelectedMethodRef.current = cheapest.code;
+    updateShipment(cheapest).then((ok) => {
       if (!ok) autoSelectedMethodRef.current = null;
     });
   }, [
@@ -461,12 +471,15 @@ export function Shipment() {
             {waitingSaved ? (
               <AddressFormLoadingSkeleton />
             ) : (
-              <CustomerAddressForm
-                key={formKey}
-                surface="shipping"
-                namePrefix="shippingAddress"
-                address={addressForForm}
-              />
+              <>
+                <CustomerAddressForm
+                  key={formKey}
+                  surface="shipping"
+                  namePrefix="shippingAddress"
+                  address={addressForForm}
+                />
+                <CepAutofill namePrefix="shippingAddress" />
+              </>
             )}
           </CardContent>
         </Card>

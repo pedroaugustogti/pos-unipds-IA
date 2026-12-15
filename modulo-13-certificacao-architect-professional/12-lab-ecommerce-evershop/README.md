@@ -87,7 +87,9 @@ Porta 5435 evita conflito com Guardiao (5432), chatbot (5433) e lab inbox (5434)
 - Zona frete **Brasil** + Core provider
   - Frete padrão (PAC) — R$ 19,90
   - Frete grátis — pedidos ≥ R$ 200
-- Pagamento: **COD** (pagamento na entrega)
+- Pagamento: **COD** (entrega) + **Stripe** (Cartão, Pix, Boleto)
+  - `npm run configure:stripe` — nome/modo no admin
+  - `npm run configure:stripe-br` — liga Pix/Boleto na conta Stripe
 
 ## Idioma (pt-BR)
 

@@ -18,6 +18,7 @@ module.exports = {
       ),
       args: "start",
       interpreter: "node",
+      windowsHide: true,
       autorestart: true,
       max_restarts: 20,
       min_uptime: "10s",
@@ -25,6 +26,9 @@ module.exports = {
       env: {
         NODE_ENV: "production",
         PORT: "3001",
+        // Login/admin forms usam URL absoluta; local deve bater com o browser.
+        // Em deploy público, troque para https://loja.guardiaofamilia.com.br
+        EVERSHOP_HOME_URL: "http://127.0.0.1:3001",
       },
       error_file: path.join(logs, "evershop.err.log"),
       out_file: path.join(logs, "evershop.out.log"),

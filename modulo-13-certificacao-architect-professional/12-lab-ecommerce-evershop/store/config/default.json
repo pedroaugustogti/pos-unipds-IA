@@ -5,6 +5,9 @@
     "weightUnit": "kg",
     "homeUrl": "https://loja.guardiaofamilia.com.br"
   },
+  "checkout": {
+    "showShippingNote": false
+  },
   "oms": {
     "order": {
       "shipmentStatus": {

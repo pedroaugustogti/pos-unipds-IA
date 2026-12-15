@@ -74,6 +74,9 @@ const settings = await req('/api/settings', {
     storeTimeZone: 'America/Sao_Paulo',
     storePhoneNumber: '+55 11 4000-0000',
     addressSellToCountries: ['BR'],
+    addressOrganization: 'hidden',
+    addressLine2: 'hidden',
+    addressTelephone: 'required',
     codPaymentStatus: 1,
     codDisplayName: 'Pagamento na entrega (COD)'
   }

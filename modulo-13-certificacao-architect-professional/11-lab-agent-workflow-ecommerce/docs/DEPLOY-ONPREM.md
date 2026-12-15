@@ -17,9 +17,9 @@ Secrets só em `.env` (lab 11 e `store/.env`). `config/infra.json` usa `password
 ## Boot (login Windows)
 
 1. Docker Desktop → **Start when you log in**.
-2. Startup folder já tem `LabEcommerceInfraUp.cmd` (delay 45s → `scripts/infra-up-all.ps1`).
-   - Re-registrar: `powershell -ExecutionPolicy Bypass -File scripts/register-docker-boot.ps1`
-3. pm2: `pm2-windows-startup` + `pm2 save` (resurrect poll/consume/evershop).
+2. Startup folder: VBS ocultos (`LabEcommerceInfraUp.vbs` + `LabEcommerceCloudflared.vbs`) — sem prompts.
+   - Re-registrar: `register-docker-boot.ps1` e `register-cloudflared-startup.ps1`
+3. pm2: `pm2-windows-startup` + `pm2 save` (resurrect poll/consume/evershop). Apps com `windowsHide: true`; patch EverShop cron/event no `postinstall`/`build` (`npm run patch:windows-hide`).
 
 Manual se Startup falhar:
 

@@ -10,10 +10,14 @@
     "lang:pt": "node scripts/run-with-dotenv.mjs scripts/set-language-pt.mjs",
     "seed": "evershop seed --all",
     "start": "evershop start",
-    "build": "node extensions/lab-storefront/compile.mjs && evershop build && node scripts/fix-windows-chunk-imports.mjs",
+    "build": "node scripts/pm2-stop-lab.mjs && node extensions/lab-storefront/compile.mjs && evershop build && node scripts/fix-windows-chunk-imports.mjs && node scripts/patch-evershop-windows-hide.mjs && node scripts/patch-stripe-return-outcome.mjs && node scripts/patch-stripe-payment-intent.mjs",
+    "build:restart": "npm run build && pm2 start ecosystem.config.cjs",
+    "postinstall": "node scripts/patch-evershop-windows-hide.mjs && node scripts/patch-stripe-return-outcome.mjs && node scripts/patch-stripe-payment-intent.mjs",
     "fix:chunks": "node scripts/fix-windows-chunk-imports.mjs",
     "dev": "evershop dev",
-    "configure:stripe": "node scripts/run-with-dotenv.mjs scripts/configure-stripe-display.mjs"
+    "configure:stripe": "node scripts/run-with-dotenv.mjs scripts/configure-stripe-display.mjs",
+    "configure:stripe-br": "node scripts/configure-stripe-br-methods.mjs",
+    "patch:windows-hide": "node scripts/patch-evershop-windows-hide.mjs"
   },
   "dependencies": {
     "@evershop/evershop": "2.4.0"

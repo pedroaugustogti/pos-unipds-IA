@@ -61,7 +61,7 @@ const settings = await req('/api/settings', {
   jar,
   body: {
     stripePaymentStatus: 1,
-    stripeDisplayName: process.env.STRIPE_DISPLAY_NAME || 'Cartão (Stripe)',
+    stripeDisplayName: process.env.STRIPE_DISPLAY_NAME || 'Cartão, Pix e Boleto',
     stripePaymentMode: process.env.STRIPE_PAYMENT_MODE || 'capture'
   }
 });
