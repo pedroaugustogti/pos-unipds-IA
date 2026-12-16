@@ -53,6 +53,10 @@ npm install
 copy CLAUDE.local.md.example CLAUDE.local.md
 ```
 
+## Chave do router
+
+O router do inbox (`apps/inbox-pipeline/src/adapters/llm/agent-router.mjs`) lê `LAB_ANTHROPIC_KEY` primeiro. Se ela estiver ausente ou vazia, usa `ANTHROPIC_API_KEY`. A chave resolvida é repassada ao processo `claude` como `ANTHROPIC_API_KEY` e nunca é impressa em logs.
+
 ## Uso no Claude Code (recomendado)
 
 Guia passo a passo: [`docs/SETUP-CLAUDE-CODE.md`](./docs/SETUP-CLAUDE-CODE.md).

@@ -51,7 +51,7 @@ export function createAgentRouter({ root, logger, routerConfig = {} }) {
       const prompt = `TriageBrief:\n${JSON.stringify(payload)}\n\nExecute o fluxo mínimo e responda no formato pedido.`;
 
       const bare = cfg.bare !== false;
-      if (bare && !process.env.ANTHROPIC_API_KEY) {
+      if (bare && !resolveApiKey()) {
         throw new Error(
           "router bare=true sem ANTHROPIC_API_KEY — login Cursor/CLI não autentica --bare",
         );
@@ -65,7 +65,7 @@ export function createAgentRouter({ root, logger, routerConfig = {} }) {
         maxTurns,
         bare,
         compactBrief: Boolean(cfg.compactBrief),
-        auth: process.env.ANTHROPIC_API_KEY ? "api_key" : "oauth_or_login",
+        auth: resolveApiKey() ? "api_key" : "oauth_or_login",
       });
 
       const {
@@ -246,7 +246,7 @@ function spawnLines(cmd, args, { cwd, timeoutMs }) {
     // quebram no 1º espaço (Claude só vê "TriageBrief"). shell:false + .exe no PATH.
     const child = spawn(cmd, args, {
       cwd,
-      env: process.env,
+      env: childEnv(),
       shell: false,
       windowsHide: true,
       stdio: ["ignore", "pipe", "pipe"],
@@ -382,9 +382,13 @@ function parseStreamJson(lines) {
           output += Number(m.outputTokens ?? m.output_tokens ?? 0);
           if (m.cacheReadInputTokens) {
             input += Number(m.cacheReadInputTokens);
+            usage.cache_read_input_tokens =
+              (usage.cache_read_input_tokens || 0) + Number(m.cacheReadInputTokens);
           }
           if (m.cacheCreationInputTokens) {
             input += Number(m.cacheCreationInputTokens);
+            usage.cache_creation_input_tokens =
+              (usage.cache_creation_input_tokens || 0) + Number(m.cacheCreationInputTokens);
           }
           if (m.costUSD != null) {
             usage.total_cost_usd =
@@ -430,4 +434,18 @@ function parseIntent(text) {
     /(?:^|\n)\s*(?:[-*]\s*)?intent\s*[:\-–]\s*\*?\*?(refund|payment_status|order_inquiry|delivery_delay|product_issue|other)\b/i,
   );
   return m ? m[1].toLowerCase() : null;
+}
+
+/**
+ * Chave da API: LAB_ANTHROPIC_KEY tem prioridade; cai em ANTHROPIC_API_KEY.
+ * Nunca logar o valor.
+ */
+function resolveApiKey() {
+  return (process.env.LAB_ANTHROPIC_KEY || "").trim() || (process.env.ANTHROPIC_API_KEY || "").trim();
+}
+
+/** Env do processo filho `claude`: repassa a chave resolvida como ANTHROPIC_API_KEY. */
+function childEnv() {
+  const key = resolveApiKey();
+  return key ? { ...process.env, ANTHROPIC_API_KEY: key } : { ...process.env };
 }
