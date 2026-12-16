@@ -1,7 +1,8 @@
 # Acme Commerce — Support Workflow Lab
 
 @AGENTS.md
-@import @docs/architecture.md
+
+Arquitetura detalhada: `docs/architecture.md`. Leia sob demanda, não carregue por padrão.
 
 ## Objetivo (lab CCAR-P)
 

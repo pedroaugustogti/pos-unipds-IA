@@ -4,6 +4,16 @@
 import { getEvershopPool } from "../db/pool.mjs";
 import { assertOrderClaimant } from "../lib/order-ownership.mjs";
 import { toCents, fromCents } from "./money.mjs";
+import {
+  evaluateRefundDecision,
+  loadRefundPolicy,
+  markApprovalConsumed,
+  readApproval,
+} from "./refund-policy.mjs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 const REFUNDABLE_PAYMENT = new Set([
   "paid",
@@ -291,8 +301,8 @@ export async function processRefund({
   reason_id,
   idempotency_key,
   claimant_email,
-}) {
-  const pool = getEvershopPool();
+}, deps = {}) {
+  const pool = deps.pool ?? getEvershopPool();
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -356,6 +366,38 @@ export async function processRefund({
       };
     }
 
+    // Limite cumulativo: nunca reembolsar mais que o saldo do pedido.
+    const refundedBefore = txs
+      .filter((t) => String(t.payment_action || "").toLowerCase() === "refund")
+      .reduce((sum, t) => sum + toCents(t.amount), 0);
+    if (refundedBefore + amount_cents > totalCents) {
+      await client.query("ROLLBACK");
+      return {
+        error: `saldo reembolsável excedido: total=${totalCents} já_reembolsado=${refundedBefore} solicitado=${amount_cents}`,
+        code: "over_refund",
+      };
+    }
+
+    // HITL: decisão única (refund-policy.mjs). A exposição inclui reembolsos anteriores.
+    const decision = evaluateRefundDecision({
+      policy: loadRefundPolicy(REPO_ROOT),
+      args: {
+        order_id: row.order_number,
+        amount_cents,
+        reason_id,
+        currency: orderCurrency,
+      },
+      refunded_before_cents: refundedBefore,
+      approval: readApproval(REPO_ROOT, row.order_number),
+    });
+    if (!decision.canExecute) {
+      await client.query("ROLLBACK");
+      return {
+        error: `hitl_required: ${decision.reason}`,
+        code: "hitl_required",
+      };
+    }
+
     const amountDec = fromCents(amount_cents);
     const info = JSON.stringify({
       source: "lab-mcp-process_refund",
@@ -397,6 +439,10 @@ export async function processRefund({
     );
 
     await client.query("COMMIT");
+    if (decision.decision === "hitl") {
+      // Uso único: só marca depois do COMMIT, para não consumir aprovação de transação revertida.
+      markApprovalConsumed(REPO_ROOT, row.order_number, refundTx.uuid);
+    }
     return {
       refund_id: refundTx.uuid,
       order_id: row.order_number,
@@ -409,6 +455,8 @@ export async function processRefund({
       payment_status: nextStatus,
       created_at: refundTx.created_at,
       replayed: false,
+      decision: decision.decision,
+      exposure_cents: decision.exposure_cents,
       idempotency_key: key,
     };
   } catch (e) {

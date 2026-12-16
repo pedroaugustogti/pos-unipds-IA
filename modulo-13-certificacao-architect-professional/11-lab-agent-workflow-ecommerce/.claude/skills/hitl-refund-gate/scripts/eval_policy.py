@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Evaluate hitl-refund.json — stdout JSON with decision auto|hitl."""
+"""Avalia o gate HITL de refund. Delegado à CLI única (mcp/scripts/refund-gate.mjs gate)."""
 from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -17,34 +18,28 @@ def main() -> int:
     p.add_argument("--order-id", required=True)
     p.add_argument("--amount-cents", type=int, required=True)
     p.add_argument("--reason-id", required=True)
+    p.add_argument("--currency", default="BRL")
+    p.add_argument("--refunded-before-cents", type=int, default=0)
     args = p.parse_args()
 
     root = root_dir()
-    policy = json.loads((root / "policy" / "hitl-refund.json").read_text(encoding="utf-8"))
-    auto_max = int(policy["auto_max_cents"])
-    decision = "auto" if args.amount_cents <= auto_max else "hitl"
-    approval_path = root / "data" / "approvals" / f"{args.order_id}.json"
-    approved = False
-    if approval_path.exists():
-        data = json.loads(approval_path.read_text(encoding="utf-8"))
-        approved = (
-            data.get("approved") is True
-            and int(data.get("amount_cents", -1)) == args.amount_cents
-            and str(data.get("reason_id", "")) == args.reason_id
-        )
-
-    out = {
+    payload = json.dumps({
         "order_id": args.order_id,
         "amount_cents": args.amount_cents,
         "reason_id": args.reason_id,
-        "auto_max_cents": auto_max,
-        "decision": decision,
-        "approval_file": approval_path.as_posix(),
-        "approval_present_and_bound": approved,
-        "can_execute_refund": decision == "auto" or approved,
-    }
+        "currency": args.currency,
+        "refunded_before_cents": args.refunded_before_cents,
+    })
+    proc = subprocess.run(
+        ["node", str(root / "mcp" / "scripts" / "refund-gate.mjs"), "gate"],
+        input=payload, capture_output=True, text=True, cwd=str(root), timeout=20,
+    )
+    try:
+        out = json.loads(proc.stdout or "{}")
+    except json.JSONDecodeError:
+        out = {"canExecute": False, "reason": (proc.stderr or "gate sem saída").strip()}
     print(json.dumps(out, ensure_ascii=False, indent=2))
-    return 0 if out["can_execute_refund"] or decision == "hitl" else 1
+    return 0 if out.get("canExecute") else 1
 
 
 if __name__ == "__main__":

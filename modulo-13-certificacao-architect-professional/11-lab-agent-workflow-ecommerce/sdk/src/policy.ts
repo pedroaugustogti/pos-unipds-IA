@@ -1,56 +1,50 @@
-import { readFileSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 
-export type Policy = {
-  auto_max_cents: number;
-  gated_tool: string;
-  approval_file_pattern: string;
-};
-
+/**
+ * Decisão de HITL delegada à CLI única (mcp/scripts/refund-gate.mjs).
+ * Não há lógica duplicada aqui: o SDK, o hook e o servidor MCP usam a mesma regra.
+ */
 export type GateResult = {
   decision: "auto" | "hitl";
   canExecute: boolean;
-  approvalPath: string;
+  exposure_cents: number;
   reason: string;
 };
-
-export function loadPolicy(root: string): Policy {
-  return JSON.parse(readFileSync(resolve(root, "policy/hitl-refund.json"), "utf8"));
-}
 
 export function evaluateRefundGate(
   root: string,
   orderId: string,
   amountCents: number,
   reasonId: string,
+  currency = "BRL",
 ): GateResult {
-  const policy = loadPolicy(root);
-  const approvalPath = resolve(root, "data/approvals", `${orderId}.json`);
-  if (amountCents <= policy.auto_max_cents) {
-    return {
-      decision: "auto",
-      canExecute: true,
-      approvalPath,
-      reason: `amount_cents ${amountCents} <= auto_max_cents ${policy.auto_max_cents}`,
-    };
-  }
-  if (!existsSync(approvalPath)) {
+  const proc = spawnSync(
+    "node",
+    [resolve(root, "mcp/scripts/refund-gate.mjs"), "gate"],
+    {
+      input: JSON.stringify({
+        order_id: orderId,
+        amount_cents: amountCents,
+        reason_id: reasonId,
+        currency,
+      }),
+      encoding: "utf8",
+      cwd: root,
+      timeout: 20_000,
+    },
+  );
+  // Falha fechada: sem saída válida, o gate bloqueia.
+  try {
+    const parsed = JSON.parse(proc.stdout || "{}") as GateResult;
+    if (proc.error) throw proc.error;
+    return parsed;
+  } catch {
     return {
       decision: "hitl",
       canExecute: false,
-      approvalPath,
-      reason: "missing approval file",
+      exposure_cents: amountCents,
+      reason: `gate indisponível: ${(proc.stderr || proc.error?.message || "").trim()}`,
     };
   }
-  const data = JSON.parse(readFileSync(approvalPath, "utf8"));
-  const bound =
-    data.approved === true &&
-    Number(data.amount_cents) === amountCents &&
-    String(data.reason_id) === reasonId;
-  return {
-    decision: "hitl",
-    canExecute: bound,
-    approvalPath,
-    reason: bound ? "approval bound to args" : "approval missing or args mismatch",
-  };
 }

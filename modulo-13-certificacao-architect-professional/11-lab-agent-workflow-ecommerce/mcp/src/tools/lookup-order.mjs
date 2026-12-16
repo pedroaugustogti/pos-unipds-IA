@@ -12,7 +12,7 @@ export function registerLookupOrder(server, { audit }) {
     "lookup_order",
     {
       description:
-        "Busca pedido EverShop. Exige claimant_email = From do inbound; ownership_mismatch se não for o titular.",
+        "Pedido, total e status. Exige claimant_email (From). Somente leitura.",
       inputSchema: {
         order_id: z
           .string()

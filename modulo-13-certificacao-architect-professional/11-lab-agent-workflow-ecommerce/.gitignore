@@ -10,3 +10,7 @@ data/
 *.log
 logs/
 .DS_Store
+
+# Estado local do Cloudflare Workers (miniflare)
+.wrangler/
+**/.wrangler/

@@ -10,7 +10,6 @@
     "allow": [
       "Read(**)",
       "Grep(**)",
-      "Bash(python *)",
       "Bash(node *)",
       "Bash(npm *)",
       "Agent(email-triage)",
@@ -25,14 +24,17 @@
       "mcp__ecommerce__verify_payment",
       "mcp__ecommerce__report_delivery_delay",
       "mcp__ecommerce__report_product_issue",
-      "mcp__ecommerce__send_email"
+      "mcp__ecommerce__send_email",
+      "Bash(python .claude/skills/*/scripts/*.py)",
+      "Bash(python .claude/hooks/*.py)",
+      "Bash(node mcp/scripts/refund-gate.mjs gate *)"
     ],
     "ask": [
       "mcp__ecommerce__process_refund",
       "Bash(git push *)",
       "Bash(git commit *)",
       "Edit(.claude/settings.json)",
-      "Edit(data/approvals/**)"
+      "mcp__ecommerce__process_refund"
     ],
     "deny": [
       "Read(./.env)",
@@ -44,7 +46,10 @@
       "Bash(rm -rf *)",
       "Bash(curl * | bash *)",
       "Bash(curl * | sh *)",
-      "Bash(sudo *)"
+      "Bash(sudo *)",
+      "Edit(data/approvals/**)",
+      "Write(data/approvals/**)",
+      "Bash(node mcp/scripts/refund-gate.mjs approve *)"
     ]
   },
   "hooks": {

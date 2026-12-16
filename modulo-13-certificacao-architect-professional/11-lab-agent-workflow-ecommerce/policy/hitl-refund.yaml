@@ -27,10 +27,13 @@ steps:
       - reason
       - payment_id
       - idempotency_key
-    bind_approval_to: sha256(tool+args)
-    timeout_s: 900
-    on_timeout: reject_and_notify
-    idempotency_key: "refund:{order_id}:{reason_id}:{amount_cents}"
+    bind_approval_to: sha256([order_id, amount_cents, reason_id, currency])
+    approval_ttl_hours: 24
+    approval_single_use: true
+    approval_written_by: human_cli_only  # mcp/scripts/refund-gate.mjs approve
+    exposure_basis: refunded_before_plus_amount
+    enforced_in: [mcp/src/domain/orders.mjs, mcp/scripts/refund-gate.mjs, sdk/src/hitl.ts]
+    idempotency_key: "sha256(refund|order_id|reason_id|amount_cents)"
   - { n: 6, tool: compose_reply, effect: external_communication, gate: false }
 
 never_gate_on:

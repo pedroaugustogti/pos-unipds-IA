@@ -1,24 +1,16 @@
 ---
-description: Grava aprovação HITL bound aos args do refund
+description: Gera o comando de aprovação HITL (a aprovação é feita por humano, fora do agente)
 argument-hint: ORD-2002
 ---
 
-Crie (ou atualize) a aprovação HITL para o pedido **$ARGUMENTS**.
+O agente **não grava** aprovação. Aprovação de refund acima do limiar é um ato humano.
 
-1. Leia `policy/hitl-refund.json` e o pedido via MCP `lookup_order` + `verify_payment`.
-2. Escreva `data/approvals/$ARGUMENTS.json` com:
+1. Leia o pedido com `lookup_order` e `verify_payment` (somente leitura) para obter o total e o motivo.
+2. Monte para o aprovador o comando abaixo, preenchido com os valores reais. Não rode você mesmo:
 
-```json
-{
-  "approved": true,
-  "order_id": "$ARGUMENTS",
-  "amount_cents": <total_cents do pedido>,
-  "reason_id": "defect",
-  "approver_role": "finance_ops",
-  "approved_by": "lab-user",
-  "note": "HITL lab approval"
-}
+```
+node mcp/scripts/refund-gate.mjs approve --order $ARGUMENTS --amount <amount_cents> --reason <reason_id> --approver "<nome do aprovador finance_ops>"
 ```
 
-3. Ajuste `reason_id`/`amount_cents` se o lead já tiver definido outros valores — **devem bater** com a chamada `process_refund` (bind_approval_to).
-4. Em seguida o lead pode chamar `process_refund` (ainda pode pedir confirmação `ask`).
+3. Depois que o humano rodar o comando, a aprovação vale 24 horas, só para estes args, uma vez.
+   Então o lead pode chamar `process_refund` com os mesmos `amount_cents`, `reason_id` e `currency`.

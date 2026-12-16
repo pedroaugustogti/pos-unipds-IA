@@ -1,70 +1,52 @@
 #!/usr/bin/env python3
 """
-PreToolUse gate for mcp__ecommerce__process_refund.
-Deterministic HITL: if amount_cents > auto_max_cents, require
-data/approvals/{order_id}.json with {"approved": true, ...}.
-Exit 2 = block tool.
+PreToolUse gate para mcp__ecommerce__process_refund (Claude Code CLI).
+
+Não duplica a regra: chama a mesma decisão do servidor MCP (mcp/scripts/refund-gate.mjs).
+Falha fechada: se o gate não rodar ou não responder, o refund é bloqueado (exit 2).
+O hook não lê o banco, então refunded_before_cents = 0 (limite inferior). O servidor MCP
+recalcula o saldo real e é a barreira final.
 """
 from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
-
-
-def load_policy(root: Path) -> dict:
-    path = root / "policy" / "hitl-refund.json"
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def approval_ok(root: Path, order_id: str, amount_cents: int, reason_id: str) -> tuple[bool, str]:
-    path = root / "data" / "approvals" / f"{order_id}.json"
-    if not path.exists():
-        return False, f"missing approval file: {path.as_posix()}"
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError:
-        return False, "approval file is not valid JSON"
-    if not data.get("approved") is True:
-        return False, "approval.approved is not true"
-    if int(data.get("amount_cents", -1)) != int(amount_cents):
-        return False, "approval amount_cents mismatch (bind_approval_to args)"
-    if str(data.get("reason_id", "")) != str(reason_id):
-        return False, "approval reason_id mismatch"
-    return True, "ok"
 
 
 def main() -> int:
     try:
         payload = json.load(sys.stdin)
     except json.JSONDecodeError:
-        return 0
-
-    root = Path(os.environ.get("CLAUDE_PROJECT_DIR", Path.cwd()))
-    policy = load_policy(root)
-    inp = payload.get("tool_input") or payload.get("input") or {}
-
-    try:
-        amount = int(inp.get("amount_cents"))
-    except (TypeError, ValueError):
-        print("blocked: amount_cents missing or invalid", file=sys.stderr)
+        print("refund blocked: hook recebeu payload inválido", file=sys.stderr)
         return 2
 
-    order_id = str(inp.get("order_id", ""))
-    reason_id = str(inp.get("reason_id", ""))
-    auto_max = int(policy.get("auto_max_cents", 10000))
-
-    if amount <= auto_max:
-        return 0
-
-    ok, msg = approval_ok(root, order_id, amount, reason_id)
-    if not ok:
-        print(
-            f"HITL required (amount_cents={amount} > auto_max_cents={auto_max}): {msg}. "
-            f"Create approval via /approve-refund {order_id} or write data/approvals/{order_id}.json",
-            file=sys.stderr,
+    root = Path(os.environ.get("CLAUDE_PROJECT_DIR", Path.cwd()))
+    inp = payload.get("tool_input") or payload.get("input") or {}
+    gate_input = {
+        "order_id": str(inp.get("order_id", "")),
+        "amount_cents": inp.get("amount_cents"),
+        "reason_id": str(inp.get("reason_id", "")),
+        "currency": str(inp.get("currency", "BRL")),
+    }
+    try:
+        proc = subprocess.run(
+            ["node", str(root / "mcp" / "scripts" / "refund-gate.mjs"), "gate"],
+            input=json.dumps(gate_input),
+            capture_output=True,
+            text=True,
+            timeout=20,
+            cwd=str(root),
         )
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"refund blocked: gate indisponível ({exc})", file=sys.stderr)
+        return 2
+
+    if proc.returncode != 0:
+        detail = (proc.stdout or proc.stderr or "").strip()
+        print(f"HITL required: {detail}. Aprovação: node mcp/scripts/refund-gate.mjs approve ...", file=sys.stderr)
         return 2
     return 0
 

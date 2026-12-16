@@ -11,7 +11,7 @@ export function registerVerifyPayment(server, { audit }) {
     "verify_payment",
     {
       description:
-        "Verifica pagamento do pedido. Exige claimant_email = From do inbound (ownership).",
+        "Status do pagamento (capturado, reembolsado, falhou). Exige claimant_email (From). Somente leitura.",
       inputSchema: {
         order_id: z
           .string()

@@ -220,8 +220,12 @@ async function runClaudePrint({
       "mcp__ecommerce__report_product_issue",
       "mcp__ecommerce__send_email",
     ].join(","),
+    // dontAsk: tool fora de --allowedTools é negada, sem prompt. bypassPermissions removido.
     "--permission-mode",
-    "bypassPermissions",
+    "dontAsk",
+    // Refund nunca pelo router: a aprovação HITL não passa por aqui.
+    "--disallowedTools",
+    "mcp__ecommerce__process_refund",
     "--max-turns",
     String(maxTurns),
   );
