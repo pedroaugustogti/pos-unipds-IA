@@ -66,7 +66,7 @@ export function checkApproval(approval, args, now = new Date()) {
 
 /**
  * @param {{
- *   policy: { auto_max_cents: number },
+ *   policy: { auto_max_cents: number, require_human_approval_all?: boolean },
  *   args: { order_id: string, amount_cents: number, reason_id: string, currency?: string },
  *   refunded_before_cents?: number,
  *   approval?: object|null,
@@ -81,8 +81,17 @@ export function evaluateRefundDecision({
   approval = null,
   now = new Date(),
 }) {
-  const auto = Number(policy.auto_max_cents);
   const exposure = Number(refunded_before_cents) + Number(args.amount_cents);
+  if (policy.require_human_approval_all === true) {
+    const check = checkApproval(approval, args, now);
+    return {
+      decision: "hitl",
+      canExecute: check.ok,
+      exposure_cents: exposure,
+      reason: `require_human_approval_all: ${check.reason}`,
+    };
+  }
+  const auto = Number(policy.auto_max_cents);
   if (exposure <= auto) {
     return {
       decision: "auto",

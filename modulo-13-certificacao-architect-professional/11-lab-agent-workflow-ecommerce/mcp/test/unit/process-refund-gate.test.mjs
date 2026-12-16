@@ -62,13 +62,19 @@ function cleanup() {
 cleanup();
 
 try {
-  // 1. Abaixo do limiar: executa.
+  // 1. Flag require_human_approval_all: sem aprovação, mesmo abaixo do limiar, bloqueia.
   {
     const stub = makeStub();
     const r = await call(stub, { amount_cents: 5000 });
-    assert.equal(r.error, undefined, JSON.stringify(r));
-    assert.equal(r.decision, "auto");
-    assert.ok(stub.sqls.includes("INSERT INTO"), "deveria inserir o refund");
+    assert.equal(r.code, "hitl_required", JSON.stringify(r));
+    assert.ok(!stub.sqls.includes("INSERT INTO"), "não pode inserir sem aprovação");
+
+    // Com aprovação válida para os mesmos args, executa.
+    writeApproval(REPO, { order_id: FAKE, amount_cents: 5000, reason_id: "defect", currency: "BRL", approver: "teste-automatizado" });
+    const stub2 = makeStub();
+    const r2 = await call(stub2, { amount_cents: 5000 });
+    assert.equal(r2.error, undefined, JSON.stringify(r2));
+    assert.ok(stub2.sqls.includes("INSERT INTO"), "deveria inserir o refund com aprovação");
   }
 
   // 2. Acima do limiar sem aprovação: hitl_required, nada gravado.

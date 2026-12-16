@@ -16,25 +16,27 @@ import {
 const here = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(here, "../../..");
 const policy = loadRefundPolicy(REPO);
+// Testes de limiar usam cópia com a flag desligada (modo de limiar original).
+const thresholdPolicy = { ...policy, require_human_approval_all: false };
 const args = { order_id: "ORD-2002", amount_cents: 25000, reason_id: "defect", currency: "BRL" };
 
 // Limiar: até 10000 é automático.
 {
-  const r = evaluateRefundDecision({ policy, args: { ...args, amount_cents: 10000 } });
+  const r = evaluateRefundDecision({ policy: thresholdPolicy, args: { ...args, amount_cents: 10000 } });
   assert.equal(r.decision, "auto");
   assert.equal(r.canExecute, true);
 }
 
 // Acima do limiar sem aprovação: bloqueia.
 {
-  const r = evaluateRefundDecision({ policy, args, approval: null });
+  const r = evaluateRefundDecision({ policy: thresholdPolicy, args, approval: null });
   assert.equal(r.decision, "hitl");
   assert.equal(r.canExecute, false);
 }
 
 // Fracionamento: 6000 já reembolsados + 5000 = 11000 > limiar, então exige aprovação.
 {
-  const r = evaluateRefundDecision({ policy, args: { ...args, amount_cents: 5000 }, refunded_before_cents: 6000 });
+  const r = evaluateRefundDecision({ policy: thresholdPolicy, args: { ...args, amount_cents: 5000 }, refunded_before_cents: 6000 });
   assert.equal(r.decision, "hitl");
   assert.equal(r.exposure_cents, 11000);
 }
@@ -69,6 +71,22 @@ const args = { order_id: "ORD-2002", amount_cents: 25000, reason_id: "defect", c
 // Arquivo inválido: bloqueia.
 {
   assert.equal(checkApproval({ invalid: true }, args).ok, false);
+}
+
+// Flag require_human_approval_all: todo refund exige aprovação, mesmo abaixo do limiar.
+{
+  assert.equal(policy.require_human_approval_all, true);
+  const small = { ...args, amount_cents: 1000 };
+  const blocked = evaluateRefundDecision({ policy, args: small, approval: null });
+  assert.equal(blocked.decision, "hitl");
+  assert.equal(blocked.canExecute, false);
+
+  const dir = mkdtempSync(join(tmpdir(), "refund-policy-"));
+  mkdirSync(join(dir, "data/approvals"), { recursive: true });
+  const { data } = writeApproval(dir, { ...small, approver: "teste" });
+  const allowed = evaluateRefundDecision({ policy, args: small, approval: data });
+  assert.equal(allowed.decision, "hitl");
+  assert.equal(allowed.canExecute, true);
 }
 
 // Paridade: a política YAML e o JSON de runtime concordam nos campos críticos.
