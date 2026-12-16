@@ -66,7 +66,7 @@ async function main() {
       cwd: root,
       model: leadModel,
       settingSources: ["project"],
-      permissionMode: "default",
+      permissionMode: "dontAsk",
       maxTurns: 24,
       mcpServers: {
         ecommerce: {
