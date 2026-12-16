@@ -94,7 +94,9 @@ const args = { order_id: "ORD-2002", amount_cents: 25000, reason_id: "defect", c
   const yaml = readFileSync(resolve(REPO, "policy/hitl-refund.yaml"), "utf8");
   const yamlMax = Number(/auto_max_cents:\s*(\d+)/.exec(yaml)[1]);
   const yamlGated = /tool:\s*process_refund/.test(yaml);
+  const yamlFlag = /require_human_approval_all:\s*(true|false)/.exec(yaml)?.[1] === "true";
   assert.equal(yamlMax, policy.auto_max_cents);
+  assert.equal(yamlFlag, policy.require_human_approval_all === true, "flag YAML e JSON devem bater");
   assert.equal(yamlGated, true);
   assert.equal(policy.gated_tool, "process_refund");
 }

@@ -8,6 +8,10 @@ default: auto
 # Limiar: valor <= auto_max_cents → auto; acima → gate pré-execução
 auto_max_cents: 10000
 
+# Temporária: todo refund exige aprovação humana. Só vale para process_refund.
+# Espelha require_human_approval_all em policy/hitl-refund.json (fonte de runtime).
+require_human_approval_all: true
+
 steps:
   - { n: 1, tool: read_email,        effect: none,     gate: false }
   - { n: 2, tool: lookup_customer,   effect: none,     gate: false }
