@@ -1,10 +1,10 @@
 ﻿# Registra subida dos composes no login (sem admin): Startup folder, janela oculta.
 # Alternativa admin: -UseScheduledTask
-# Uso: powershell -ExecutionPolicy Bypass -File scripts/register-docker-boot.ps1
+# Uso: powershell -ExecutionPolicy Bypass -File ops/host/compose/register-docker-boot.ps1
 param([switch]$UseScheduledTask)
 
 $ErrorActionPreference = "Stop"
-$lab11 = Split-Path $PSScriptRoot -Parent
+$lab11 = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
 $script = Join-Path $PSScriptRoot "infra-up-all.ps1"
 
 function Write-HiddenStartupLauncher {

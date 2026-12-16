@@ -8,6 +8,7 @@ paths:
   - ".claude/hooks/**"
   - "db/**"
   - "config/**"
+  - "ops/**"
 ---
 
 # Engineering standards (lab)
@@ -16,8 +17,9 @@ Valem para **qualquer** implementação neste projeto (pipeline, MCP, SDK, Worke
 
 ## Organização (Claude SDK filesystem)
 
-- Skills finas: `.claude/skills/*/SKILL.md` + `scripts/` só orquestram.
+- Skills finas: `.claude/skills/*/SKILL.md` + `scripts/` só orquestram o agente.
 - Lógica de negócio em `apps/<nome>/` (ou `sdk/`, `mcp/`, `workers/`) — não engordar `SKILL.md`.
+- Host (Docker, tunnel, backup, senha) em `ops/host/`. Não entra em Skill nem em `sdk/`.
 - Config em `config/*.json` (+ schema); zero hardcode de IDs, hosts, topics, limiares.
 - Slash commands em `.claude/commands/` apontam para Skills/scripts; não duplicam regras.
 - Detalhe de layout: `docs/architecture.md`.

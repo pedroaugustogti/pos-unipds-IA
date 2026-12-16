@@ -1,8 +1,8 @@
-﻿# Dump Postgres inbox (5434) + EverShop (5435). Senhas via .env.
-# Uso: powershell -File scripts/backup-pg.ps1
+﻿# Host plane: dump Postgres inbox (5434) + EverShop (5435). Senhas via .env.
+# Uso: powershell -File ops/host/postgres/backup-pg.ps1
 $ErrorActionPreference = "Stop"
 
-$lab11 = Split-Path $PSScriptRoot -Parent
+$lab11 = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
 $lab12 = Join-Path (Split-Path $lab11 -Parent) "12-lab-ecommerce-evershop"
 $outDir = Join-Path $lab11 "data\backups"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null

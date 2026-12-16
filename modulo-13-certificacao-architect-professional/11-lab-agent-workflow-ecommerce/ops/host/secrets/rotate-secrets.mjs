@@ -2,14 +2,14 @@
 /**
  * Rotaciona senhas locais (PG + admin + customer E2E) nos .env gitignored.
  * Não toca ANTHROPIC_API_KEY / CLOUDFLARE_API_TOKEN (dashboard).
- * Uso: node scripts/rotate-secrets.mjs
+ * Uso: node ops/host/secrets/rotate-secrets.mjs
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const lab11 = join(dirname(fileURLToPath(import.meta.url)), "..");
+const lab11 = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const lab12 = join(lab11, "../12-lab-ecommerce-evershop");
 
 const g = (n = 32) => randomBytes(n).toString("base64url");

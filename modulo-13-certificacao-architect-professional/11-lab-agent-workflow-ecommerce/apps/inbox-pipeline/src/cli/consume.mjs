@@ -58,22 +58,36 @@ async function main() {
 
   let agentRouter = null;
   if (!noRouter) {
-    if (
-      !process.env.ANTHROPIC_API_KEY &&
-      !process.env.CLAUDE_CODE_OAUTH_TOKEN
-    ) {
-      console.error(
-        "[consumer] sem ANTHROPIC_API_KEY/OAUTH — router usa login do Claude CLI se existir",
-      );
-    }
     const routerConfig = await loadRouterConfig(root || labRoot);
+    const bare = routerConfig.bare !== false;
+    const hasApiKey = Boolean(process.env.ANTHROPIC_API_KEY);
+    const hasOauth = Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN);
+
+    // --bare ignora login interativo / CLAUDE_CODE_OAUTH_TOKEN (docs Claude Code).
+    // Produção PM2 depende de ANTHROPIC_API_KEY no .env (injetado pelo ecosystem).
+    if (bare && !hasApiKey) {
+      console.error(
+        "[consumer] FATAL: router bare=true exige ANTHROPIC_API_KEY no .env (login Cursor/CLI não conta).",
+      );
+      console.error(
+        "[consumer] Coloque sk-ant-… em .env e: pm2 delete lab-inbox-consume && pm2 start ecosystem.config.cjs",
+      );
+      process.exit(1);
+    }
+    if (!bare && !hasApiKey && !hasOauth) {
+      console.error(
+        "[consumer] FATAL: sem ANTHROPIC_API_KEY nem CLAUDE_CODE_OAUTH_TOKEN — sessões interativas não sobrevivem no PM2.",
+      );
+      process.exit(1);
+    }
+
     agentRouter = createAgentRouter({
       root: root || labRoot,
       logger,
       routerConfig,
     });
     console.error(
-      `[consumer] model router ON model=${process.env.ROUTER_MODEL || routerConfig.model || "haiku"} maxTurns=${routerConfig.maxTurns ?? 5} bare=${routerConfig.bare !== false}`,
+      `[consumer] model router ON model=${process.env.ROUTER_MODEL || routerConfig.model || "haiku"} maxTurns=${routerConfig.maxTurns ?? 5} bare=${bare} auth=${hasApiKey ? "api_key" : "oauth_token"}`,
     );
   } else {
     console.error("[consumer] model router OFF (--no-router)");

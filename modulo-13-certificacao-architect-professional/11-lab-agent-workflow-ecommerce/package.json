@@ -20,6 +20,7 @@
     "inbox:sync": "node .claude/skills/inbox-sync/scripts/sync_inbox.mjs",
     "inbox:poll": "node .claude/skills/inbox-sync/scripts/poll_inbox.mjs",
     "inbox:consume": "node .claude/skills/inbox-consume/scripts/consume_queue.mjs",
+    "inbox:auth:verify": "node apps/inbox-pipeline/src/cli/verify-auth.mjs",
     "inbox:timeline": "node apps/inbox-pipeline/src/cli/timeline.mjs",
     "inbox:e2e:assert": "node .claude/skills/inbox-e2e/scripts/assert_pipeline.mjs",
     "inbox:e2e:report": "node .claude/skills/inbox-e2e/scripts/build_report.mjs",

@@ -1,5 +1,5 @@
 ﻿# Registra cloudflared no Startup com janela oculta (sem Admin).
-# Uso: powershell -ExecutionPolicy Bypass -File scripts/register-cloudflared-startup.ps1
+# Uso: powershell -ExecutionPolicy Bypass -File ops/host/tunnel/register-cloudflared-startup.ps1
 $ErrorActionPreference = "Stop"
 
 $runner = Join-Path $PSScriptRoot "run-cloudflared-tunnel.ps1"

@@ -61,6 +61,7 @@
 | Config | `config/inbox-poll.json` + `config/infra.json` |
 | Workers | `workers/email-ingress/` (Email Routing → KV) |
 | Infra | `docker-compose.yml` → Postgres + Kafka |
+| Host | `ops/host/` — boot Windows, tunnel, backup, rotação de senha (fora do loop do agente) |
 | Pipeline | `apps/inbox-pipeline` → producer/consumer SOLID |
 | DB | `ecommerce_inbox` → `emails` / `email_replies` / `email_triage_runs` |
 | Obs | `ecommerce_obs.process_events` → timeline por `email_id` + `ts` |
@@ -80,7 +81,8 @@ CLAUDE.md / AGENTS.md / docs/architecture.md
 apps/<pipeline>/src/
   domain/ ports/ adapters/ use-cases/ cli/
 config/*.json            # IDs, brokers, limiares
-workers/  mcp/  sdk/     # bordas
+workers/  mcp/  sdk/     # bordas do agente
+ops/host/                # máquina: compose, tunnel, backup, secrets
 db/init/                 # schema versionado
 data/audit/              # JSONL observabilidade
 ```

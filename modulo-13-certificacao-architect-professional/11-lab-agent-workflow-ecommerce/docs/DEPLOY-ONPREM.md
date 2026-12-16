@@ -18,14 +18,14 @@ Secrets só em `.env` (lab 11 e `store/.env`). `config/infra.json` usa `password
 
 1. Docker Desktop → **Start when you log in**.
 2. Startup folder: VBS ocultos (`LabEcommerceInfraUp.vbs` + `LabEcommerceCloudflared.vbs`) — sem prompts.
-   - Re-registrar: `register-docker-boot.ps1` e `register-cloudflared-startup.ps1`
+   - Re-registrar: `ops/host/compose/register-docker-boot.ps1` e `ops/host/tunnel/register-cloudflared-startup.ps1`
 3. pm2: `pm2-windows-startup` + `pm2 save` (resurrect poll/consume/evershop). Apps com `windowsHide: true`; patch EverShop cron/event no `postinstall`/`build` (`npm run patch:windows-hide`).
 
 Manual se Startup falhar:
 
 ```powershell
 cd …\11-lab-agent-workflow-ecommerce
-powershell -File scripts/infra-up-all.ps1
+powershell -File ops/host/compose/infra-up-all.ps1
 pm2 resurrect
 # ou:
 pm2 start ecosystem.config.cjs
@@ -52,6 +52,28 @@ Lab 11 `ecosystem.config.cjs`:
 - `lab-inbox-poll` → `.claude/skills/inbox-sync/scripts/poll_inbox.mjs`
 - `lab-inbox-consume` → `.claude/skills/inbox-consume/scripts/consume_queue.mjs`
 
+### Auth Claude fora do Cursor (obrigatório)
+
+O router usa `claude --bare -p`. Em bare mode o CLI **ignora** `/login` e `CLAUDE_CODE_OAUTH_TOKEN`. Sem `ANTHROPIC_API_KEY` no `.env`, o consumer sobe e triage fica com `toolsCalled: []` / sem reply.
+
+1. Coloque `ANTHROPIC_API_KEY=sk-ant-…` no `.env` do lab 11 (Console Anthropic).
+2. Valide headless:
+
+```powershell
+npm run inbox:auth:verify
+# esperado: OK headless: PONG
+```
+
+3. Recarregue o PM2 **pelo ecosystem** (não só `restart` — precisa reler `.env`):
+
+```powershell
+pm2 delete lab-inbox-poll lab-inbox-consume
+pm2 start ecosystem.config.cjs
+pm2 save
+```
+
+4. Confira no boot: `[consumer] … auth=api_key`. Sem key → exit 1 (FATAL).
+
 Logs: `logs/inbox-*.log`. HITL: `policy/hitl-refund.yaml` (operador na máquina).
 
 ## Cloudflare Tunnel
@@ -61,7 +83,7 @@ Hostname: `loja.guardiaofamilia.com.br` → `http://127.0.0.1:3001`.
 ### Opção A — script (login browser)
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/setup-cloudflared-tunnel.ps1
+powershell -ExecutionPolicy Bypass -File ops/host/tunnel/setup-cloudflared-tunnel.ps1
 ```
 
 Gera `%USERPROFILE%\.cloudflared\config.yml` (ver `config/cloudflared.loja.yml.example`). SSL zone: **Full (strict)**.
@@ -85,7 +107,7 @@ E-mail **não** usa tunnel.
 ## Backup Postgres
 
 ```powershell
-powershell -File scripts/backup-pg.ps1
+powershell -File ops/host/postgres/backup-pg.ps1
 # → data/backups/inbox-*.sql + evershop-*.sql
 ```
 
@@ -93,7 +115,7 @@ Agendar diário (Task Scheduler) se quiser.
 
 ## Rotação de secrets
 
-1. **PG / admin:** `node scripts/rotate-secrets.mjs` → `docker compose down -v` (lab 11 + 12) → `infra:up` → reaplicar schema se init falhar (abaixo) → `store`: `setup:lab` + `seed`.
+1. **PG / admin:** `node ops/host/secrets/rotate-secrets.mjs` → `docker compose down -v` (lab 11 + 12) → `infra:up` → reaplicar schema se init falhar (abaixo) → `store`: `setup:lab` + `seed`.
 2. **API tokens** (Anthropic, Cloudflare): dashboard → colar no `.env` lab 11 → `pm2 restart all`.
 
 ### Schema inbox após volume novo

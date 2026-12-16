@@ -49,7 +49,7 @@ ${count} items in your cart,${count} itens no seu carrinho
 No payment required,Nenhum pagamento necessário
 Your order total is 0 — no payment is needed to place this order.,O total do seu pedido é 0 — nenhum pagamento é necessário para fazer este pedido.
 Thank you for your order!,Obrigado pelo seu pedido!
-"Order #${orderNumber} is confirmed. We've emailed a receipt to ${email}.","O pedido #${orderNumber} foi confirmado. Enviamos um recibo para ${email}."
+"Order #${orderNumber} is confirmed. We’ve emailed a receipt to ${email}.","O pedido #${orderNumber} foi confirmado. Enviamos um recibo para ${email}."
 Shipping is not available at the moment. Please contact us to complete your order.,O frete não está disponível no momento. Entre em contato conosco para concluir seu pedido.
 Restore your cart,Restaurar seu carrinho
 The products from your saved cart will be added to your current cart.,Os produtos do seu carrinho salvo serão adicionados ao seu carrinho atual.

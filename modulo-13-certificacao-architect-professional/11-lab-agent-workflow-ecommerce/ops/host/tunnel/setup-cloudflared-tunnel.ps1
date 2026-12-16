@@ -1,6 +1,6 @@
 ﻿# Cria tunnel + DNS loja.guardiaofamilia.com.br → localhost:3001
 # Pré: cloudflared instalado; login interativo na 1ª vez.
-# Uso: powershell -ExecutionPolicy Bypass -File scripts/setup-cloudflared-tunnel.ps1
+# Uso: powershell -ExecutionPolicy Bypass -File ops/host/tunnel/setup-cloudflared-tunnel.ps1
 $ErrorActionPreference = "Stop"
 
 $tunnelName = "lab-evershop-prod"

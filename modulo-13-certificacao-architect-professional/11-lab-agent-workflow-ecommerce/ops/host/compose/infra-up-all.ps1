@@ -1,7 +1,7 @@
-﻿# Sobe Docker compose lab 11 (inbox) + lab 12 (EverShop PG).
-# Uso: powershell -File scripts/infra-up-all.ps1
+﻿# Host plane: sobe Docker compose lab 11 (inbox) + lab 12 (EverShop PG).
+# Uso: powershell -File ops/host/compose/infra-up-all.ps1
 $ErrorActionPreference = "Stop"
-$lab11 = Split-Path $PSScriptRoot -Parent
+$lab11 = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
 $lab12 = Join-Path (Split-Path $lab11 -Parent) "12-lab-ecommerce-evershop"
 
 Write-Host "[infra] lab 11 → $lab11"

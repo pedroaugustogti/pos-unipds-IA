@@ -50,14 +50,22 @@ export function createAgentRouter({ root, logger, routerConfig = {} }) {
 
       const prompt = `TriageBrief:\n${JSON.stringify(payload)}\n\nExecute o fluxo mínimo e responda no formato pedido.`;
 
+      const bare = cfg.bare !== false;
+      if (bare && !process.env.ANTHROPIC_API_KEY) {
+        throw new Error(
+          "router bare=true sem ANTHROPIC_API_KEY — login Cursor/CLI não autentica --bare",
+        );
+      }
+
       await logger.info({
         phase: "model_route_start",
         correlationId: brief.emailId,
         focusKind: brief.focus?.kind,
         model,
         maxTurns,
-        bare: Boolean(cfg.bare),
+        bare,
         compactBrief: Boolean(cfg.compactBrief),
+        auth: process.env.ANTHROPIC_API_KEY ? "api_key" : "oauth_or_login",
       });
 
       const {
@@ -75,7 +83,7 @@ export function createAgentRouter({ root, logger, routerConfig = {} }) {
         mcpPath,
         model,
         maxTurns,
-        bare: cfg.bare !== false,
+        bare,
         noSessionPersistence: cfg.noSessionPersistence !== false,
         timeoutMs: Number(cfg.timeoutMs || 120_000),
       });
@@ -234,10 +242,12 @@ async function runClaudePrint({
  */
 function spawnLines(cmd, args, { cwd, timeoutMs }) {
   return new Promise((resolvePromise, reject) => {
+    // Windows: shell:true concatena argv sem escapar → -p / --system-prompt
+    // quebram no 1º espaço (Claude só vê "TriageBrief"). shell:false + .exe no PATH.
     const child = spawn(cmd, args, {
       cwd,
       env: process.env,
-      shell: process.platform === "win32",
+      shell: false,
       windowsHide: true,
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -263,6 +273,15 @@ function spawnLines(cmd, args, { cwd, timeoutMs }) {
     });
     child.on("close", (code) => {
       clearTimeout(timer);
+      const combined = `${stdout}\n${stderr}`;
+      if (/Not logged in|Please run \/login/i.test(combined)) {
+        reject(
+          new Error(
+            "claude CLI sem sessão: defina ANTHROPIC_API_KEY no .env (router --bare ignora /login)",
+          ),
+        );
+        return;
+      }
       if (code !== 0 && !stdout.includes('"type":"result"')) {
         reject(
           new Error(

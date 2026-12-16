@@ -80,10 +80,26 @@ Já feito com `npm install` nesta pasta. Se clonar de novo:
 npm install
 ```
 
-## 7. Opcional — Agent SDK (fora do chat)
+## 7. Produção PM2 (fora do Cursor) — API key
+
+Login interativo (`claude` / Cursor) **não** autentica o consumer. O router usa `--bare`, que só aceita `ANTHROPIC_API_KEY`.
 
 ```powershell
-$env:ANTHROPIC_API_KEY = "sk-ant-..."   # se não usar login OAuth do CLI
+# .env do lab 11
+ANTHROPIC_API_KEY=sk-ant-…
+
+npm run inbox:auth:verify
+pm2 delete lab-inbox-poll lab-inbox-consume
+pm2 start ecosystem.config.cjs
+pm2 save
+```
+
+Detalhes: `docs/DEPLOY-ONPREM.md` § Auth Claude fora do Cursor.
+
+## 8. Opcional — Agent SDK / scripts manuais
+
+```powershell
+$env:ANTHROPIC_API_KEY = "sk-ant-..."   # mesma key do .env
 npm run case -- data/inbox/01-refund-request.eml
 ```
 
@@ -92,6 +108,8 @@ npm run case -- data/inbox/01-refund-request.eml
 | Sintoma | Ação |
 |---------|------|
 | `claude` não encontrado | Novo terminal; PATH com install do winget |
+| `Not logged in` no consume | Falta `ANTHROPIC_API_KEY` no `.env` + re-start via ecosystem |
+| `toolsCalled: []` / sem reply | Idem; rode `npm run inbox:auth:verify` |
 | MCP não aparece | Confirme cwd = pasta do lab; `/mcp` + trust |
 | Hook bloqueia refund | Crie approval: `/approve-refund ORD-…` |
 | Skills não disparam | Leia `CLAUDE.md`; rode skill via `/resolve-case` |
