@@ -102,3 +102,12 @@ const args = { order_id: "ORD-2002", amount_cents: 25000, reason_id: "defect", c
 }
 
 console.log("refund-policy.test.mjs ok");
+
+// reason_code estável para o evento policy_gate
+{
+  const auto = evaluateRefundDecision({ policy: { auto_max_cents: 10000 }, args: { ...args, amount_cents: 5000 } });
+  assert.equal(auto.reason_code, "auto_within_limit");
+  const missing = evaluateRefundDecision({ policy: { auto_max_cents: 10000 }, args: { ...args, amount_cents: 25000 }, approval: null });
+  assert.equal(missing.reason_code, "approval_missing");
+  assert.equal(missing.canExecute, false);
+}

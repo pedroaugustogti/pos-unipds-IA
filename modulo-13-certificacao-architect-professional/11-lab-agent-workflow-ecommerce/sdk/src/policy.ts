@@ -10,6 +10,7 @@ export type GateResult = {
   canExecute: boolean;
   exposure_cents: number;
   reason: string;
+  reason_code?: string;
 };
 
 export function evaluateRefundGate(
@@ -45,6 +46,7 @@ export function evaluateRefundGate(
       canExecute: false,
       exposure_cents: amountCents,
       reason: `gate indisponível: ${(proc.stderr || proc.error?.message || "").trim()}`,
+      reason_code: "gate_unavailable",
     };
   }
 }

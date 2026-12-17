@@ -51,17 +51,17 @@ export function readApproval(root, orderId) {
  * @param {Date} [now]
  */
 export function checkApproval(approval, args, now = new Date()) {
-  if (!approval) return { ok: false, reason: "missing approval file" };
-  if (approval.invalid) return { ok: false, reason: "approval file is not valid JSON" };
-  if (approval.approved !== true) return { ok: false, reason: "approval.approved is not true" };
-  if (approval.consumed_at) return { ok: false, reason: "approval already consumed" };
+  if (!approval) return { ok: false, code: "approval_missing", reason: "missing approval file" };
+  if (approval.invalid) return { ok: false, code: "approval_invalid", reason: "approval file is not valid JSON" };
+  if (approval.approved !== true) return { ok: false, code: "approval_not_approved", reason: "approval.approved is not true" };
+  if (approval.consumed_at) return { ok: false, code: "approval_consumed", reason: "approval already consumed" };
   if (!approval.expires_at || new Date(approval.expires_at) <= now) {
-    return { ok: false, reason: "approval expired or without expires_at" };
+    return { ok: false, code: "approval_expired", reason: "approval expired or without expires_at" };
   }
   if (approval.args_hash !== refundArgsHash(args)) {
-    return { ok: false, reason: "approval args_hash mismatch (bind_approval_to)" };
+    return { ok: false, code: "approval_mismatch", reason: "approval args_hash mismatch (bind_approval_to)" };
   }
-  return { ok: true, reason: "approval bound to args" };
+  return { ok: true, code: "approval_valid", reason: "approval bound to args" };
 }
 
 /**
@@ -72,7 +72,7 @@ export function checkApproval(approval, args, now = new Date()) {
  *   approval?: object|null,
  *   now?: Date,
  * }} input
- * @returns {{ decision: 'auto'|'hitl', canExecute: boolean, exposure_cents: number, reason: string }}
+ * @returns {{ decision: 'auto'|'hitl', canExecute: boolean, exposure_cents: number, reason: string, reason_code: string }}
  */
 export function evaluateRefundDecision({
   policy,
@@ -89,6 +89,7 @@ export function evaluateRefundDecision({
       canExecute: check.ok,
       exposure_cents: exposure,
       reason: `require_human_approval_all: ${check.reason}`,
+      reason_code: check.code,
     };
   }
   const auto = Number(policy.auto_max_cents);
@@ -98,6 +99,7 @@ export function evaluateRefundDecision({
       canExecute: true,
       exposure_cents: exposure,
       reason: `exposure ${exposure} <= auto_max_cents ${auto}`,
+      reason_code: "auto_within_limit",
     };
   }
   const check = checkApproval(approval, args, now);
@@ -106,6 +108,7 @@ export function evaluateRefundDecision({
     canExecute: check.ok,
     exposure_cents: exposure,
     reason: `exposure ${exposure} > auto_max_cents ${auto}: ${check.reason}`,
+    reason_code: check.code,
   };
 }
 

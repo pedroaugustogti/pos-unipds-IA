@@ -6,5 +6,43 @@
   "envOverrides": {
     "lead": "LEAD_MODEL",
     "router": "ROUTER_MODEL"
+  },
+  "pricing": {
+    "unit": "USD por 1M de tokens",
+    "checked_at": "2026-12-17",
+    "source": "https://platform.claude.com/docs/en/about-claude/pricing (consultada em 2026-12-17)",
+    "note": "Custo estimado, não faturado. cache_creation é cobrado à taxa de escrita de 5 min. Haiku 5.5 tem tier por tamanho do prompt (input + cache). Atualizar com nova consulta à página oficial.",
+    "models": {
+      "claude-haiku-5-5": {
+        "input": 0.1,
+        "output": 0.5,
+        "cache_write_5m": 0.125,
+        "cache_read": 0.01,
+        "over_threshold": {
+          "prompt_tokens_gt": 100000,
+          "input": 0.5,
+          "output": 2.5,
+          "cache_write_5m": 0.625,
+          "cache_read": 0.05
+        }
+      },
+      "claude-sonnet-5-5": {
+        "input": 2.0,
+        "output": 10.0,
+        "cache_write_5m": 2.5,
+        "cache_read": 0.1
+      },
+      "claude-opus-5-5": {
+        "input": 4.0,
+        "output": 20.0,
+        "cache_write_5m": 5.0,
+        "cache_read": 0.2
+      }
+    }
+  },
+  "aliases": {
+    "haiku": "claude-haiku-5-5",
+    "sonnet": "claude-sonnet-5-5",
+    "opus": "claude-opus-5-5"
   }
 }

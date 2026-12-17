@@ -16,11 +16,14 @@ import { fileURLToPath } from "node:url";
 import { createCanUseTool } from "./hitl.js";
 import { createSdkHooks } from "./hooks.js";
 import { createLogger, type Logger } from "../../lib/observability/logger.mjs";
+import { loadPricing, turnCost } from "../../lib/observability/cost.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const eml = process.argv[2] ?? "data/inbox/01-refund-request.eml";
 /** Lead = triage/tools/texto; gates no código. Override: LEAD_MODEL */
 const leadModel = process.env.LEAD_MODEL?.trim() || "haiku";
+
+const pricing = loadPricing(root);
 
 const OUTCOMES = ["auto_refund", "hitl_pending", "no_refund", "needs_info", "denied"] as const;
 type Outcome = (typeof OUTCOMES)[number];
@@ -116,7 +119,7 @@ async function main() {
         "mcp__ecommerce__report_product_issue",
         "mcp__ecommerce__send_email",
       ],
-      canUseTool: createCanUseTool(root),
+      canUseTool: createCanUseTool(root, logger),
       hooks: createSdkHooks(root),
     },
   })) {
@@ -159,6 +162,7 @@ async function main() {
         }
       }
       if (isNew) {
+        const cost = turnCost(pricing, row.model, row);
         logger.info("llm.turn", {
           turn: row.turn,
           model: row.model,
@@ -167,6 +171,9 @@ async function main() {
           cache_read_input_tokens: row.cache_read_input_tokens,
           cache_creation_input_tokens: row.cache_creation_input_tokens,
           latency_ms: row.latency_ms,
+          cost_usd: cost.cost_usd,
+          price_tier: cost.tier,
+          priced_model: cost.priced_model,
         });
       }
     }
