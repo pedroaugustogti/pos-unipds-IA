@@ -30,7 +30,7 @@ Workflow **multi-agent + multi-tools** de suporte a e-commerce via **leitura de 
 
 ## Segurança
 
-- `process_refund` em `permissions.ask` + PreToolUse `pre_refund_gate.py`
+- `process_refund` em `permissions.ask` + PreToolUse `pre_refund_gate.mjs`
 - Deny: `.env`, force-push, `rm -rf`, pipe-to-shell
 - PostToolUse: audit JSONL em `data/audit/`
 

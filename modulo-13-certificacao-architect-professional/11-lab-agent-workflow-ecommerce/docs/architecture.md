@@ -57,7 +57,7 @@
 | Skills | `.claude/skills/*/SKILL.md` + `scripts/` + `lib/` |
 | Slash | `.claude/commands/*.md` |
 | Rules path | `.claude/rules/*.md` |
-| Hooks FS | `.claude/hooks/*.py` (Pre/PostToolUse) |
+| Hooks FS | `.claude/hooks/*.mjs` (Pre/PostToolUse) |
 | Config | `config/inbox-poll.json` + `config/infra.json` |
 | Workers | `workers/email-ingress/` (Email Routing → KV) |
 | Infra | `docker-compose.yml` → Postgres + Kafka |
@@ -126,6 +126,6 @@ Prompt sozinho não é controle (D5). Aqui:
 2. `send_email` — suporte reply-only (`support-*` + `email_id` live); checkout outbound (`purchase-confirmation` via EverShop `lab-email` / `order_placed`)
 3. Política declarativa (`policy/`)
 4. Skill com script `eval_policy.py`
-5. PreToolUse `pre_refund_gate.py` (exit 2)
+5. PreToolUse `pre_refund_gate.mjs` (exit 2)
 6. `permissions.ask` em `process_refund`
 7. SDK `canUseTool` para lab headless

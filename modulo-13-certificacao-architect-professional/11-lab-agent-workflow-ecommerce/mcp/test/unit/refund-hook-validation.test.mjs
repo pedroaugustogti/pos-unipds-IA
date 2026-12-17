@@ -1,5 +1,5 @@
 /**
- * Validação de refund sem dinheiro: gate CLI e hook PreToolUse (pre_refund_gate.py).
+ * Validação de refund sem dinheiro: gate CLI e hook PreToolUse (pre_refund_gate.mjs).
  * Não toca Postgres, não escreve em data/approvals e não move dinheiro.
  * Os casos só leem a política e checam os códigos de saída.
  */
@@ -11,7 +11,7 @@ import { spawnSync } from "node:child_process";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const CLI = resolve(REPO, "mcp/scripts/refund-gate.mjs");
-const HOOK = resolve(REPO, ".claude/hooks/pre_refund_gate.py");
+const HOOK = resolve(REPO, ".claude/hooks/pre_refund_gate.mjs");
 const TIMEOUT_MS = 20000;
 
 // Pré-condição: a flag de aprovação humana obrigatória está ativa na política de runtime.
@@ -28,7 +28,7 @@ function runCli(payload) {
 }
 
 function runHook(toolInput) {
-  return spawnSync("python", [HOOK], {
+  return spawnSync("node", [HOOK], {
     cwd: REPO,
     input: JSON.stringify({ tool_input: toolInput }),
     encoding: "utf8",
@@ -50,7 +50,7 @@ function runHook(toolInput) {
   }
 }
 
-// b. Hook pre_refund_gate.py, mesmo payload de ORD-2002 sem aprovação: bloqueia.
+// b. Hook pre_refund_gate.mjs, mesmo payload de ORD-2002 sem aprovação: bloqueia.
 {
   const approvalPath = resolve(REPO, "data/approvals/ORD-2002.json");
   if (existsSync(approvalPath)) {

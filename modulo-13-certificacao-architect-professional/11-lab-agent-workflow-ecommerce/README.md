@@ -74,7 +74,7 @@ No chat:
 - `/resolve-case data/inbox/02-refund-high-value.eml` → depois `/approve-refund ORD-2002`
 - ou: “Processe o e-mail `data/inbox/03-payment-issue.eml` seguindo a política HITL”
 
-Refund > limiar → Claude Code pede confirmação (`ask` em `process_refund`) **e** o hook `pre_refund_gate.py` bloqueia se não houver aprovação bound.
+Refund > limiar → Claude Code pede confirmação (`ask` em `process_refund`) **e** o hook `pre_refund_gate.mjs` bloqueia se não houver aprovação bound.
 
 ## Infra local (Postgres + Kafka)
 
@@ -147,7 +147,7 @@ npm run mcp:smoke
 |---------|----------|
 | D1 orquestrador / subagente | `CLAUDE.md`, `.claude/agents/` |
 | D3 tools / MCP / least privilege | `.mcp.json`, `mcp/`, `settings.json` allow/ask |
-| D5 HITL / governança | `policy/`, hooks `pre_refund_gate.py`, `sdk/src/hitl.ts` |
+| D5 HITL / governança | `policy/`, hooks `pre_refund_gate.mjs`, `sdk/src/hitl.ts` |
 | D7 packaging / hooks / skills | `.claude/skills/`, hooks Pre/Post, `commands/` |
 
 Detalhe: [`docs/study/study-map.md`](./docs/study/study-map.md) · arquitetura: [`docs/architecture.md`](./docs/architecture.md).

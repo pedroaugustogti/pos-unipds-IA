@@ -7,7 +7,7 @@
 | D3 least privilege tools | `settings.json` allow/ask/deny; subagents sem `process_refund` |
 | D3 MCP | `.mcp.json`, `mcp/ecommerce-server.mjs` |
 | D3 idempotência | `process_refund` + chave em `data/store.json` → `refunds` |
-| D5 HITL | `policy/hitl-refund.yaml`, Skill `hitl-refund-gate`, `pre_refund_gate.py`, `sdk/src/hitl.ts` |
+| D5 HITL | `policy/hitl-refund.yaml`, Skill `hitl-refund-gate`, `pre_refund_gate.mjs`, `sdk/src/hitl.ts` |
 | D5 guardrail determinístico | hooks PreToolUse exit 2 (não “pedir cuidado” no prompt) |
 | D7 packaging / Skills | `.claude/skills/*/SKILL.md` + scripts versionados |
 | D7 hooks | Pre/PostToolUse em settings + SDK `hooks` |

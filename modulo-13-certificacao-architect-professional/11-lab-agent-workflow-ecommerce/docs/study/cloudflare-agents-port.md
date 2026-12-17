@@ -9,7 +9,7 @@ Study note (CCAR-P D3/D5): same ecommerce refund workflow, Cloudflare-native run
 | Lead + subagents (Claude Code) | Agents SDK `Agent` / chat agent | Stateful agent on Durable Object |
 | `.mcp.json` + `mcp/ecommerce-server.mjs` (stdio) | Worker + `createMcpHandler` | Remote MCP over HTTP; same tools |
 | `policy/hitl-refund.yaml` + approval file | `AgentWorkflow` + `waitForApproval()` | Durable pause up to days; no FS gate |
-| PreToolUse `pre_refund_gate.py` | Workflow step before `process_refund` | Gate in code, not prompt |
+| PreToolUse `pre_refund_gate.mjs` | Workflow step before `process_refund` | Gate in code, not prompt |
 | `sdk/src/hitl.ts` canUseTool | Workflow approval payload | Same bind-to-args idea |
 | `data/audit/*.jsonl` | Workflow logs + Workers observability | Centralized audit |
 
