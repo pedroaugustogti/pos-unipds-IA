@@ -3,6 +3,10 @@
     "ecommerce": {
       "command": "node",
       "args": ["./mcp/ecommerce-server.mjs"]
+    },
+    "postgres_ro": {
+      "command": "node",
+      "args": ["./mcp/postgres-readonly/server.mjs"]
     }
   }
 }
