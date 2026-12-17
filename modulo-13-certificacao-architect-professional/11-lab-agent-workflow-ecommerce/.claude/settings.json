@@ -24,17 +24,16 @@
       "mcp__ecommerce__verify_payment",
       "mcp__ecommerce__report_delivery_delay",
       "mcp__ecommerce__report_product_issue",
-      "mcp__ecommerce__send_email",
       "Bash(python .claude/skills/*/scripts/*.py)",
       "Bash(python .claude/hooks/*.py)",
       "Bash(node mcp/scripts/refund-gate.mjs gate *)"
     ],
     "ask": [
       "mcp__ecommerce__process_refund",
+      "mcp__ecommerce__send_email",
       "Bash(git push *)",
       "Bash(git commit *)",
-      "Edit(.claude/settings.json)",
-      "mcp__ecommerce__process_refund"
+      "Edit(.claude/settings.json)"
     ],
     "deny": [
       "Read(./.env)",
@@ -83,6 +82,15 @@
       }
     ],
     "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/policy_parity.py\""
+          }
+        ]
+      },
       {
         "matcher": "mcp__ecommerce__.*",
         "hooks": [
