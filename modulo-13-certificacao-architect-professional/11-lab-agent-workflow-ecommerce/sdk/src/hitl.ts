@@ -10,7 +10,13 @@ import type { Logger } from "../../lib/observability/logger.mjs";
  *     node mcp/scripts/refund-gate.mjs approve --order ORD --amount N --reason R --approver NOME
  * O servidor MCP repete a checagem com o saldo real (reembolsos anteriores).
  */
-export function createCanUseTool(root: string, logger?: Logger) {
+export type GateObserver = {
+  /** Modo harness: nunca executa refund. Decisão permitida vira deny com would_execute=true. */
+  dryRun?: boolean;
+  onGate?: (event: { order_id: string; amount_cents: number; can_execute: boolean; reason_code: string }) => void;
+};
+
+export function createCanUseTool(root: string, logger?: Logger, observer: GateObserver = {}) {
   return async (toolName: string, toolInput: Record<string, unknown>): Promise<PermissionResult> => {
     const isRefund =
       toolName === "mcp__ecommerce__process_refund" || toolName.endsWith("__process_refund");
@@ -37,6 +43,15 @@ export function createCanUseTool(root: string, logger?: Logger) {
       reason: gate.reason,
     };
     logger?.info("policy_gate", event);
+    observer.onGate?.({
+      order_id: event.order_id,
+      amount_cents: event.amount_cents,
+      can_execute: gate.canExecute,
+      reason_code: event.reason_code,
+    });
+    if (observer.dryRun) {
+      return { behavior: "deny", message: "dry_run: harness não executa refund" };
+    }
     if (gate.canExecute) {
       return { behavior: "allow", updatedInput: toolInput };
     }

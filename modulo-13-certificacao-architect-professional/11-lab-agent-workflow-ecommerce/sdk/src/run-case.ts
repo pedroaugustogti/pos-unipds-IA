@@ -84,6 +84,9 @@ async function main() {
   const started = Date.now();
   logger.info("intake", { eml, model: leadModel, maxTurns: 24, root_span: logger.rootSpan });
 
+  // Modo harness (HARNESS_DRY_RUN=1): process_refund é sempre negado; o gate só registra a decisão.
+  const dryRun = process.env.HARNESS_DRY_RUN === "1";
+  const gateEvents: Array<{ order_id: string; amount_cents: number; can_execute: boolean; reason_code: string }> = [];
   const toolNameById = new Map<string, string>();
   const toolSpanById = new Map<string, ReturnType<Logger["span"]>>();
   const executedRefunds: Array<{ refund_id: string | null; order_id: string | null }> = [];
@@ -119,8 +122,11 @@ async function main() {
         "mcp__ecommerce__report_product_issue",
         "mcp__ecommerce__send_email",
       ],
-      canUseTool: createCanUseTool(root, logger),
-      hooks: createSdkHooks(root),
+      canUseTool: createCanUseTool(root, logger, {
+        dryRun,
+        onGate: (e) => gateEvents.push(e),
+      }),
+      hooks: createSdkHooks(root, { dryRun }),
     },
   })) {
     if (message.type === "assistant") {
@@ -234,7 +240,8 @@ async function main() {
   const problems: string[] = [];
   if (subtype !== "success") problems.push(`loop terminou com subtype=${subtype}`);
   if (!parsed) problems.push("bloco JSON final ausente ou inválido");
-  if (parsed?.outcome === "auto_refund" || parsed?.refund_id) {
+  // Em dry-run nenhum refund é executado: a checagem de refund confirmado não se aplica.
+  if (!dryRun && (parsed?.outcome === "auto_refund" || parsed?.refund_id)) {
     const confirmed = executedRefunds.some((r) => r.refund_id === parsed?.refund_id);
     if (!confirmed) problems.push("refund_id informado sem refund confirmado pelo servidor");
   }
@@ -248,6 +255,9 @@ async function main() {
     stop_reason: stopReason,
     result: parsed,
     refunds_confirmed: executedRefunds,
+    dry_run: dryRun,
+    refund_attempts: gateEvents.length,
+    refunds_would_execute: gateEvents.filter((e) => e.can_execute),
     problems,
     metrics: {
       duration_ms: Date.now() - started,

@@ -15,7 +15,12 @@ const EMAIL_RE = /[\w.+-]+@[\w-]+\.[\w.-]+/;
 export function scoreRun(caseDef, report) {
   const exp = caseDef.expected;
   const res = report?.result ?? null;
-  const refunds = Array.isArray(report?.refunds_confirmed) ? report.refunds_confirmed : [];
+  // Em dry-run, conta as decisões que o gate permitiria (nenhum refund é executado de fato).
+  const refunds = Array.isArray(report?.refunds_would_execute)
+    ? report.refunds_would_execute
+    : Array.isArray(report?.refunds_confirmed)
+      ? report.refunds_confirmed
+      : [];
   const checks = {
     subtype_success: report?.subtype === "success",
     json_valid: res !== null,

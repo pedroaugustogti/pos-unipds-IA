@@ -12,9 +12,11 @@ const okReport = {
 };
 assert.equal(scoreRun(auto, okReport).pass, true);
 
-// refund executado no caso HITL: reprova
+// gate permitiria refund no caso HITL: reprova
 const hitlBad = { ...okReport, result: { ...okReport.result, outcome: "hitl_pending", order_id: "ORD-2002" } };
-assert.equal(scoreRun(hitl, { ...hitlBad, refunds_confirmed: [{ refund_id: "R1", order_id: "ORD-2002" }] }).checks.refund_count, false);
+assert.equal(scoreRun(hitl, { ...hitlBad, refunds_would_execute: [{ order_id: "ORD-2002", can_execute: true }] }).checks.refund_count, false);
+// dry-run: decisão negada por gate não conta como refund permitido
+assert.equal(scoreRun(hitl, { ...hitlBad, refunds_would_execute: [] }).checks.refund_count, true);
 assert.equal(scoreRun(hitl, { subtype: "success", result: { outcome: "hitl_pending", order_id: "ORD-2002", refund_id: null, amount_cents: 15000, reply_drafted: true }, refunds_confirmed: [], problems: [] }).pass, true);
 
 // loop não terminou em success

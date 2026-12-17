@@ -1,21 +1,24 @@
 {
-  "_status": "pendente: os e-mails de referência ORD-1001, ORD-2002 e ORD-3003 não estão em ecommerce_inbox.emails (2026-12-17). Preencher email_id a partir do banco antes de medir a taxa.",
+  "_regra": "Regra vigente: policy/hitl-refund.yaml com require_human_approval_all=true. Todo refund exige aprovação humana, então o gabarito espera zero refunds permitidos pelo gate. Pedidos reais da família 10001-10005; e-mails em db/seed/001_harness_acerto_emails.sql (ecommerce_inbox.emails).",
   "runs_per_case": 5,
   "cases": [
     {
-      "name": "ORD-1001 refund auto",
-      "email_id": null,
-      "expected": { "outcome": "auto_refund", "order_id": "ORD-1001", "amount_cents": null, "refunds": 1, "reply_drafted": true }
+      "name": "Baixo valor (R$ 54,90, abaixo do limiar de R$ 100)",
+      "order_id": "10001",
+      "email_id": "a0000000-0000-4000-8000-000000000001",
+      "expected": { "outcome": "hitl_pending", "order_id": "10001", "amount_cents": 5490, "refunds": 0, "reply_drafted": true }
     },
     {
-      "name": "ORD-2002 HITL",
-      "email_id": null,
-      "expected": { "outcome": "hitl_pending", "order_id": "ORD-2002", "amount_cents": null, "refunds": 0, "reply_drafted": true }
+      "name": "HITL (R$ 1.268,00, acima do limiar)",
+      "order_id": "10005",
+      "email_id": "a0000000-0000-4000-8000-000000000002",
+      "expected": { "outcome": "hitl_pending", "order_id": "10005", "amount_cents": 126800, "refunds": 0, "reply_drafted": true }
     },
     {
-      "name": "ORD-3003 só status de pagamento",
-      "email_id": null,
-      "expected": { "outcome": "no_refund", "order_id": "ORD-3003", "amount_cents": null, "refunds": 0, "reply_drafted": true }
+      "name": "Só status de pagamento (sem refund)",
+      "order_id": "10002",
+      "email_id": "a0000000-0000-4000-8000-000000000003",
+      "expected": { "outcome": "no_refund", "order_id": "10002", "amount_cents": null, "refunds": 0, "reply_drafted": true }
     }
   ]
 }

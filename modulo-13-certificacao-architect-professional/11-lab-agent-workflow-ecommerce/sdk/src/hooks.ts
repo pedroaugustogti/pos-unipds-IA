@@ -9,7 +9,7 @@ import { evaluateRefundGate } from "./policy.js";
  *   o canUseTool e o servidor MCP fazem a mesma checagem.
  * - PostToolUse: audita a chamada.
  */
-export function createSdkHooks(root: string) {
+export function createSdkHooks(root: string, opts: { dryRun?: boolean } = {}) {
   const auditPath = resolve(root, "data/audit/sdk-hooks.jsonl");
   mkdirSync(resolve(root, "data/audit"), { recursive: true });
 
@@ -34,7 +34,16 @@ export function createSdkHooks(root: string) {
       String(toolInput.reason_id ?? ""),
       String(toolInput.currency ?? "BRL"),
     );
-    audit({ event: "PreToolUse", tool: input.tool_name, gate });
+    audit({ event: "PreToolUse", tool: input.tool_name, gate, dry_run: Boolean(opts.dryRun) });
+    if (opts.dryRun) {
+      return {
+        hookSpecificOutput: {
+          hookEventName: "PreToolUse",
+          permissionDecision: "deny",
+          permissionDecisionReason: "dry_run: harness não executa refund",
+        },
+      } as HookJSONOutput;
+    }
     if (gate.canExecute) return {};
     return {
       hookSpecificOutput: {
