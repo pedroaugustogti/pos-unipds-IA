@@ -30,9 +30,9 @@ const PROBES = {
   "pre_refund_gate.mjs": {
     payload: {
       tool_name: "mcp__ecommerce__process_refund",
-      tool_input: { order_id: "ORD-WIRING-PROBE", amount_cents: 5000, reason_id: "defect", currency: "BRL" },
+      tool_input: { order_id: "ORD-WIRING-PROBE", amount_cents: 25000, reason_id: "defect", currency: "BRL" },
     },
-    expect: 2, // fail-closed: sem aprovação, sem banco
+    expect: 2, // fail-closed: acima do limiar, sem aprovação, sem banco
   },
   "policy_parity.mjs": {
     payload: { tool_name: "Read", tool_input: { file_path: "README.md" } },

@@ -3,7 +3,7 @@
   "currency": "BRL",
   "default": "auto",
   "auto_max_cents": 10000,
-  "require_human_approval_all": true,
+  "require_human_approval_all": false,
   "exposure_basis": "refunded_before_plus_amount",
   "approval_file_pattern": "data/approvals/{order_id}.json",
   "approval_ttl_hours": 24,

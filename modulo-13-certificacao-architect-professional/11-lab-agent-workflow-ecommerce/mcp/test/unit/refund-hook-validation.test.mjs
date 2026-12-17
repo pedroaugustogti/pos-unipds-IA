@@ -16,7 +16,7 @@ const TIMEOUT_MS = 20000;
 
 // Pré-condição: a flag de aprovação humana obrigatória está ativa na política de runtime.
 const policy = JSON.parse(readFileSync(resolve(REPO, "policy/hitl-refund.json"), "utf8"));
-assert.equal(policy.require_human_approval_all, true, "pré-condição: flag require_human_approval_all ligada");
+assert.equal(policy.require_human_approval_all, false, "pré-condição: flag require_human_approval_all desligada (limiar de R$ 100)");
 
 function runCli(payload) {
   return spawnSync("node", [CLI, "gate"], {
@@ -61,10 +61,10 @@ function runHook(toolInput) {
   }
 }
 
-// c. Hook com pedido fictício de valor baixo: com a flag ativa, sem aprovação, bloqueia.
+// c. Hook com pedido fictício acima do limiar, sem aprovação (flag desligada): bloqueia.
 {
-  const r = runHook({ order_id: "ORD-FAKE-VAL-1", amount_cents: 5000, reason_id: "defect", currency: "BRL" });
-  assert.equal(r.status, 2, `hook exit esperado 2 (flag ativa), veio ${r.status}: ${r.stderr}`);
+  const r = runHook({ order_id: "ORD-FAKE-VAL-1", amount_cents: 25000, reason_id: "defect", currency: "BRL" });
+  assert.equal(r.status, 2, `hook exit esperado 2 (acima do limiar), veio ${r.status}: ${r.stderr}`);
 }
 
 // d. Gate CLI com amount_cents 0: rejeitado pela validação.

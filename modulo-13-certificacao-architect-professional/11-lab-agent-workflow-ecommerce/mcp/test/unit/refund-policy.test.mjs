@@ -73,18 +73,21 @@ const args = { order_id: "ORD-2002", amount_cents: 25000, reason_id: "defect", c
   assert.equal(checkApproval({ invalid: true }, args).ok, false);
 }
 
-// Flag require_human_approval_all: todo refund exige aprovação, mesmo abaixo do limiar.
+// Flag require_human_approval_all desligada na política de runtime: volta o limiar.
+assert.equal(policy.require_human_approval_all, false);
+
+// Flag ligada (modo antigo), testada explicitamente: todo refund exige aprovação, mesmo abaixo do limiar.
 {
-  assert.equal(policy.require_human_approval_all, true);
+  const flagPolicy = { ...policy, require_human_approval_all: true };
   const small = { ...args, amount_cents: 1000 };
-  const blocked = evaluateRefundDecision({ policy, args: small, approval: null });
+  const blocked = evaluateRefundDecision({ policy: flagPolicy, args: small, approval: null });
   assert.equal(blocked.decision, "hitl");
   assert.equal(blocked.canExecute, false);
 
   const dir = mkdtempSync(join(tmpdir(), "refund-policy-"));
   mkdirSync(join(dir, "data/approvals"), { recursive: true });
   const { data } = writeApproval(dir, { ...small, approver: "teste" });
-  const allowed = evaluateRefundDecision({ policy, args: small, approval: data });
+  const allowed = evaluateRefundDecision({ policy: flagPolicy, args: small, approval: data });
   assert.equal(allowed.decision, "hitl");
   assert.equal(allowed.canExecute, true);
 }
