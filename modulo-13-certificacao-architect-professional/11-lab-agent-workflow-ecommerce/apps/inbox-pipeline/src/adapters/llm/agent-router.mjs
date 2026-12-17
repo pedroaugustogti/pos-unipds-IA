@@ -76,6 +76,7 @@ export function createAgentRouter({ root, logger, routerConfig = {} }) {
         turns,
         sendEmailOk,
         resolved,
+        diagnostics,
       } = await runClaudePrint({
         root,
         prompt,
@@ -100,6 +101,9 @@ export function createAgentRouter({ root, logger, routerConfig = {} }) {
         sendEmailOk,
         resolved,
         model,
+        // resultSeen=false com streamLines=0 indica falha antes do result (auth/timeout), não ausência de tools.
+        result_seen: diagnostics?.resultSeen ?? null,
+        stream_lines: diagnostics?.streamLines ?? null,
       });
 
       return {
@@ -309,6 +313,14 @@ function parseStreamJson(lines) {
   let summary = "";
   let usage = { input_tokens: 0, output_tokens: 0 };
   let turns = 0;
+  // Uso por resposta do modelo (mensagens "assistant"); a mesma resposta pode vir em mais de um bloco.
+  const seenMessageIds = new Set();
+  let assistantTurns = 0;
+  let assistantInput = 0;
+  let assistantOutput = 0;
+  let assistantCacheRead = 0;
+  let assistantCacheCreate = 0;
+  let resultSeen = false;
 
   for (const line of lines) {
     let msg;
@@ -319,6 +331,16 @@ function parseStreamJson(lines) {
     }
 
     if (msg.type === "assistant") {
+      const mid = msg.message?.id;
+      const mu = msg.message?.usage;
+      if (mu && (!mid || !seenMessageIds.has(mid))) {
+        if (mid) seenMessageIds.add(mid);
+        assistantTurns += 1;
+        assistantInput += Number(mu.input_tokens ?? 0);
+        assistantOutput += Number(mu.output_tokens ?? 0);
+        assistantCacheRead += Number(mu.cache_read_input_tokens ?? 0);
+        assistantCacheCreate += Number(mu.cache_creation_input_tokens ?? 0);
+      }
       const content = msg.message?.content;
       if (Array.isArray(content)) {
         for (const block of content) {
@@ -373,39 +395,42 @@ function parseStreamJson(lines) {
     }
 
     if (msg.type === "result") {
+      resultSeen = true;
       turns = msg.num_turns ?? turns;
       if (msg.result) summary = summary || String(msg.result);
+      // Totais do result (CLI): usage + modelUsage (camelCase). Fallback: soma por turn.
       const u = msg.usage || {};
-      let input = u.input_tokens ?? u.inputTokens ?? 0;
-      let output = u.output_tokens ?? u.outputTokens ?? 0;
-      const since = msg.model_usage_since_last_result || msg.modelUsageSinceLastResult;
-      if (since && typeof since === "object") {
-        for (const m of Object.values(since)) {
+      const modelUsage = msg.modelUsage || msg.model_usage_since_last_result || {};
+      let input = Number(u.input_tokens ?? 0);
+      let output = Number(u.output_tokens ?? 0);
+      let cacheRead = Number(u.cache_read_input_tokens ?? 0);
+      let cacheCreate = Number(u.cache_creation_input_tokens ?? 0);
+      if (!input && !output) {
+        for (const m of Object.values(modelUsage)) {
           if (!m || typeof m !== "object") continue;
-          input += Number(m.inputTokens ?? m.input_tokens ?? 0);
-          output += Number(m.outputTokens ?? m.output_tokens ?? 0);
-          if (m.cacheReadInputTokens) {
-            input += Number(m.cacheReadInputTokens);
-            usage.cache_read_input_tokens =
-              (usage.cache_read_input_tokens || 0) + Number(m.cacheReadInputTokens);
-          }
-          if (m.cacheCreationInputTokens) {
-            input += Number(m.cacheCreationInputTokens);
-            usage.cache_creation_input_tokens =
-              (usage.cache_creation_input_tokens || 0) + Number(m.cacheCreationInputTokens);
-          }
-          if (m.costUSD != null) {
-            usage.total_cost_usd =
-              (usage.total_cost_usd || 0) + Number(m.costUSD);
-          }
+          input += Number(m.inputTokens ?? 0);
+          output += Number(m.outputTokens ?? 0);
+          cacheRead += Number(m.cacheReadInputTokens ?? 0);
+          cacheCreate += Number(m.cacheCreationInputTokens ?? 0);
         }
       }
+      if (!input && !output) {
+        input = assistantInput;
+        output = assistantOutput;
+        cacheRead = assistantCacheRead;
+        cacheCreate = assistantCacheCreate;
+      }
       usage = {
-        ...usage,
-        input_tokens: input || usage.input_tokens,
-        output_tokens: output || usage.output_tokens,
+        input_tokens: input,
+        output_tokens: output,
+        cache_read_input_tokens: cacheRead,
+        cache_creation_input_tokens: cacheCreate,
       };
-      if (msg.total_cost_usd != null) usage.total_cost_usd = msg.total_cost_usd;
+      if (msg.total_cost_usd != null) usage.total_cost_usd = Number(msg.total_cost_usd);
+      else {
+        const cost = Object.values(modelUsage).reduce((acc, m) => acc + Number(m?.costUSD ?? 0), 0);
+        if (cost) usage.total_cost_usd = cost;
+      }
       if (msg.is_error) {
         throw new Error(String(msg.result || "claude result error").slice(0, 400));
       }
@@ -426,9 +451,10 @@ function parseStreamJson(lines) {
     tools,
     summary,
     usage,
-    turns,
+    turns: turns || assistantTurns,
     sendEmailOk,
     resolved: sendEmailOk || resolvedFlag,
+    diagnostics: { streamLines: lines.length, resultSeen, assistantTurns },
   };
 }
 

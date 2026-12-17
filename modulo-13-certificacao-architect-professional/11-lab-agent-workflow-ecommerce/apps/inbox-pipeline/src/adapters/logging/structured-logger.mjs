@@ -1,5 +1,6 @@
 import { appendFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
+import { redactDeep } from "../../../../../lib/observability/logger.mjs";
 
 /**
  * @param {{
@@ -15,11 +16,15 @@ export function createStructuredLogger({
 }) {
   async function write(level, fields) {
     const ts = new Date().toISOString();
+    // Fase 1 observabilidade: redação de PII/segredos antes de qualquer saída (stdout, audit, Postgres).
+    // trace_id = correlationId (um trace por e-mail) quando o chamador não informar um explicitamente.
+    const safe = redactDeep(fields ?? {});
     const entry = {
       ts,
       level,
       service,
-      ...fields,
+      trace_id: fields?.trace_id ?? fields?.correlationId ?? null,
+      ...safe,
     };
     const line = JSON.stringify(entry);
     if (level === "error") console.error(line);
@@ -44,7 +49,7 @@ export function createStructuredLogger({
           level,
           durationMs: fields.durationMs ?? null,
           correlationId: fields.correlationId || fields.emailId || null,
-          payload: fields,
+          payload: safe,
         });
       } catch (err) {
         console.error(

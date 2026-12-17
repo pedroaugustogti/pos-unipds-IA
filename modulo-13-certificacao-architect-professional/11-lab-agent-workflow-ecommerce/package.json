@@ -26,14 +26,14 @@
     "inbox:e2e:report": "node .claude/skills/inbox-e2e/scripts/build_report.mjs",
     "inbox:migrate": "node .claude/skills/inbox-db/scripts/migrate_fs_inbox.mjs",
     "model:reliability": "node apps/inbox-pipeline/src/cli/reliability.mjs",
-
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",
     "infra:ps": "docker compose ps",
     "worker:email:deploy": "npm run deploy --prefix workers/email-ingress",
     "policy:eval": "python .claude/skills/hitl-refund-gate/scripts/eval_policy.py",
     "refund:approve": "node mcp/scripts/refund-gate.mjs approve",
-    "typecheck": "tsc -p sdk/tsconfig.json --noEmit"
+    "typecheck": "tsc -p sdk/tsconfig.json --noEmit",
+    "obs:test:unit": "node lib/observability/test/logger.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.1.77",
