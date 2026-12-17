@@ -19,7 +19,7 @@ Secrets só em `.env` (lab 11 e `store/.env`). `config/infra.json` usa `password
 1. Docker Desktop → **Start when you log in**.
 2. Startup folder: VBS ocultos (`LabEcommerceInfraUp.vbs` + `LabEcommerceCloudflared.vbs`) — sem prompts.
    - Re-registrar: `ops/host/compose/register-docker-boot.ps1` e `ops/host/tunnel/register-cloudflared-startup.ps1`
-3. pm2: `pm2-windows-startup` + `pm2 save` (resurrect poll/consume/evershop). Apps com `windowsHide: true`; patch EverShop cron/event no `postinstall`/`build` (`npm run patch:windows-hide`).
+3. pm2: `ops/host/windows/register-pm2-hidden-startup.ps1` (Startup **oculto**; não use `pm2-windows-startup` — abre console `C:\BEES\node`). Apps com `windowsHide: true`; patch EverShop no `postinstall`/`build` (`npm run patch:windows-hide`).
 
 Manual se Startup falhar:
 
