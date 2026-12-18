@@ -1,0 +1,30 @@
+spring:
+  main:
+    web-application-type: none
+    banner-mode: off
+  datasource:
+    url: jdbc:postgresql://${INBOX_PG_HOST:localhost}:${INBOX_PG_PORT:5434}/${INBOX_PG_DATABASE:ecommerce_inbox}
+    username: ${INBOX_PG_USER:lab}
+    password: ${INBOX_POSTGRES_PASSWORD:${INBOX_PG_PASSWORD:}}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      client-id: ${KAFKA_PRODUCER_CLIENT_ID:lab-inbox-producer-java}
+
+acme:
+  inbox:
+    inbox-dir: ${ACME_INBOX_DIR:../11-lab-agent-workflow-ecommerce/data/inbox}
+    max-retries: ${KAFKA_MAX_RETRIES:3}
+    kafka:
+      queue-topic: ${KAFKA_TOPIC_QUEUE:emails.queue}
+      dlq-topic: ${KAFKA_TOPIC_DLQ:emails.queue.dlq}
+      producer-client-id: ${KAFKA_PRODUCER_CLIENT_ID:lab-inbox-producer-java}
+      consumer-group-id: ${KAFKA_CONSUMER_GROUP_ID:lab-inbox-triage-java}
+
+logging:
+  level:
+    com.acme.lab.inbox: INFO

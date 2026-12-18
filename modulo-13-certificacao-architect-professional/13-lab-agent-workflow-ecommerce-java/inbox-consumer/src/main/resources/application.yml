@@ -1,0 +1,71 @@
+spring:
+  main:
+    web-application-type: none
+    banner-mode: off
+  datasource:
+    url: jdbc:postgresql://${INBOX_PG_HOST:localhost}:${INBOX_PG_PORT:5434}/${INBOX_PG_DATABASE:ecommerce_inbox}
+    username: ${INBOX_PG_USER:lab}
+    password: ${INBOX_POSTGRES_PASSWORD:${INBOX_PG_PASSWORD:}}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      client-id: ${KAFKA_CONSUMER_REPUBLISH_CLIENT_ID:lab-inbox-consumer-java}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP_ID:lab-inbox-triage-java}
+      auto-offset-reset: earliest
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY}
+      chat:
+        options:
+          model: ${acme.lab.lead-model}
+          max-tokens: 8192
+    mcp:
+      client:
+        type: SYNC
+        toolcallback:
+          enabled: true
+        stdio:
+          connections:
+            ecommerce:
+              command: java
+              args:
+                - -jar
+                - "${acme.lab.mcp-server-jar}"
+
+acme:
+  obs:
+    enabled: ${ACME_OBS_ENABLED:true}
+    jdbc-url: jdbc:postgresql://${OBS_PG_HOST:${INBOX_PG_HOST:localhost}}:${OBS_PG_PORT:${INBOX_PG_PORT:5434}}/${OBS_PG_DATABASE:ecommerce_obs}
+    username: ${OBS_PG_USER:${INBOX_PG_USER:lab}}
+    password: ${OBS_POSTGRES_PASSWORD:${INBOX_POSTGRES_PASSWORD:${INBOX_PG_PASSWORD:}}}
+    service-name: inbox-consumer-java
+  lab:
+    case-cli-enabled: false
+    node-lab-root: ${ACME_NODE_LAB_ROOT:../11-lab-agent-workflow-ecommerce}
+    mcp-server-jar: ${ACME_MCP_SERVER_JAR:../mcp-ecommerce-server/target/lab-ecommerce-mcp-server-0.1.0-SNAPSHOT.jar}
+    lead-model: ${ACME_LEAD_MODEL:claude-haiku-4-5-20251001}
+    max-tool-turns: 24
+    harness-dry-run: ${HARNESS_DRY_RUN:false}
+    policy-yaml-path: ${acme.lab.node-lab-root}/policy/hitl-refund.yaml
+    cases-output-dir: ${acme.lab.node-lab-root}/data/cases
+    compact-tool-result-max-chars: ${ACME_LEAD_COMPACT_TOOL_CHARS:2500}
+    history-rollup-enabled: ${ACME_LEAD_HISTORY_ROLLUP:true}
+  inbox:
+    # lead | router | stub (router = paridade agent-router.mjs)
+    triage-mode: ${ACME_INBOX_TRIAGE_MODE:router}
+    inbox-dir: ${ACME_INBOX_DIR:../11-lab-agent-workflow-ecommerce/data/inbox}
+    max-retries: ${KAFKA_MAX_RETRIES:3}
+    kafka:
+      queue-topic: ${KAFKA_TOPIC_QUEUE:emails.queue}
+      dlq-topic: ${KAFKA_TOPIC_DLQ:emails.queue.dlq}
+      producer-client-id: ${KAFKA_PRODUCER_CLIENT_ID:lab-inbox-producer-java}
+      consumer-group-id: ${KAFKA_CONSUMER_GROUP_ID:lab-inbox-triage-java}
+
+logging:
+  level:
+    com.acme.lab: INFO

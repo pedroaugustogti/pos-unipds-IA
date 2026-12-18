@@ -1,0 +1,11 @@
+# Perfil legado: MCP Node do lab 11 (ACME_MCP_BACKEND=node → spring.profiles.active=mcp-node)
+spring:
+  ai:
+    mcp:
+      client:
+        stdio:
+          connections:
+            ecommerce:
+              command: node
+              args:
+                - "${acme.lab.mcp-ecommerce-entry}"

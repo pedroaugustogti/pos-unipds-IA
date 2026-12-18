@@ -1,0 +1,43 @@
+# Paridade least-privilege do lab 11 (.claude/settings.json allow/deny) para MCP.
+# Padrões: sufixo * = prefixo no nome da tool (ex.: lookup_* → lookup_order).
+
+roles:
+  lead:
+    allow:
+      - lookup_*
+      - verify_payment
+      - report_*
+      - send_email
+      - process_refund
+      - redact_pii
+    deny:
+      - extract_email
+
+  router:
+    allow:
+      - lookup_*
+      - verify_payment
+      - report_*
+      - send_email
+      - redact_pii
+    deny:
+      - process_refund
+      - extract_email
+
+  subagent_lookup:
+    allow:
+      - lookup_*
+    deny:
+      - process_refund
+      - send_email
+      - verify_payment
+      - report_*
+
+  subagent_payment:
+    allow:
+      - verify_payment
+      - lookup_order
+    deny:
+      - process_refund
+      - send_email
+      - report_*

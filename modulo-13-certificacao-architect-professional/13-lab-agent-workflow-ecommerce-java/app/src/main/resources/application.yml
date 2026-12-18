@@ -1,0 +1,48 @@
+# Lab 11 ao lado: ../11-lab-agent-workflow-ecommerce
+acme:
+  lab:
+    case-cli-enabled: true
+    node-lab-root: ${ACME_NODE_LAB_ROOT:../11-lab-agent-workflow-ecommerce}
+    mcp-backend: ${ACME_MCP_BACKEND:java}
+    mcp-server-jar: ${ACME_MCP_SERVER_JAR:../mcp-ecommerce-server/target/lab-ecommerce-mcp-server-0.1.0-SNAPSHOT.jar}
+    mcp-ecommerce-entry: ${acme.lab.node-lab-root}/mcp/ecommerce-server.mjs
+    lead-model: ${ACME_LEAD_MODEL:claude-haiku-4-5-20251001}
+    max-tool-turns: 24
+    harness-dry-run: ${HARNESS_DRY_RUN:false}
+    orchestrated-case: ${ACME_ORCHESTRATED_CASE:false}
+    policy-yaml-path: ${acme.lab.node-lab-root}/policy/hitl-refund.yaml
+    cases-output-dir: ${acme.lab.node-lab-root}/data/cases
+    compact-tool-result-max-chars: ${ACME_LEAD_COMPACT_TOOL_CHARS:2500}
+    history-rollup-enabled: ${ACME_LEAD_HISTORY_ROLLUP:true}
+
+spring:
+  application:
+    name: lab-agent-workflow-app
+  main:
+    web-application-type: none
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY}
+      chat:
+        options:
+          model: ${acme.lab.lead-model}
+          max-tokens: 8192
+    mcp:
+      client:
+        type: SYNC
+        toolcallback:
+          enabled: true
+        stdio:
+          connections:
+            ecommerce:
+              command: java
+              args:
+                - -jar
+                - "${acme.lab.mcp-server-jar}"
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %5p [%X{lab.trace_id:-}|%X{lab.case_id:-}|%X{lab.channel:-}] %logger{36} - %msg%n"
+  level:
+    com.acme.lab: INFO
+    org.springframework.ai: INFO

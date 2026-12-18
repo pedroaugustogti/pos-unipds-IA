@@ -1,0 +1,43 @@
+spring:
+  main:
+    web-application-type: none
+    banner-mode: off
+  datasource:
+    url: jdbc:postgresql://${EVERSHOP_PG_HOST:localhost}:${EVERSHOP_PG_PORT:5435}/${EVERSHOP_PG_DATABASE:evershop}
+    username: ${EVERSHOP_PG_USER:evershop}
+    password: ${EVERSHOP_POSTGRES_PASSWORD:${EVERSHOP_PG_PASSWORD:}}
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        globally_quoted_identifiers: true
+        jdbc:
+          time_zone: UTC
+  ai:
+    mcp:
+      server:
+        name: acme-ecommerce
+        version: 2.4.0
+        stdio: true
+        type: SYNC
+
+acme:
+  mcp:
+    auto-max-cents: ${ACME_AUTO_MAX_CENTS:10000}
+    delivery-sla-days: 7
+    node-lab-root: ${ACME_NODE_LAB_ROOT:../11-lab-agent-workflow-ecommerce}
+    email-from: ${ACME_EMAIL_FROM:suporte@guardiaofamilia.com.br}
+    email-outbox-dir: ${ACME_EMAIL_OUTBOX_DIR:}
+    inbox:
+      jdbc-url: jdbc:postgresql://${INBOX_PG_HOST:localhost}:${INBOX_PG_PORT:5434}/${INBOX_PG_DATABASE:ecommerce_inbox}
+      username: ${INBOX_PG_USER:lab}
+      password: ${INBOX_POSTGRES_PASSWORD:${INBOX_PG_PASSWORD:}}
+
+logging:
+  level:
+    com.acme.ecommerce.mcp: INFO
+    org.springframework.ai: WARN

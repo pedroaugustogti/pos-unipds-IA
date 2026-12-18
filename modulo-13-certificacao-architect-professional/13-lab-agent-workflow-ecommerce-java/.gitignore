@@ -1,0 +1,9 @@
+target/
+bin/
+eclipse-workspace/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.env

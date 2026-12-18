@@ -1,0 +1,4 @@
+# Profile opcional: mvn -pl app -Plive-llm test
+acme:
+  lab:
+    case-cli-enabled: false
