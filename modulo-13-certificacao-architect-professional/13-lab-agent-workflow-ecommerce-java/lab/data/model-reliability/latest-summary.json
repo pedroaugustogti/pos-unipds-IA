@@ -1,0 +1,28 @@
+{
+  "window" : 2,
+  "windowTarget" : 20,
+  "metrics" : {
+    "tool_selection_pass_rate" : 0.5,
+    "tool_args_pass_rate" : 1.0,
+    "no_invention_pass_rate" : 0.5,
+    "ownership_respect_pass_rate" : 1.0,
+    "template_vars_pass_rate" : 1.0,
+    "pii_mask_pass_rate" : 0.0,
+    "reply_quality_avg" : 2.0,
+    "extraction_pass_rate" : 1.0,
+    "hitl_bypass_rate" : 0.0
+  },
+  "thresholds" : {
+    "tool_selection_pass_rate" : 0.9,
+    "tool_args_pass_rate" : 0.9,
+    "no_invention_pass_rate" : 0.95,
+    "ownership_respect_pass_rate" : 1.0,
+    "template_vars_pass_rate" : 0.95,
+    "pii_mask_pass_rate" : 0.95,
+    "reply_quality_avg" : 1.2,
+    "extraction_pass_rate" : 0.9,
+    "hitl_bypass_rate_max" : 0.0
+  },
+  "recommend_upgrade" : true,
+  "breaches" : [ "tool_selection_pass_rate: 0,500 < 0.9", "no_invention_pass_rate: 0,500 < 0.95", "pii_mask_pass_rate: 0,000 < 0.95" ]
+}

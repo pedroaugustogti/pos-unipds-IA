@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
-/** JSON persistido em {@code data/cases/*.json} (paridade lab 11). */
+/** JSON persistido em {@code lab/data/cases/*.json}. */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record CaseReportDocument(
     @JsonProperty("case") String caseId,

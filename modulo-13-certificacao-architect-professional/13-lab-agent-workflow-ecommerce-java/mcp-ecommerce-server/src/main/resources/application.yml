@@ -1,4 +1,10 @@
 spring:
+  profiles:
+    group:
+      default:
+        - http
+      eclipse-debug:
+        - http
   config:
     import:
       - optional:classpath:acme-lab-infra-defaults.yml

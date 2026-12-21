@@ -12,4 +12,13 @@ public record LabProperties(
     String policyYamlPath,
     String casesOutputDir,
     int compactToolResultMaxChars,
-    boolean historyRollupEnabled) {}
+    boolean historyRollupEnabled,
+    /** Teto de tokens de saída no router inbox (custo/latência). 0 = só default do provider. */
+    int routerMaxOutputTokens) {
+
+  public LabProperties {
+    if (routerMaxOutputTokens < 0) {
+      routerMaxOutputTokens = 0;
+    }
+  }
+}

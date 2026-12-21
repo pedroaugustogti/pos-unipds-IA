@@ -1,8 +1,8 @@
 package com.acme.lab.policy;
 
-import com.acme.lab.hooks.HookedToolCallbacks;
-import com.acme.lab.hooks.ToolExecutionContext;
-import com.acme.lab.hooks.ToolHookChain;
+import com.acme.lab.hooks.callback.HookedToolCallbacks;
+import com.acme.lab.hooks.context.ToolExecutionContext;
+import com.acme.lab.hooks.chain.ToolHookChain;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.ToolCallback;

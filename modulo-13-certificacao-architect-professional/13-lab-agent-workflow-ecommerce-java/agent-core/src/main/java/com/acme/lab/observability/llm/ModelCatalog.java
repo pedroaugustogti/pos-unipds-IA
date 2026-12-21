@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-/** Preços e aliases em {@code config/models.json} do lab 11. */
+/** Preços e aliases em {@code lab/config/models.json} (node-lab-root). */
 @Component
 public class ModelCatalog {
 

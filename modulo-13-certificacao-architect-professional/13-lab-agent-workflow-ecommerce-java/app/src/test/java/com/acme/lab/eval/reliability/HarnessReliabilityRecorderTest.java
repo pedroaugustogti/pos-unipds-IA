@@ -3,7 +3,7 @@ package com.acme.lab.eval.reliability;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.acme.lab.eval.AccuracyScorer;
-import com.acme.lab.hooks.ToolInvocationRecord;
+import com.acme.lab.hooks.model.ToolInvocationRecord;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import org.junit.jupiter.api.Test;

@@ -1,0 +1,22 @@
+# Perfil Eclipse/debug: MCP exposto em HTTP (consumer usa spring.profiles.active=mcp-remote)
+server:
+  port: ${ACME_MCP_HTTP_PORT:8090}
+
+spring:
+  main:
+    web-application-type: servlet
+
+  ai:
+    mcp:
+      server:
+        protocol: STREAMABLE
+        stdio: false
+        name: acme-ecommerce
+        version: 2.4.0
+        type: SYNC
+        streamable-http:
+          mcp-endpoint: ${ACME_MCP_HTTP_ENDPOINT:/mcp}
+
+logging:
+  level:
+    com.acme.ecommerce.mcp: INFO

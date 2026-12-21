@@ -5,9 +5,11 @@
 | `application-secrets.yml.example` | Sim (sem valores) |
 | `application-secrets.yml` | **Não** |
 
-Gerar/atualizar a partir do lab 11:
+Gerar/atualizar a partir de `lab/.env`:
 
 ```powershell
+copy lab\.env.example lab\.env
+# editar lab\.env
 .\scripts\sync-local-secrets-from-env.ps1
 ```
 

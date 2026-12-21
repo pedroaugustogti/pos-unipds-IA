@@ -2,8 +2,6 @@ package com.acme.lab.inbox.support;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.LinkedHashSet;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -71,18 +69,9 @@ public final class EmlTextExtractor {
     String body = extractBody(rawMime);
     String customerName = resolveCustomerName(rawMime, body);
 
-    Set<String> orderIds = new LinkedHashSet<>();
-    for (String id : InboundOrderIdExtractor.extractAll(subject)) {
-      orderIds.add(id);
-    }
-    for (String id : InboundOrderIdExtractor.extractAll(body)) {
-      orderIds.add(id);
-    }
-
     StringBuilder sb = new StringBuilder();
     appendLine(sb, "customer_name", customerName);
     appendLine(sb, "from_email", fromEmail);
-    appendLine(sb, "order_ids", orderIds.isEmpty() ? null : String.join(", ", orderIds));
     if (!subject.isBlank()) {
       appendLine(sb, "subject", subject);
     }

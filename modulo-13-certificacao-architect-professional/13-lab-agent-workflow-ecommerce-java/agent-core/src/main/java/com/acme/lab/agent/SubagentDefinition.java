@@ -2,7 +2,7 @@ package com.acme.lab.agent;
 
 import com.acme.lab.policy.AgentRole;
 
-/** Perfis espelhando `.claude/agents/*.md` do lab 11. */
+/** Perfis de subagent (prompts em classpath). */
 public enum SubagentDefinition {
   CUSTOMER_LOOKUP(
       AgentRole.SUBAGENT_LOOKUP, "prompts/agents/customer-lookup.md", 3, "subagent_lookup"),

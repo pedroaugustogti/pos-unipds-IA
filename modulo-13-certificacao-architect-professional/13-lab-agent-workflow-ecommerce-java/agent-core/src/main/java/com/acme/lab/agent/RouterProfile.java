@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-/** Lê {@code config/router.json} do lab 11 (maxTurns, timeout). */
+/** Lê {@code lab/config/router.json} (maxTurns, timeout). */
 @Component
 public class RouterProfile {
 

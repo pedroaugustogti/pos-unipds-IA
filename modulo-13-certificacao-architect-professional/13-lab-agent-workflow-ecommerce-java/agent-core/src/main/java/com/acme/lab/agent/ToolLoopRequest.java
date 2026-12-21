@@ -1,5 +1,6 @@
 package com.acme.lab.agent;
 
+import com.acme.lab.agent.toolloop.enums.ToolLoopChannel;
 import org.springframework.ai.tool.ToolCallback;
 
 public record ToolLoopRequest(
@@ -9,7 +10,8 @@ public record ToolLoopRequest(
     ToolCallback[] tools,
     int maxTurns,
     int compactToolResultMaxChars,
-    boolean historyRollupEnabled) {
+    boolean historyRollupEnabled,
+    ToolLoopLlmOptions llmOptions) {
 
   public static ToolLoopRequest lead(
       String userPrompt,
@@ -17,7 +19,8 @@ public record ToolLoopRequest(
       int maxTurns,
       int compactMax,
       boolean rollup) {
-    return new ToolLoopRequest("lead", null, userPrompt, tools, maxTurns, compactMax, rollup);
+    return new ToolLoopRequest(
+        ToolLoopChannel.LEAD.logName(), null, userPrompt, tools, maxTurns, compactMax, rollup, null);
   }
 
   public static ToolLoopRequest router(
@@ -26,9 +29,17 @@ public record ToolLoopRequest(
       ToolCallback[] tools,
       int maxTurns,
       int compactMax,
-      boolean rollup) {
+      boolean rollup,
+      ToolLoopLlmOptions llmOptions) {
     return new ToolLoopRequest(
-        "router", systemPrompt, userPrompt, tools, maxTurns, compactMax, rollup);
+        ToolLoopChannel.ROUTER.logName(),
+        systemPrompt,
+        userPrompt,
+        tools,
+        maxTurns,
+        compactMax,
+        rollup,
+        llmOptions);
   }
 
   public static ToolLoopRequest subagent(
@@ -40,6 +51,6 @@ public record ToolLoopRequest(
       int compactMax,
       boolean rollup) {
     return new ToolLoopRequest(
-        channel, systemPrompt, userPrompt, tools, maxTurns, compactMax, rollup);
+        channel, systemPrompt, userPrompt, tools, maxTurns, compactMax, rollup, null);
   }
 }

@@ -1,14 +1,14 @@
-# Plano de implementação — paridade arquitetura Claude (lab 11 → lab 13)
+# Plano de implementação — lab 13 (Java)
 
-**Versão:** 0.1  
+**Versão:** 0.2  
 **Escopo:** `13-lab-agent-workflow-ecommerce-java`  
-**Referência funcional:** `../11-lab-agent-workflow-ecommerce` (`docs/architecture.md`, `sdk/`, `apps/inbox-pipeline`, `.claude/`)
+**Dados e config:** [`lab/`](../lab/README.md)
 
 ## 1. Norte e definição de pronto
 
 ### 1.1 Objetivo
 
-Entregar no lab 13 o **mesmo comportamento observável** do lab 11 em produção (inbox + HITL + MCP + audit + harness), com runtime **Java headless** (Spring Boot), sem depender do Claude Code CLI nem do Agent SDK Node.
+Runtime **Java headless** (Spring Boot): inbox + HITL + MCP HTTP + audit + harness, sem Claude Code CLI.
 
 ### 1.2 Fora de escopo (explícito)
 
@@ -16,7 +16,7 @@ Entregar no lab 13 o **mesmo comportamento observável** do lab 11 em produção
 |------|---------|
 | Spawn de `Agent(...)` do Claude Code | Substituído por orquestração Java opcional (Epic G) |
 | `Read` / `Grep` / `Bash` no runner headless | Não portar; skills viram serviços Java |
-| Reimplementar Worker Cloudflare no Java | Reutilizar `workers/email-ingress` do lab 11 |
+| Reimplementar Worker Cloudflare no Java | Worker externo; producer Java usa KV REST + `lab/config/inbox-poll.json` |
 | Paridade byte-a-byte de logs Node | Paridade de **fases**, **campos** e **outcomes** |
 
 ### 1.3 Definition of Done (global)
@@ -26,7 +26,7 @@ Para cada caso `10001`, `10002`, `10005` em `config/test/acerto-cases.json`:
 1. Lead (`--case`) e inbox (`ACME_INBOX_TRIAGE_MODE=lead|router`) produzem outcome esperado no harness.
 2. `process_refund` só executa com gate + MCP; harness dry-run nunca persiste refund.
 3. Router **não** expõe nem executa `process_refund`.
-4. Audit: `data/audit/sdk-runner.jsonl` + `ecommerce_obs.process_events` com fases equivalentes ao lab 11.
+4. Audit: `lab/data/audit/sdk-runner.jsonl` + `ecommerce_obs.process_events`.
 5. Relatório de caso inclui `turn_usage` (input/output/cache_*) e custo estimado (`config/models.json`).
 6. `mvn -q verify` verde (unit + contratos; E2E opcional em profile `live-llm`).
 
@@ -64,7 +64,7 @@ SyncMcpToolCallbackProvider
 
 Toda entrada LLM (`CaseRunner`, `InboxRouterTriageService`, `InboxLeadTriageService`) usa **`ToolCallbackFactory.forRole(AgentRole)`**.
 
-### 2.3 Fonte de verdade compartilhada (lab 11)
+### 2.3 Fonte de verdade (`lab/`)
 
 | Recurso | Path relativo | Consumidor Java |
 |---------|---------------|-----------------|
@@ -87,7 +87,7 @@ Paridade funcional Epics A–G está no checklist **§11**. Gaps de refactor ope
 | Router inbox | `RouterTriageEngine` multi-turn | Fases `model_route_*` em `process_events` |
 | Observabilidade | `turn_usage`, custo, `tools_invoked[]` | `stop_reason` / `refunds_confirmed` no relatório |
 | Reliability | Router consume + harness parcial | Inbox modo `lead` + dimensões harness |
-| Inbox obs | Observer + fases Java | Aliases lab 11 (`kafka_publish`, `db_load_history`, …) |
+| Inbox obs | Observer + fases Java | Wire names (`kafka_publish`, `db_load_history`, …) |
 | Testes | Unit + `live-llm` | Testcontainers inbox; contrato subagent |
 
 ---
@@ -177,7 +177,7 @@ Legenda: **P** = pré-requisito | **DoD** = critério do epic
 | C.2 | `RefundPreToolHook` | extrair lógica de `GatedToolCallbacks` (gate continua único) |
 | C.3 | `SendEmailPolicyHook` | `inbound.live`, template allowlist support-* |
 | C.4 | `McpAuditHook` | fase `tool.<name>` em audit + `process_events` quando correlation presente |
-| C.5 | `sdk-hooks.jsonl` opcional | espelhar lab 11 para diff de harness |
+| C.5 | `sdk-hooks.jsonl` opcional | diff de harness em `lab/data/audit/` |
 
 **P:** Epic A  
 **DoD:** harness dry-run deny refund em hook e gate; send_email bloqueado sem `live=true` em teste.
@@ -190,7 +190,7 @@ Legenda: **P** = pré-requisito | **DoD** = critério do epic
 
 | ID | Entrega | Detalhe |
 |----|---------|---------|
-| D.1 | `ModelCatalog` | ler `../11-lab/.../config/models.json` |
+| D.1 | `ModelCatalog` | ler `lab/config/models.json` |
 | D.2 | `TurnUsageCollector` | extrair usage de `ChatResponse` metadata por turn |
 | D.3 | `CostEstimator` | tiers Haiku >100k prompt |
 | D.4 | `CaseReportWriter` | preencher `turn_usage`, totais cache |
@@ -208,7 +208,7 @@ Legenda: **P** = pré-requisito | **DoD** = critério do epic
 | ID | Entrega | Detalhe |
 |----|---------|---------|
 | E.1 | `TriageBriefBuilder` | carregar thread `email_replies`, foco último |
-| E.2 | Port templates | subjects/bodies do lab 11 |
+| E.2 | Templates | `lab/templates/email/` |
 | E.3 | `SendEmailService` | persist reply, idempotência por `(email_id, template, hash)` |
 | E.4 | `EcommerceMcpTools.send_email` | delegar ao serviço real |
 | E.5 | Flyway se necessário | alinhar schema `email_replies` |
@@ -230,7 +230,7 @@ Legenda: **P** = pré-requisito | **DoD** = critério do epic
 | F.4 | `ModelReliabilityStore` | JSONL ou tabela obs; inputs de falhas parser/intent |
 
 **P:** Epic D, E parcial  
-**DoD:** `HARNESS_DRY_RUN=1 --harness` score ≥ limiar lab 11 em unit; live documentado no README.
+**DoD:** `HARNESS_DRY_RUN=1 --harness` score ≥ limiar em `acerto-cases.json`; live no README.
 
 ---
 
@@ -240,7 +240,7 @@ Legenda: **P** = pré-requisito | **DoD** = critério do epic
 
 | ID | Entrega | Detalhe |
 |----|---------|---------|
-| G.1 | `resources/prompts/agents/*.md` | cópia controlada do lab 11 |
+| G.1 | `resources/prompts/agents/*.md` | prompts orquestrados no classpath |
 | G.2 | `SubagentRunner` | mini-loop com `AgentProfile` restrito |
 | G.3 | `CaseOrchestrator` | intake → paralelo lookup/payment → lead decide refund |
 | G.4 | Flag `acme.lab.orchestrated-case` | default false; CLI opt-in |
@@ -286,7 +286,7 @@ Wave 6:                   H contínuo
 | ADR-001 | Loop manual `ToolCallingManager` | `ChatClient` auto-advisor | HITL, histórico, hooks entre turns |
 | ADR-002 | Módulo `agent-core` | Tudo em `app` | Consumer + testes sem boot jar pesado |
 | ADR-003 | Permissions YAML em repo 13 | Parser de `settings.json` | Sem runtime Claude Code; explícito para Java |
-| ADR-004 | Config/política no lab 11 | Duplicar JSON | Uma fonte; menos drift |
+| ADR-004 | Config em `lab/` | — | [004-shared-lab-data.md](ADR/004-shared-lab-data.md) |
 | ADR-005 | Subagents opcionais (Epic G) | Obrigatório dia 1 | Inbox já cobre fluxo com lead/router |
 
 ---
@@ -311,7 +311,7 @@ Wave 6:                   H contínuo
 |-------|---------|-----------|
 | Spring AI não expõe cache usage | Custo incompleto | Spike D.5; fallback metadata raw |
 | Histórico Anthropic quebra após compactação agressiva | Loop falha | Manter compactor atual; Epic futuro “prune middle” com testes integridade |
-| Drift lab 11 / 13 | Harness falso verde | Paths relativos + check CI que arquivos existem |
+| Drift config | Harness falso verde | `LabSharedConfigTest` + paths `lab/` |
 | `app` ↔ `consumer` acoplamento | Refactor caro | Epic A.5 extrai `agent-core` |
 | MCP stdio flake | Flaky IT | MCP Java in-process nos testes |
 
@@ -329,7 +329,7 @@ Wave 6:                   H contínuo
 
 ---
 
-## 11. Checklist de paridade lab 11 (rápido)
+## 11. Checklist de paridade harness (rápido)
 
 - [x] `ToolPermissionPolicy` roles lead/router/subagent (Epic A — Wave 1)
 - [x] `RouterTriageEngine` multi-turn + maxTurns (Epic B)
@@ -346,8 +346,8 @@ Wave 6:                   H contínuo
 
 ## 12. Referências internas
 
-- `docs/MIGRATION-PLAN.md` — fases e equivalência lab 11
-- `docs/DEBUGGING.md` — execução e correlação de logs
-- `docs/ADR/README.md` — decisões arquiteturais
-- `../11-lab-agent-workflow-ecommerce/docs/architecture.md` — fases inbox 1–12
-- `../11-lab-agent-workflow-ecommerce/docs/study/study-map.md` — domínios CCAR
+- `docs/MIGRATION-PLAN.md` — migração concluída
+- `docs/architecture.md` — diagrama runtime
+- `docs/DEBUGGING.md` — logs e audit
+- `docs/ADR/README.md` — decisões
+- `lab/config/test/e2e.json` — fases inbox

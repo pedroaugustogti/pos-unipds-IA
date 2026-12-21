@@ -39,7 +39,7 @@ class EmlTextExtractorTest {
     String extract = EmlTextExtractor.buildContentExtract(raw);
     assertThat(extract).contains("from_email: pedro@example.com");
     assertThat(extract).contains("customer_name: Pedro Augusto");
-    assertThat(extract).contains("order_ids: 10001");
+    assertThat(extract).doesNotContain("order_ids:");
     assertThat(extract).contains("subject: Teste Order 1");
   }
 }

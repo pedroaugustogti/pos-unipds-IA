@@ -1,8 +1,8 @@
 package com.acme.lab.caseflow;
 
 import com.acme.lab.agent.SubagentRunner;
-import com.acme.lab.agent.ToolLoopEngine;
-import com.acme.lab.hooks.ToolInvocationRecord;
+import com.acme.lab.agent.toolloop.model.ToolLoopResult;
+import com.acme.lab.hooks.model.ToolInvocationRecord;
 import com.acme.lab.observability.llm.LlmTurnUsage;
 import com.acme.lab.observability.llm.UsageTotals;
 import java.util.ArrayList;
@@ -52,7 +52,7 @@ public record AgentLoopResult(
         subagent.toolInvocations());
   }
 
-  public static AgentLoopResult from(ToolLoopEngine.LoopResult engine) {
+  public static AgentLoopResult from(ToolLoopResult engine) {
     return new AgentLoopResult(
         engine.finalText(),
         engine.subtype(),

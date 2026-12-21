@@ -6,7 +6,7 @@ Aceito (Epic G) — default monolítico.
 
 ## Contexto
 
-CCAR D1 no lab 11 usa `.claude/agents` e coordenação no Claude Code. Produção inbox usa **router** ou **lead** monolítico; não exige spawn de subagents.
+CCAR D1 (estudo) pode usar subagents; produção inbox usa **router** ou **lead** monolítico por padrão.
 
 ## Decisão
 
@@ -21,7 +21,7 @@ CCAR D1 no lab 11 usa `.claude/agents` e coordenação no Claude Code. Produçã
 
 ## Consequências
 
-- Estudo/certificação: paridade conceitual com lab 11 agents.
+- Estudo/certificação: `--orchestrated` com prompts em classpath.
 - Harness de acerto continua usando lead monolítico salvo teste explícito orchestrated.
 
 ## Referências

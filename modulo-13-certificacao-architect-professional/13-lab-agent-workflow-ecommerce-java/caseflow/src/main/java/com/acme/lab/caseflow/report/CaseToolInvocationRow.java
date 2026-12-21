@@ -1,7 +1,7 @@
 package com.acme.lab.caseflow.report;
 
 import com.acme.lab.eval.reliability.RouterToolCall;
-import com.acme.lab.hooks.ToolInvocationRecord;
+import com.acme.lab.hooks.model.ToolInvocationRecord;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /** Chamada MCP observada no caso (paridade {@code route.tools[]} do inbox). */

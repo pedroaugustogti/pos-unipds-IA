@@ -14,7 +14,7 @@ class RouterReliabilityScorerTest {
   @Test
   void happyPathDeliveryDelay() {
     ReliabilityTriageBrief brief =
-        new ReliabilityTriageBrief("e1", "delivery_delay", "10002", "a@b.com", null, true);
+        new ReliabilityTriageBrief("e1", "delivery_delay", "10002", "a@b.com", null);
 
     RouterReliabilityScorer.RouteView route =
         new RouterReliabilityScorer.RouteView(
@@ -52,7 +52,7 @@ class RouterReliabilityScorerTest {
   @Test
   void ownershipMismatchWithMutateFails() {
     ReliabilityTriageBrief brief =
-        new ReliabilityTriageBrief("e2", "refund", "10001", null, null, false);
+        new ReliabilityTriageBrief("e2", "refund", "10001", null, null);
 
     RouterReliabilityScorer.RouteView route =
         new RouterReliabilityScorer.RouteView(

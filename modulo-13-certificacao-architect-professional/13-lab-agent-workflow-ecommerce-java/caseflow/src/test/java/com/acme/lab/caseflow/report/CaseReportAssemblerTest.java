@@ -7,7 +7,7 @@ import com.acme.lab.caseflow.CaseRunReport;
 import com.acme.lab.caseflow.LeadResult;
 import com.acme.lab.caseflow.dto.LeadOutcome;
 import com.acme.lab.hitl.RefundGateService;
-import com.acme.lab.hooks.ToolInvocationRecord;
+import com.acme.lab.hooks.model.ToolInvocationRecord;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;

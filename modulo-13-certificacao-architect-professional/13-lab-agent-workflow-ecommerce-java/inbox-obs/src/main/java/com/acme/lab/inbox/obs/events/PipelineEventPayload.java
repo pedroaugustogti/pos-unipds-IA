@@ -60,12 +60,7 @@ public sealed interface PipelineEventPayload
 
   record FetchPending(int pendingCount) implements PipelineEventPayload {}
 
-  record ModelRouteStart(
-      String focusKind,
-      String model,
-      int maxTurns,
-      boolean inboundLive,
-      int toolSurface)
+  record ModelRouteStart(String focusKind, String model, int maxTurns, int toolSurface)
       implements PipelineEventPayload {}
 
   record ModelRouteDone(

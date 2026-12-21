@@ -1,6 +1,6 @@
 package com.acme.lab.inbox.consumer.triage;
 
-import com.acme.lab.agent.ToolLoopEngine;
+import com.acme.lab.agent.toolloop.model.ToolLoopResult;
 import com.acme.lab.inbox.domain.triage.RouteReliabilitySnapshot;
 import com.acme.lab.inbox.domain.triage.TriageRoutePayload;
 import com.acme.lab.inbox.domain.triage.TriageToolInvocation;
@@ -52,7 +52,7 @@ final class RouterTriageRouteBuilder {
     return this;
   }
 
-  RouterTriageRouteBuilder loop(ToolLoopEngine.LoopResult loop, long durationMs) {
+  RouterTriageRouteBuilder loop(ToolLoopResult loop, long durationMs) {
     this.toolRounds = loop.toolRounds();
     this.loopSubtype = loop.subtype();
     this.durationMs = durationMs;
@@ -101,7 +101,7 @@ final class RouterTriageRouteBuilder {
         null);
   }
 
-  static String resolveRouteModel(ToolLoopEngine.LoopResult loop) {
+  static String resolveRouteModel(ToolLoopResult loop) {
     if (loop.turnUsage() != null) {
       for (LlmTurnUsage turn : loop.turnUsage()) {
         if (turn.model() != null && !turn.model().isBlank()) {

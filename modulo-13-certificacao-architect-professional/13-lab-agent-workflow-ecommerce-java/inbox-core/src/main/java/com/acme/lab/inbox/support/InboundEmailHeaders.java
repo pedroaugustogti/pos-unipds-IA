@@ -148,4 +148,12 @@ public final class InboundEmailHeaders {
     }
     return "<" + id.replaceAll("^<|>$", "") + ">";
   }
+
+  /** Message-ID sintético para .eml de lab sem header (reply file outbox). */
+  public static String labSyntheticMessageId(String emailUuid) {
+    if (emailUuid == null || emailUuid.isBlank()) {
+      return null;
+    }
+    return "<" + emailUuid.trim() + "@lab.inbound>";
+  }
 }

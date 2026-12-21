@@ -1,0 +1,7 @@
+{"ts":"2026-12-21T20:10:55.825015600Z","level":"info","service":"sdk-runner","phase":"PreToolUse","trace_id":null,"case_id":null,"tool":"lookup_order"}
+{"ts":"2026-12-21T20:11:52.638850Z","level":"info","service":"sdk-runner","phase":"PreToolUse","trace_id":null,"case_id":null,"tool":"send_email"}
+{"ts":"2026-12-21T20:11:57.007200900Z","level":"info","service":"sdk-runner","phase":"PostToolUse","trace_id":null,"case_id":null,"tool":"send_email"}
+{"ts":"2026-12-21T20:18:48.262579600Z","level":"info","service":"sdk-runner","phase":"PreToolUse","trace_id":null,"case_id":null,"tool":"lookup_order"}
+{"ts":"2026-12-21T20:18:51.539048300Z","level":"info","service":"sdk-runner","phase":"PostToolUse","trace_id":null,"case_id":null,"tool":"lookup_order"}
+{"ts":"2026-12-21T20:18:58.096230300Z","level":"info","service":"sdk-runner","phase":"PreToolUse","trace_id":null,"case_id":null,"tool":"send_email"}
+{"ts":"2026-12-21T20:19:09.878466800Z","level":"info","service":"sdk-runner","phase":"PostToolUse","trace_id":null,"case_id":null,"tool":"send_email"}

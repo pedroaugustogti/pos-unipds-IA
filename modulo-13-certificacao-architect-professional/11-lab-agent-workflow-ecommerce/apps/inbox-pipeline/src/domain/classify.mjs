@@ -79,6 +79,7 @@ export function extractOrderId(text) {
   const m =
     String(text || "").match(/ORD-\d+/i) ||
     String(text || "").match(/\bpedido\s+(\d{4,})\b/i) ||
+    String(text || "").match(/\border\s+#?(\d{4,})\b/i) ||
     String(text || "").match(/\border[_\s-]?id[:\s]+(\d{4,})\b/i);
   if (!m) return null;
   if (m[0].toUpperCase().startsWith("ORD-")) return m[0].toUpperCase();

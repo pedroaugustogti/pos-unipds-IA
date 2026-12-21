@@ -2,7 +2,7 @@ package com.acme.lab.inbox.consumer.triage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.acme.lab.hooks.ToolInvocationRecord;
+import com.acme.lab.hooks.model.ToolInvocationRecord;
 import org.junit.jupiter.api.Test;
 
 class TriageToolInvocationMapperTest {

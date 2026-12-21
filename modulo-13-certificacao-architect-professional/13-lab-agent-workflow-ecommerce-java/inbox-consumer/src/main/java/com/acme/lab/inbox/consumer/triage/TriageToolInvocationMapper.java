@@ -1,7 +1,7 @@
 package com.acme.lab.inbox.consumer.triage;
 
 import com.acme.lab.eval.reliability.RouterToolCall;
-import com.acme.lab.hooks.ToolInvocationRecord;
+import com.acme.lab.hooks.model.ToolInvocationRecord;
 import com.acme.lab.inbox.domain.triage.TriageToolInvocation;
 import java.util.List;
 

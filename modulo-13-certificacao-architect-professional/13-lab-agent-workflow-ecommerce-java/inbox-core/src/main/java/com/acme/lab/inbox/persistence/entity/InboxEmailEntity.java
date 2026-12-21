@@ -42,6 +42,9 @@ public class InboxEmailEntity {
   @Column(name = "email_from", columnDefinition = "text")
   private String emailFrom;
 
+  @Column(name = "inbound_message_id", columnDefinition = "text")
+  private String inboundMessageId;
+
   @Enumerated(EnumType.STRING)
   @JdbcTypeCode(SqlTypes.NAMED_ENUM)
   @Column(name = "status", nullable = false, columnDefinition = "email_attendance_status")
@@ -112,6 +115,14 @@ public class InboxEmailEntity {
 
   public void setEmailFrom(String emailFrom) {
     this.emailFrom = emailFrom;
+  }
+
+  public String getInboundMessageId() {
+    return inboundMessageId;
+  }
+
+  public void setInboundMessageId(String inboundMessageId) {
+    this.inboundMessageId = inboundMessageId;
   }
 
   public EmailAttendanceStatus getStatus() {

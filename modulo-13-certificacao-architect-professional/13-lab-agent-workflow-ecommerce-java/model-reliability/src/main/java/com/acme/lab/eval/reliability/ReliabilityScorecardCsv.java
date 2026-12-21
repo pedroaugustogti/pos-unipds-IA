@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Linha CSV espelho do JSONL (paridade lab 11). */
+/** Linha CSV espelho do JSONL em `lab/data/model-reliability/`. */
 final class ReliabilityScorecardCsv {
 
   static final String HEADER =

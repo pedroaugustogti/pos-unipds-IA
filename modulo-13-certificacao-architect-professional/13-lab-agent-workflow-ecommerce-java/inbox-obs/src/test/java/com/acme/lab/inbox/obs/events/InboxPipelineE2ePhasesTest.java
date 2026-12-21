@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
-/** Fases esperadas em {@code config/test/e2e.json} (lab 11) cobertas no enum Java. */
+/** Fases em {@code lab/config/test/e2e.json} cobertas no enum Java. */
 class InboxPipelineE2ePhasesTest {
 
   private static final Set<String> E2E_EXPECTED =

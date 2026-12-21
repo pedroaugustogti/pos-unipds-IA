@@ -1,4 +1,4 @@
-# Paridade least-privilege do lab 11 (.claude/settings.json allow/deny) para MCP.
+# Least-privilege MCP (deny process_refund no router; ver ToolPermissionPolicy).
 # Padrões: sufixo * = prefixo no nome da tool (ex.: lookup_* → lookup_order).
 
 roles:

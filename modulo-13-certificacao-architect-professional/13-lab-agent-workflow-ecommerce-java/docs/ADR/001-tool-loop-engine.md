@@ -6,7 +6,7 @@ Aceito (implementado em `app` → `com.acme.lab.agent.ToolLoopEngine`).
 
 ## Contexto
 
-O lab 11 usa o runner Node com controle explícito do histórico de mensagens, gate HITL em `process_refund`, compactação de resultados de tools e auditoria por turno (`llm.turn`, tools chamadas).
+O runner Node legado usava controle explícito do histórico de mensagens, gate HITL em `process_refund`, compactação de resultados de tools e auditoria por turno (`llm.turn`, tools chamadas).
 
 Spring AI oferece `ChatClient` com advisor de tool-calling automático. Esse caminho esconde o momento em que tools executam e dificulta:
 
@@ -30,7 +30,7 @@ Usar **`ChatModel` + `ToolCallingManager`** em loop explícito, parametrizado po
 
 ## Consequências
 
-- **Positivo:** Paridade observável com lab 11; debug por `lab.channel` e fases de audit.
+- **Positivo:** Comportamento observável equivalente; debug por `lab.channel` e fases de audit.
 - **Positivo:** Um único lugar para max turns, subtype (`success` / `max_turns` / `history_integrity`).
 - **Negativo:** Mais código de manutenção que o advisor automático.
 - **Testes:** `ToolConversationIntegrityTest`; loops testáveis com `ChatModel` fake (estratégia em IMPLEMENTATION-PLAN §8).

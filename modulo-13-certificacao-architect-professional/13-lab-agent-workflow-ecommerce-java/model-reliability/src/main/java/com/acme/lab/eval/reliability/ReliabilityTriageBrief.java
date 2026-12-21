@@ -6,5 +6,4 @@ public record ReliabilityTriageBrief(
     String intent,
     String orderId,
     String fromEmail,
-    String focusPreview,
-    boolean inboundLive) {}
+    String focusPreview) {}

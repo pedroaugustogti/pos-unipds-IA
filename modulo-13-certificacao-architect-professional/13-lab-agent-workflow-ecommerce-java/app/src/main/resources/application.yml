@@ -1,11 +1,7 @@
-# Lab 11 ao lado: ../11-lab-agent-workflow-ecommerce
 acme:
   lab:
     case-cli-enabled: true
-    node-lab-root: ${ACME_NODE_LAB_ROOT:${acme.lab.node-lab-root-default:../../11-lab-agent-workflow-ecommerce}}
-    mcp-backend: ${ACME_MCP_BACKEND:java}
-    mcp-server-jar: ${ACME_MCP_SERVER_JAR:../mcp-ecommerce-server/target/lab-ecommerce-mcp-server-0.1.0-SNAPSHOT-exec.jar}
-    mcp-ecommerce-entry: ${acme.lab.node-lab-root}/mcp/ecommerce-server.mjs
+    node-lab-root: ${ACME_NODE_LAB_ROOT:${acme.lab.node-lab-root-default}}
     lead-model: ${ACME_LEAD_MODEL:claude-haiku-4-5-20251001}
     max-tool-turns: 24
     harness-dry-run: ${HARNESS_DRY_RUN:false}
@@ -14,8 +10,14 @@ acme:
     cases-output-dir: ${acme.lab.node-lab-root}/data/cases
     compact-tool-result-max-chars: ${ACME_LEAD_COMPACT_TOOL_CHARS:2500}
     history-rollup-enabled: ${ACME_LEAD_HISTORY_ROLLUP:true}
+    router-max-output-tokens: ${ACME_ROUTER_MAX_OUTPUT_TOKENS:1024}
 
 spring:
+  profiles:
+    group:
+      default:
+        - mcp-remote
+        - local
   config:
     import:
       - optional:classpath:acme-lab-infra-defaults.yml
@@ -31,18 +33,6 @@ spring:
         options:
           model: ${acme.lab.lead-model}
           max-tokens: 8192
-    mcp:
-      client:
-        type: SYNC
-        toolcallback:
-          enabled: true
-        stdio:
-          connections:
-            ecommerce:
-              command: java
-              args:
-                - -jar
-                - "${acme.lab.mcp-server-jar}"
 
 logging:
   pattern:

@@ -12,7 +12,7 @@ public final class ReliabilityTriageBriefMapper {
   public static ReliabilityTriageBrief from(
       String emailId, String intent, String contentExtract) {
     return new ReliabilityTriageBrief(
-        emailId, nullToEmpty(intent), null, null, preview(contentExtract, 400), false);
+        emailId, nullToEmpty(intent), null, null, preview(contentExtract, 400));
   }
 
   public static ReliabilityTriageBrief from(TriageBrief brief, String intentOverride) {
@@ -23,8 +23,7 @@ public final class ReliabilityTriageBriefMapper {
         nullToEmpty(intent),
         brief.ids() != null ? brief.ids().orderId() : null,
         brief.ids() != null ? brief.ids().fromEmail() : null,
-        brief.focus() != null ? brief.focus().preview() : null,
-        brief.inbound() != null && brief.inbound().live());
+        brief.focus() != null ? brief.focus().preview() : null);
   }
 
   public static ReliabilityTriageBrief from(TriageDocument document) {
@@ -33,8 +32,7 @@ public final class ReliabilityTriageBriefMapper {
         nullToEmpty(document.intent()),
         document.ids() != null ? document.ids().orderId() : null,
         document.ids() != null ? document.ids().fromEmail() : null,
-        document.focus() != null ? document.focus().preview() : null,
-        document.inbound() != null && document.inbound().live());
+        document.focus() != null ? document.focus().preview() : null);
   }
 
   private static String nullToEmpty(String value) {

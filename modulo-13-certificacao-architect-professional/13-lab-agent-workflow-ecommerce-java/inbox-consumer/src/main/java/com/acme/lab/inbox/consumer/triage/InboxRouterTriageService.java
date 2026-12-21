@@ -1,12 +1,12 @@
 package com.acme.lab.inbox.consumer.triage;
 
 import com.acme.lab.agent.RouterTriageEngine;
-import com.acme.lab.agent.ToolLoopEngine;
+import com.acme.lab.agent.toolloop.model.ToolLoopResult;
 import com.acme.lab.config.LabProperties;
 import com.acme.lab.eval.reliability.ModelReliabilityService;
 import com.acme.lab.eval.reliability.RouterReliabilityScorer;
 import com.acme.lab.eval.reliability.RouterToolCall;
-import com.acme.lab.hooks.ToolExecutionContext;
+import com.acme.lab.hooks.context.ToolExecutionContext;
 import com.acme.lab.inbox.consumer.reliability.ReliabilityTriageBriefMapper;
 import com.acme.lab.inbox.domain.triage.RouteReliabilitySnapshot;
 import com.acme.lab.inbox.domain.triage.TriageBrief;
@@ -21,7 +21,6 @@ import com.acme.lab.inbox.obs.InboxPipelineEventService;
 import com.acme.lab.inbox.obs.events.PipelineEventPayload;
 import com.acme.lab.inbox.persistence.entity.InboxEmailEntity;
 import com.acme.lab.observability.llm.UsageTotals;
-import com.acme.lab.inbox.support.InboundEmailFlags;
 import com.acme.lab.policy.AgentRole;
 import com.acme.lab.policy.ToolCallbackFactory;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -48,7 +47,8 @@ public class InboxRouterTriageService {
           "(?:^|\\n)\\s*(?:[-*]\\s*)?intent\\s*[:\\-–]\\s*\\*?\\*?(refund|payment_status|order_inquiry|delivery_delay|product_issue|other)\\b",
           Pattern.CASE_INSENSITIVE);
   private static final Pattern RESOLVED_YES =
-      Pattern.compile("\\bresolved\\s*[:\\-–]\\s*\\*?\\*?yes\\b", Pattern.CASE_INSENSITIVE);
+      Pattern.compile(
+          "\\bresolved\\s*[:\\-–]\\s*(?:\\*\\*)?\\s*yes\\b", Pattern.CASE_INSENSITIVE);
 
   private final RouterTriageEngine routerTriageEngine;
   private final ObjectMapper objectMapper;
@@ -83,21 +83,17 @@ public class InboxRouterTriageService {
     TriageBrief brief = triageBriefAssembler.build(email);
     String system =
         new ClassPathResource("prompts/router-system.md").getContentAsString(StandardCharsets.UTF_8);
-    String user =
-        "TriageBrief:\n"
-            + objectMapper.writeValueAsString(brief.compactForModel())
-            + "\n\nExecute o fluxo mínimo.";
+    String user = RouterTriagePrompts.userMessage(brief, objectMapper);
 
     ToolCallback[] raw =
         mcpTools
             .map(SyncMcpToolCallbackProvider::getToolCallbacks)
             .orElseGet(() -> new ToolCallback[0]);
 
-    boolean live = InboundEmailFlags.isLiveInbound(email.getContent());
-    ToolExecutionContext ctx = ToolExecutionContext.forRouter(live, email.getId().toString());
+    ToolExecutionContext ctx = ToolExecutionContext.forRouter(email.getId().toString());
     ToolCallback[] tools = toolCallbackFactory.forRole(AgentRole.ROUTER, raw, ctx);
     if (tools.length == 0) {
-      log.warn("Router sem MCP; configure spring.ai.mcp.client.stdio");
+      log.warn("Router sem MCP; suba lab-ecommerce-mcp-server (profile http) e mcp-remote no consumer");
     }
 
     String focusKind = brief.focus() != null ? brief.focus().kind() : null;
@@ -105,17 +101,16 @@ public class InboxRouterTriageService {
     pipelineEvents.modelRouteStart(
         email.getId(),
         new PipelineEventPayload.ModelRouteStart(
-            focusKind, routeModelHint, labProperties.maxToolTurns(), live, tools.length));
+            focusKind, routeModelHint, labProperties.maxToolTurns(), tools.length));
 
     log.info(
-        "model_route_start emailId={} intent={} live={} tools={}",
+        "model_route_start emailId={} intent={} tools={}",
         email.getId(),
         brief.intent(),
-        live,
         tools.length);
 
     long t0 = System.currentTimeMillis();
-    ToolLoopEngine.LoopResult loop = routerTriageEngine.route(system, user, tools);
+    ToolLoopResult loop = routerTriageEngine.route(system, user, tools);
     String summary = loop.finalText();
     long durationMs = System.currentTimeMillis() - t0;
 
@@ -207,11 +202,16 @@ public class InboxRouterTriageService {
             durationMs));
 
     log.info(
-        "model_route_done emailId={} intent={} resolved={} toolRounds={} durationMs={}",
+        "model_route_done emailId={} intent={} resolved={} toolRounds={} llmTurns={} toolsCalled={} stopReason={} subtype={} problems={} durationMs={}",
         email.getId(),
         intent,
         caseResolved,
         loop.toolRounds(),
+        loop.turnUsage() != null ? loop.turnUsage().size() : 0,
+        toolsCalled,
+        loop.stopReason(),
+        loop.subtype(),
+        loop.problems(),
         durationMs);
 
     return TriageOutcome.of(
@@ -233,14 +233,10 @@ public class InboxRouterTriageService {
     if (sendOk) {
       return true;
     }
-    boolean hasSend = toolsCalled.stream().anyMatch(n -> "send_email".equals(RouterToolCall.shortTool(n)));
-    if (hasSend && resolved) {
-      return true;
-    }
-    return hasSend && summary != null && summary.toLowerCase().contains("\"status\":\"sent\"");
+    return summary != null && summary.toLowerCase().contains("\"status\":\"sent\"");
   }
 
-  private static List<String> collectToolsCalled(ToolLoopEngine.LoopResult loop) {
+  private static List<String> collectToolsCalled(ToolLoopResult loop) {
     if (loop.turnUsage() == null) {
       return List.of();
     }

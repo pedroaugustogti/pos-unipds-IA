@@ -50,18 +50,22 @@ public class CloudflareAuthTokenProvider {
       throw new IllegalStateException(
           "Defina "
               + envName
-              + " (11-lab/.env ou Eclipse Environment). API Token do dashboard — OAuth MCP não vale no REST KV.");
+              + " (lab/.env, local/application-secrets.yml ou Eclipse Environment). API Token do dashboard — OAuth MCP não vale no REST KV.");
     }
     Path tokFile = Path.of(System.getProperty("user.home")).resolve(rel).normalize();
     try {
       JsonNode j = objectMapper.readTree(Files.readString(tokFile));
       JsonNode token = j.get("access_token");
       if (token != null && token.isTextual() && !token.asText().isBlank()) {
-        log.warn(
-            "cf_kv_token_source=mcp_remote_cache ({} ausente). Se CF 401, use API Token em .env",
-            envName);
-        return new ResolvedToken(
-            token.asText().strip(), ResolvedToken.Source.MCP_REMOTE_CACHE, tokFile.toString());
+        throw new IllegalStateException(
+            envName
+                + " não carregou no Spring/OS (user.dir="
+                + System.getProperty("user.dir")
+                + "). Preencha lab/.env e rode scripts/sync-local-secrets-from-env.ps1"
+                + " ou local/application-secrets.yml (API Token Dashboard, KV Read+Edit)."
+                + " OAuth MCP (~/"
+                + rel
+                + ") não autentica REST KV.");
       }
     } catch (IOException ignored) {
       // fallthrough
@@ -69,8 +73,7 @@ public class CloudflareAuthTokenProvider {
     throw new IllegalStateException(
         "Defina "
             + envName
-            + " ou atualize cache mcp-remote em ~/"
-            + rel
-            + " — REST KV exige API Token (Workers KV Storage Read).");
+            + " (lab/.env ou local/application-secrets.yml) — REST KV exige API Token"
+            + " (Workers KV Storage Read+Edit), não OAuth MCP.");
   }
 }

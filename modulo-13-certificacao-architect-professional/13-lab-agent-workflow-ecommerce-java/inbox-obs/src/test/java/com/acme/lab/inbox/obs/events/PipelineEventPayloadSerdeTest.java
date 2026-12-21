@@ -42,7 +42,7 @@ class PipelineEventPayloadSerdeTest {
   }
 
   @Test
-  void phaseWireNamesMatchLab11() {
+  void phaseWireNamesMatchE2eConfig() {
     assertEquals("kafka_publish", InboxPipelinePhase.KAFKA_PUBLISH.wireName());
     assertEquals("model_route_start", InboxPipelinePhase.MODEL_ROUTE_START.wireName());
     assertEquals("db_load_history", InboxPipelinePhase.DB_LOAD_HISTORY.wireName());

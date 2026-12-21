@@ -1,6 +1,6 @@
 package com.acme.lab.inbox.obs.events;
 
-/** Fases do pipeline (paridade strings do lab 11). */
+/** Fases do pipeline (`lab/config/test/e2e.json`). */
 public enum InboxPipelinePhase {
   KAFKA_CONSUME("kafka_consume"),
   DB_MARK_CONSUMED("db_mark_consumed"),

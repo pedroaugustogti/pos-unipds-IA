@@ -1,8 +1,8 @@
 package com.acme.lab.caseflow;
 
 import com.acme.lab.hitl.RefundGateService;
-import com.acme.lab.hooks.ToolExecutionContext;
-import com.acme.lab.hooks.ToolInvocationTrace;
+import com.acme.lab.hooks.context.ToolExecutionContext;
+import com.acme.lab.hooks.model.ToolInvocationTrace;
 import com.acme.lab.policy.AgentRole;
 import com.acme.lab.policy.ToolCallbackFactory;
 import java.io.IOException;

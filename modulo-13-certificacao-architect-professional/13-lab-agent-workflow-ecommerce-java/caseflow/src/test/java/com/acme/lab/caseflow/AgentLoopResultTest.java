@@ -2,7 +2,7 @@ package com.acme.lab.caseflow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.acme.lab.hooks.ToolInvocationRecord;
+import com.acme.lab.hooks.model.ToolInvocationRecord;
 import com.acme.lab.observability.llm.UsageTotals;
 import java.util.List;
 import org.junit.jupiter.api.Test;

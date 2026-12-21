@@ -1,8 +1,8 @@
 package com.acme.lab.eval.reliability;
 
-import com.acme.lab.hooks.ToolInvocationRecord;
+import com.acme.lab.hooks.model.ToolInvocationRecord;
 
-/** Ferramenta observada no router (paridade {@code route.tools[]} do lab 11). */
+/** Ferramenta observada no router ({@code route.tools[]}). */
 public record RouterToolCall(String name, Boolean ok, String input, String result) {
 
   public static RouterToolCall fromTrace(ToolInvocationRecord record) {

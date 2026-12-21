@@ -10,3 +10,5 @@ eclipse-workspace/
 local/application-secrets.yml
 **/application-secrets.yml
 **/application-local.yml
+cp.txt
+**/eclipse-workspace/

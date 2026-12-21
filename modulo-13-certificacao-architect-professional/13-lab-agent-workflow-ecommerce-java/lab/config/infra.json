@@ -1,0 +1,49 @@
+{
+  "postgres": {
+    "host": "localhost",
+    "port": 5440,
+    "database": "ecommerce_inbox",
+    "user": "lab",
+    "passwordEnv": "INBOX_POSTGRES_PASSWORD",
+    "ssl": false
+  },
+  "postgresObs": {
+    "host": "localhost",
+    "port": 5440,
+    "database": "ecommerce_obs",
+    "user": "lab",
+    "passwordEnv": "INBOX_POSTGRES_PASSWORD",
+    "ssl": false
+  },
+  "postgresEvershop": {
+    "host": "localhost",
+    "port": 5441,
+    "database": "evershop",
+    "user": "evershop",
+    "passwordEnv": "EVERSHOP_POSTGRES_PASSWORD",
+    "ssl": false
+  },
+
+  "kafka": {
+    "brokers": ["localhost:9094"],
+    "producerClientId": "lab-inbox-producer",
+    "consumerClientId": "lab-inbox-consumer",
+    "groupId": "lab-inbox-triage",
+    "clientId": "lab-inbox-migrator",
+    "maxRetries": 3,
+    "topics": {
+      "queue": "emails.queue",
+      "dlq": "emails.queue.dlq",
+      "ingested": "inbox.emails.ingested",
+      "status": "inbox.emails.status"
+    }
+  },
+  "paths": {
+    "inboxDir": "data/inbox",
+    "writeEmlAudit": false
+  },
+  "migrate": {
+    "publishToKafka": true,
+    "skipExisting": true
+  }
+}

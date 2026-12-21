@@ -1,7 +1,7 @@
 package com.acme.lab.caseflow;
 
 import com.acme.lab.hitl.RefundGateService;
-import com.acme.lab.hooks.ToolInvocationRecord;
+import com.acme.lab.hooks.model.ToolInvocationRecord;
 import com.acme.lab.observability.llm.LlmTurnUsage;
 import com.acme.lab.observability.llm.UsageTotals;
 import java.nio.file.Path;

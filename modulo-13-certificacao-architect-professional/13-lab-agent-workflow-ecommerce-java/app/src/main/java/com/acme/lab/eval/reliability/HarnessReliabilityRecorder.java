@@ -1,7 +1,7 @@
 package com.acme.lab.eval.reliability;
 
 import com.acme.lab.eval.AccuracyScorer;
-import com.acme.lab.hooks.ToolInvocationRecord;
+import com.acme.lab.hooks.model.ToolInvocationRecord;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.time.Instant;
 import java.util.List;

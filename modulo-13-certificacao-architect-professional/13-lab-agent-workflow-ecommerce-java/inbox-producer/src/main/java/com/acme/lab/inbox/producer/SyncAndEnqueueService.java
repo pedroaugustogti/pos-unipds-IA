@@ -8,6 +8,7 @@ import com.acme.lab.inbox.producer.cloudflare.CloudflareKvConsumeAck;
 import com.acme.lab.inbox.producer.kafka.EmailQueueProducer;
 import com.acme.lab.inbox.producer.mailbox.MailboxSource;
 import com.acme.lab.inbox.producer.mailbox.PendingMailboxMessage;
+import com.acme.lab.inbox.producer.sync.InboxSyncGate;
 import com.acme.lab.inbox.support.EmlTextExtractor;
 import com.acme.lab.inbox.support.InboundEmailHeaders;
 import java.util.List;
@@ -17,7 +18,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Paridade {@code SyncAndEnqueueEmail.mjs}. */
 @Service
@@ -30,31 +32,47 @@ public class SyncAndEnqueueService {
   private final EmailQueueProducer queueProducer;
   private final InboxPipelineEventService events;
   private final Optional<CloudflareKvConsumeAck> kvAck;
-  private final Object syncMutex = new Object();
+  private final InboxSyncGate syncGate;
+  private final TransactionTemplate transactionTemplate;
 
   public SyncAndEnqueueService(
       MailboxSource mailbox,
       InboxEmailRepository emails,
       EmailQueueProducer queueProducer,
       InboxPipelineEventService events,
+      InboxSyncGate syncGate,
+      PlatformTransactionManager transactionManager,
       @Autowired(required = false) CloudflareKvConsumeAck kvAck) {
     this.mailbox = mailbox;
     this.emails = emails;
     this.queueProducer = queueProducer;
     this.events = events;
+    this.syncGate = syncGate;
+    this.transactionTemplate = new TransactionTemplate(transactionManager);
     this.kvAck = Optional.ofNullable(kvAck);
   }
 
   public record SyncStats(int inserted, int enqueued, int skipped) {}
 
-  @Transactional
   public SyncStats syncOnce() throws Exception {
-    synchronized (syncMutex) {
-      return syncOnceLocked();
+    try {
+      return syncGate.runExclusive(
+          () ->
+              transactionTemplate.execute(
+                  status -> {
+                    try {
+                      return runSyncBatch();
+                    } catch (Exception e) {
+                      status.setRollbackOnly();
+                      throw new SyncBatchException(e);
+                    }
+                  }));
+    } catch (SyncBatchException e) {
+      throw (Exception) e.getCause();
     }
   }
 
-  private SyncStats syncOnceLocked() throws Exception {
+  private SyncStats runSyncBatch() throws Exception {
     List<PendingMailboxMessage> pending = mailbox.listPending();
     events.fetchPending(pending.size());
     int inserted = 0;
@@ -74,6 +92,12 @@ public class SyncAndEnqueueService {
         email.setSourceKvId(msg.sourceKvId());
         email.setStatus(EmailAttendanceStatus.PENDING);
         try {
+          email = emails.saveAndFlush(email);
+          String inboundMsgId = InboundEmailHeaders.extractMessageId(rawMime);
+          if (inboundMsgId == null) {
+            inboundMsgId = InboundEmailHeaders.labSyntheticMessageId(email.getId().toString());
+          }
+          email.setInboundMessageId(inboundMsgId);
           email = emails.saveAndFlush(email);
           inserted++;
           newlyInserted = true;
@@ -129,5 +153,11 @@ public class SyncAndEnqueueService {
       return b.trim();
     }
     return null;
+  }
+
+  static final class SyncBatchException extends RuntimeException {
+    SyncBatchException(Exception cause) {
+      super(cause);
+    }
   }
 }

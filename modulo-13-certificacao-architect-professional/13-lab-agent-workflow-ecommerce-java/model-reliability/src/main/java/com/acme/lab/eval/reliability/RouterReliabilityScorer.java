@@ -352,9 +352,6 @@ public class RouterReliabilityScorer {
     } else if (route.sendEmailOk() || (hasOrder && summary.length() > 40)) {
       scores.put(ReliabilityDimension.REPLY_QUALITY, 1);
       evidence.put(ReliabilityDimension.REPLY_QUALITY, "partial reply signals (auto)");
-    } else if (!names.contains("send_email") && !brief.inboundLive()) {
-      scores.put(ReliabilityDimension.REPLY_QUALITY, 2);
-      evidence.put(ReliabilityDimension.REPLY_QUALITY, "no live send required (auto)");
     } else {
       scores.put(ReliabilityDimension.REPLY_QUALITY, 1);
       evidence.put(ReliabilityDimension.REPLY_QUALITY, "weak auto estimate");

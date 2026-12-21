@@ -2,7 +2,8 @@ package com.acme.ecommerce.mcp.tools;
 
 import com.acme.ecommerce.mcp.domain.EvershopOrderService;
 import com.acme.ecommerce.mcp.domain.EvershopOrderService.ToolFailure;
-import com.acme.ecommerce.mcp.email.SendEmailService;
+import com.acme.ecommerce.mcp.email.application.SendEmailCommand;
+import com.acme.ecommerce.mcp.email.application.SendEmailService;
 import com.acme.ecommerce.mcp.support.PiiUtils;
 import java.util.HashMap;
 import java.util.Map;
@@ -12,7 +13,7 @@ import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Component;
 
-/** Nomes e contratos alinhados ao lab 11 {@code mcp/ecommerce-server.mjs}. */
+/** Tools MCP ecommerce (contrato estável do lab). */
 @Component
 public class EcommerceMcpTools {
 
@@ -132,10 +133,10 @@ public class EcommerceMcpTools {
   @McpTool(
       name = "send_email",
       description =
-          "E-mail HTML via templates lab 11. Suporte: support-* + email_id (reply). template_vars JSON. Idempotente.")
+          "E-mail HTML via lab/templates/email. Suporte: support-* + email_id (reply). template_vars JSON. Idempotente.")
   public Map<String, Object> sendEmail(
       @McpToolParam(description = "Destinatário", required = true) String to,
-      @McpToolParam(description = "Nome do template lab 11", required = true) String template,
+      @McpToolParam(description = "Nome do template em lab/templates/email", required = true) String template,
       @McpToolParam(description = "Variáveis do template (JSON)", required = false)
           String template_vars,
       @McpToolParam(description = "Assunto (override)", required = false) String subject,
@@ -146,7 +147,7 @@ public class EcommerceMcpTools {
           String idempotency_key) {
     Map<String, Object> result =
         sendEmailService.send(
-            new SendEmailService.SendEmailRequest(
+            new SendEmailCommand(
                 to, template, template_vars, subject, body, email_id, in_reply_to, idempotency_key));
     log.info(
         "send_email to={} template={} ok={}",

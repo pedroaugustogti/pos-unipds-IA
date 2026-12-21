@@ -1,0 +1,13 @@
+# Consumer → lab-ecommerce-mcp-server (módulo mcp-ecommerce-server) em HTTP — processo separado, não subprocesso
+spring:
+  ai:
+    mcp:
+      client:
+        type: SYNC
+        toolcallback:
+          enabled: true
+        streamable-http:
+          connections:
+            ecommerce:
+              url: ${ACME_MCP_HTTP_URL:http://localhost:8090}
+              endpoint: ${ACME_MCP_HTTP_ENDPOINT:/mcp}

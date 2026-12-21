@@ -24,7 +24,7 @@ public class InboxQueueListener {
 
   /**
    * Offset commit (RECORD) após retorno sem exceção. Falha de triage → republish no handler e ack
-   * da mensagem original (paridade lab 11).
+   * da mensagem original (contrato Kafka estável).
    */
   @KafkaListener(
       topics = "${acme.inbox.kafka.queue-topic}",

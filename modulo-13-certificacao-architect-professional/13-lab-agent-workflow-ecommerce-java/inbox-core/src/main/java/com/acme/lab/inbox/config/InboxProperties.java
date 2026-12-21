@@ -7,7 +7,7 @@ public record InboxProperties(
     String inboxDir,
     /** {@code cloudflare-kv} = API KV (suporte@ via Worker); {@code fs} = {@code data/inbox/*.eml}. */
     String mailboxSource,
-    /** Caminho para {@code config/inbox-poll.json} do lab 11 (conta/KV/{@code acceptTo}). */
+    /** Caminho para {@code lab/config/inbox-poll.json} (conta/KV/{@code acceptTo}). */
     String inboxPollConfig,
     /** Loop contínuo (paridade PM2 {@code lab-inbox-poll}); senão só {@code --sync}. */
     boolean pollEnabled,

@@ -39,7 +39,7 @@ agent-core/
 | Alternativa | Motivo |
 |-------------|--------|
 | Manter tudo em `app` | Consumer acoplado ao boot jar; deixa de escalar para Epic G/H |
-| Biblioteca externa genérica | Over-engineering; escopo é paridade lab 11 |
+| Biblioteca externa genérica | Over-engineering; escopo é o lab 13 |
 
 ## Consequências
 

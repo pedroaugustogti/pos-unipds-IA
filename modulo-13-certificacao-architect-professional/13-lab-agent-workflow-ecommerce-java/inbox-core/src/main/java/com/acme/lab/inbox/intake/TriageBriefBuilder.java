@@ -9,9 +9,7 @@ import com.acme.lab.inbox.domain.triage.TriageInbound;
 import com.acme.lab.inbox.persistence.entity.EmailReplyEntity;
 import com.acme.lab.inbox.persistence.entity.InboxEmailEntity;
 import com.acme.lab.inbox.support.EmlTextExtractor;
-import com.acme.lab.inbox.support.InboundEmailFlags;
 import com.acme.lab.inbox.support.InboundEmailHeaders;
-import com.acme.lab.inbox.support.InboundOrderIdExtractor;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,9 +20,65 @@ public final class TriageBriefBuilder {
   private TriageBriefBuilder() {}
 
   public static TriageBrief build(InboxEmailEntity email, List<EmailReplyEntity> replies) {
+    return build(email, replies, InboundIdExtractionResult.EMPTY);
+  }
+
+  public static TriageBrief build(
+      InboxEmailEntity email,
+      List<EmailReplyEntity> replies,
+      InboundIdExtractionResult extractedIds) {
+    BriefTexts texts = resolveTexts(email, replies);
+    InboundIdExtractionResult ids =
+        extractedIds != null ? extractedIds : InboundIdExtractionResult.EMPTY;
+
+    List<TriageHistoryPoint> historyPoints = new ArrayList<>();
+    historyPoints.add(
+        historyPoint(
+            email.getId().toString(), "initial", email.getCreatedAt(), snippet(texts.initialText())));
+    for (EmailReplyEntity r : texts.sorted()) {
+      String rt = readableContent(r.getContent());
+      historyPoints.add(historyPoint(r.getId().toString(), "reply", r.getCreatedAt(), snippet(rt)));
+    }
+
+    TriageIds triageIds =
+        new TriageIds(
+            texts.sorted().stream().map(r -> r.getId().toString()).toList(),
+            ids.orderId(),
+            ids.customerId(),
+            texts.fromEmail(),
+            texts.messageId(),
+            texts.subject());
+
+    TriageInbound inbound =
+        new TriageInbound(texts.messageId(), texts.fromEmail(), texts.subject());
+
+    return new TriageBrief(
+        email.getId().toString(),
+        texts.focus(),
+        triageIds,
+        inbound,
+        historyPoints,
+        classifyIntent(texts.focusText()),
+        texts.sorted().size(),
+        email.getStatus() != null ? email.getStatus().name() : EmailAttendanceStatus.IN_PROCESS.name(),
+        toIso(email.getQueuedAt()),
+        toIso(email.getConsumedAt()));
+  }
+
+  public static InboundIdExtractionRequest extractionRequest(
+      InboxEmailEntity email, List<EmailReplyEntity> replies) {
+    BriefTexts texts = resolveTexts(email, replies);
+    return InboundIdExtractionRequest.of(
+        texts.subject(),
+        texts.focusText(),
+        texts.initialText(),
+        texts.fromEmail(),
+        email.getContentExtract());
+  }
+
+  private static BriefTexts resolveTexts(InboxEmailEntity email, List<EmailReplyEntity> replies) {
     String raw = email.getContent();
-    String subject =
-        firstNonBlank(email.getSubject(), InboundEmailHeaders.extractSubject(raw));
+    String subject = firstNonBlank(email.getSubject(), InboundEmailHeaders.extractSubject(raw));
     String body = raw != null && raw.contains("Subject:") ? EmlTextExtractor.extractBody(raw) : raw;
     String initialText = composeInitialText(subject, body, email.getContentExtract(), raw);
 
@@ -55,54 +109,19 @@ public final class TriageBriefBuilder {
     String fromEmail =
         firstNonBlank(email.getEmailFrom(), InboundEmailHeaders.extractFromAddress(raw));
     String messageId = InboundEmailHeaders.extractMessageId(raw);
-    String orderId = extractOrderId(focusText);
-    if (orderId == null) {
-      orderId = extractOrderId(initialText);
-    }
-    if (orderId == null) {
-      orderId = extractOrderId(subject);
-    }
-    if (orderId == null && email.getContentExtract() != null) {
-      orderId = extractOrderId(email.getContentExtract());
-    }
-    boolean live = InboundEmailFlags.isLiveInbound(raw);
-    if (!live && fromEmail != null && !fromEmail.isBlank() && !InboundEmailFlags.isSyntheticInbound(raw)) {
-      live = true;
-    }
-    boolean synthetic = InboundEmailFlags.isSyntheticInbound(raw);
 
-    List<TriageHistoryPoint> historyPoints = new ArrayList<>();
-    historyPoints.add(
-        historyPoint(email.getId().toString(), "initial", email.getCreatedAt(), snippet(initialText)));
-    for (EmailReplyEntity r : sorted) {
-      String rt = readableContent(r.getContent());
-      historyPoints.add(historyPoint(r.getId().toString(), "reply", r.getCreatedAt(), snippet(rt)));
-    }
-
-    TriageIds ids =
-        new TriageIds(
-            sorted.stream().map(r -> r.getId().toString()).toList(),
-            orderId,
-            null,
-            fromEmail,
-            messageId,
-            subject);
-
-    TriageInbound inbound =
-        new TriageInbound(live, synthetic, messageId, fromEmail, subject);
-
-    return new TriageBrief(
-        email.getId().toString(),
-        focus,
-        ids,
-        inbound,
-        historyPoints,
-        classifyIntent(focusText),
-        sorted.size(),
-        email.getStatus() != null ? email.getStatus().name() : EmailAttendanceStatus.IN_PROCESS.name(),
-        toIso(email.getQueuedAt()),
-        toIso(email.getConsumedAt()));
+    return new BriefTexts(
+        sorted, subject, initialText, focusText, focus, fromEmail, messageId);
   }
+
+  private record BriefTexts(
+      List<EmailReplyEntity> sorted,
+      String subject,
+      String initialText,
+      String focusText,
+      TriageFocus focus,
+      String fromEmail,
+      String messageId) {}
 
   private static String classifyIntent(String text) {
     String s = text != null ? text.toLowerCase() : "";
@@ -122,10 +141,6 @@ public final class TriageBriefBuilder {
       return "order_inquiry";
     }
     return "other";
-  }
-
-  private static String extractOrderId(String text) {
-    return InboundOrderIdExtractor.extract(text);
   }
 
   private static String composeInitialText(

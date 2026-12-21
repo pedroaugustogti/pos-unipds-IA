@@ -1,4 +1,12 @@
 spring:
+  profiles:
+    group:
+      default:
+        - mcp-remote
+        - local
+      eclipse-debug:
+        - mcp-remote
+        - local
   config:
     import:
       - optional:classpath:acme-lab-infra-defaults.yml
@@ -14,24 +22,16 @@ spring:
     consumer:
       group-id: ${KAFKA_CONSUMER_GROUP_ID:lab-inbox-triage-java}
       auto-offset-reset: earliest
+      properties:
+        # Triage com LLM pode passar de 5min entre polls
+        max.poll.interval.ms: ${KAFKA_MAX_POLL_INTERVAL_MS:900000}
+        max.poll.records: ${KAFKA_MAX_POLL_RECORDS:1}
   ai:
     anthropic:
       api-key: ${ANTHROPIC_API_KEY}
       chat:
         model: ${acme.lab.lead-model}
         max-tokens: 8192
-    mcp:
-      client:
-        type: SYNC
-        toolcallback:
-          enabled: true
-        stdio:
-          connections:
-            ecommerce:
-              command: java
-              args:
-                - -jar
-                - "${acme.lab.mcp-server-jar}"
 
 acme:
   obs:
@@ -39,7 +39,6 @@ acme:
   lab:
     case-cli-enabled: false
     node-lab-root: ${ACME_NODE_LAB_ROOT:${acme.lab.node-lab-root-default}}
-    mcp-server-jar: ${ACME_MCP_SERVER_JAR:../mcp-ecommerce-server/target/lab-ecommerce-mcp-server-0.1.0-SNAPSHOT-exec.jar}
     lead-model: ${ACME_LEAD_MODEL:claude-haiku-4-5-20251001}
     max-tool-turns: 24
     harness-dry-run: ${HARNESS_DRY_RUN:false}
@@ -47,10 +46,11 @@ acme:
     cases-output-dir: ${acme.lab.node-lab-root}/data/cases
     compact-tool-result-max-chars: ${ACME_LEAD_COMPACT_TOOL_CHARS:2500}
     history-rollup-enabled: ${ACME_LEAD_HISTORY_ROLLUP:true}
+    router-max-output-tokens: ${ACME_ROUTER_MAX_OUTPUT_TOKENS:1024}
   inbox:
     # lead | router | stub (router = paridade agent-router.mjs)
     triage-mode: ${ACME_INBOX_TRIAGE_MODE:router}
-    inbox-dir: ${ACME_INBOX_DIR:${acme.lab.node-lab-root-default}/data/inbox}
+    inbox-dir: ${ACME_INBOX_DIR:${acme.lab.node-lab-root}/data/inbox}
     max-retries: ${KAFKA_MAX_RETRIES:3}
     kafka:
       queue-topic: ${KAFKA_TOPIC_QUEUE:emails.queue}

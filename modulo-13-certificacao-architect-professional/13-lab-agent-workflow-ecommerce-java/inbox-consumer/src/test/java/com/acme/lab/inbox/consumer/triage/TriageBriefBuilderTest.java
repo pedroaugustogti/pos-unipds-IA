@@ -1,5 +1,6 @@
 package com.acme.lab.inbox.consumer.triage;
 
+import com.acme.lab.inbox.intake.InboundIdExtractionResult;
 import com.acme.lab.inbox.intake.TriageBriefBuilder;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -29,7 +30,9 @@ class TriageBriefBuilderTest {
     reply.setEmailId(emailId);
     reply.setContent("Follow-up: atraso na entrega do pedido 10001");
 
-    TriageBrief brief = TriageBriefBuilder.build(email, List.of(reply));
+    TriageBrief brief =
+        TriageBriefBuilder.build(
+            email, List.of(reply), new InboundIdExtractionResult("10001", null, null));
     assertEquals("reply", brief.focus().kind());
     assertEquals(replyId.toString(), brief.focus().id());
     assertEquals(1, brief.replyCount());

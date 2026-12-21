@@ -1,33 +1,32 @@
 # Arquitetura — lab 13 (Java)
 
-Espelho do fluxo do lab 11; detalhes de migração em [MIGRATION-PLAN.md](MIGRATION-PLAN.md).
+Detalhes: [MIGRATION-PLAN.md](MIGRATION-PLAN.md) · dados em [`lab/`](../lab/README.md).
 
 ```text
-  .eml + lead.md
+  .eml + prompts (classpath)
         │
         ▼
-  CaseRunner (Spring AI ChatClient)
-        │  loop manual ToolCallingManager
+  CaseRunner / InboxRouterTriage (Spring AI)
+        │  ToolLoopEngine + hooks
         ▼
-  MCP stdio ──▶ node ecommerce-server.mjs (lab 11)
+  MCP HTTP :8090 ──▶ lab-ecommerce-mcp-server (EcommerceMcpTools)
         │
         ▼
-  EverShop / Postgres (via MCP)
+  EverShop :5441 (opcional) + Postgres inbox :5440
         │
         ▼
-  RefundGateService (HITL) ──▶ nega process_refund se dry-run / sem aprovação
+  RefundGateService (HITL)
         │
         ▼
-  LeadResultParser ──▶ JSON outcome (paridade run-case.ts)
+  JSON outcome + audit (lab/data/audit, ecommerce_obs)
 ```
 
-## Camadas
+## Módulos
 
-| Pacote | Responsabilidade |
-|--------|-------------------|
-| `caseflow` | Runner de caso, parser JSON |
-| `hitl` | Política de refund |
-| `config` | ChatClient, MCP, properties |
-| `inbox` | (fase 3) pipeline Kafka |
-| `observability` | (fase 2) logs estruturados |
-| `eval` | (fase 5) harness de acerto |
+| Módulo | Responsabilidade |
+|--------|------------------|
+| `agent-core` | Tool loop, policy, hooks, HITL, observability |
+| `caseflow` | Casos, relatórios |
+| `inbox-*` | Producer/consumer Kafka + JPA |
+| `mcp-ecommerce-server` | Tools MCP |
+| `app` | CLI, harness |

@@ -13,13 +13,15 @@ spring:
       client-id: ${KAFKA_PRODUCER_CLIENT_ID:lab-inbox-producer-java}
 
 acme:
+  lab:
+    node-lab-root: ${ACME_NODE_LAB_ROOT:${acme.lab.node-lab-root-default}}
   obs:
     service-name: inbox-producer-java
   inbox:
     # cloudflare-kv = API KV (suporte@ → Worker); fs = pasta .eml (smoke)
     mailbox-source: ${ACME_INBOX_MAILBOX_SOURCE:cloudflare-kv}
-    inbox-poll-config: ${ACME_INBOX_POLL_CONFIG:${acme.lab.node-lab-root-default}/config/inbox-poll.json}
-    inbox-dir: ${ACME_INBOX_DIR:${acme.lab.node-lab-root-default}/data/inbox}
+    inbox-poll-config: ${ACME_INBOX_POLL_CONFIG:${acme.lab.node-lab-root}/config/inbox-poll.json}
+    inbox-dir: ${ACME_INBOX_DIR:${acme.lab.node-lab-root}/data/inbox}
     # default true (loop); override: env ACME_INBOX_POLL_ENABLED ou VM -DACME_INBOX_POLL_ENABLED (mesma chave)
     poll-enabled: ${ACME_INBOX_POLL_ENABLED:true}
     poll-interval-seconds: ${ACME_INBOX_POLL_INTERVAL_SECONDS:0}

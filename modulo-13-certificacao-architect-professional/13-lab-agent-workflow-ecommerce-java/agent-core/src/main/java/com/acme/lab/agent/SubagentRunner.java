@@ -1,9 +1,10 @@
 package com.acme.lab.agent;
 
+import com.acme.lab.agent.toolloop.model.ToolLoopResult;
 import com.acme.lab.config.LabProperties;
-import com.acme.lab.hooks.ToolExecutionContext;
-import com.acme.lab.hooks.ToolInvocationRecord;
-import com.acme.lab.hooks.ToolInvocationTrace;
+import com.acme.lab.hooks.context.ToolExecutionContext;
+import com.acme.lab.hooks.model.ToolInvocationRecord;
+import com.acme.lab.hooks.model.ToolInvocationTrace;
 import com.acme.lab.observability.llm.LlmTurnUsage;
 import com.acme.lab.observability.llm.UsageTotals;
 import com.acme.lab.policy.ToolCallbackFactory;
@@ -54,7 +55,7 @@ public class SubagentRunner {
             labProperties.historyRollupEnabled());
 
     log.info("subagent start channel={} maxTurns={}", definition.channel(), definition.maxTurns());
-    ToolLoopEngine.LoopResult loop = toolLoopEngine.run(request);
+    ToolLoopResult loop = toolLoopEngine.run(request);
     log.info("subagent end channel={} subtype={}", definition.channel(), loop.subtype());
     return new SubagentResult(
         definition,

@@ -141,7 +141,7 @@ public class CaseRunner {
             .map(SyncMcpToolCallbackProvider::getToolCallbacks)
             .orElseGet(() -> new ToolCallback[0]);
     if (raw.length == 0) {
-      log.warn("case_runner mcp_tools=0 (configure spring.ai.mcp.client.stdio.ecommerce)");
+      log.warn("case_runner mcp_tools=0 (suba lab-ecommerce-mcp-server HTTP e profile mcp-remote)");
     }
     return raw;
   }

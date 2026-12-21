@@ -32,6 +32,34 @@ Erros do tipo *constructor undefined* / *emailId() undefined* em **records** (`I
 
 JDK **25**: Window → Preferences → Java → Installed JREs (`eclipse/JDK.md`).
 
+## MCP: consumer + `lab-ecommerce-mcp-server`
+
+| Papel | Profile group | Processo |
+|-------|---------------|----------|
+| **lab-ecommerce-mcp-server** | `default` ou `eclipse-debug` → `http` | `EcommerceMcpApplication` (porta `8090`) |
+| **inbox-consumer** | `default` ou `eclipse-debug` → `mcp-remote` + `local` | HTTP para o MCP acima (sem subprocesso) |
+
+### Debug com breakpoint em `EcommerceMcpTools`
+
+O consumer **não** inicia o MCP; suba o servidor no Eclipse e use **Debug** no consumer:
+
+1. **Import** (opcional): **File → Import → Run/Debug → Launch Configurations** → pasta `eclipse/launch/` deste reactor.
+2. **Debug** `EcommerceMcpApplication-eclipse-debug` (`spring.profiles.active=eclipse-debug` → HTTP `:8090/mcp`).
+3. Breakpoints em `com.acme.ecommerce.mcp.EcommerceMcpTools` (métodos `@McpTool`).
+4. **Debug** `InboxConsumerApplication-eclipse-debug` (mesmo profile group → `mcp-remote`).
+5. Console do consumer: `mcp_client mode=remote url=http://localhost:8090/mcp`.
+6. Dispare triagem (Kafka/e-mail); a execução da tool para na JVM do MCP.
+
+Profile `eclipse-debug` do consumer/app sobe `spring.ai.mcp.client.request-timeout` para **300s** (`ACME_MCP_CLIENT_REQUEST_TIMEOUT` opcional). Sem isso, breakpoint >20s vira `TimeoutException` no `lookup_order`.
+
+**Working directory** dos launches: raiz do reactor → `local/application-secrets.yml`; profile `eclipse-debug` usa `node-lab-root=lab` (`config/models.json` em `13-lab/.../lab/`).
+
+Profiles manuais (sem launch importado): MCP `http` ou `eclipse-debug`; consumer `mcp-remote,local` ou `eclipse-debug`.
+
+Variáveis opcionais: `ACME_MCP_HTTP_URL`, `ACME_MCP_HTTP_PORT`, `ACME_MCP_HTTP_ENDPOINT`.
+
+Profile group `default` do MCP já inclui `http`. Stdio só se desativar o group e usar o `application.yml` base (não usado pelo lab).
+
 ## Debug consumer: `NoClassDefFoundError: ToolLoopEngine$LoopResult`
 
 O `inbox-consumer` usa classes de `agent-core` (`ToolLoopEngine`, `ToolCallbackFactory`). Falta do JAR no classpath do launch (m2e desatualizado ou `agent-core` ausente no workspace).

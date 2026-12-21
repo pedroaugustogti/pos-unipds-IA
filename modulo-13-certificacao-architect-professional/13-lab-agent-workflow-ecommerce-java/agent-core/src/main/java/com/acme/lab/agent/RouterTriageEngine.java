@@ -1,5 +1,6 @@
 package com.acme.lab.agent;
 
+import com.acme.lab.agent.toolloop.model.ToolLoopResult;
 import com.acme.lab.config.LabProperties;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.stereotype.Service;
@@ -18,8 +19,13 @@ public class RouterTriageEngine {
     this.labProperties = labProperties;
   }
 
-  public ToolLoopEngine.LoopResult route(
+  public ToolLoopResult route(
       String systemPrompt, String userPrompt, ToolCallback[] tools) {
+    int maxOut = labProperties.routerMaxOutputTokens();
+    ToolLoopLlmOptions llm =
+        maxOut > 0
+            ? ToolLoopLlmOptions.of(labProperties.leadModel(), maxOut)
+            : ToolLoopLlmOptions.of(labProperties.leadModel(), 1024);
     ToolLoopRequest request =
         ToolLoopRequest.router(
             systemPrompt,
@@ -27,7 +33,8 @@ public class RouterTriageEngine {
             tools,
             routerProfile.maxTurns(),
             labProperties.compactToolResultMaxChars(),
-            labProperties.historyRollupEnabled());
+            labProperties.historyRollupEnabled(),
+            llm);
     return toolLoopEngine.run(request);
   }
 }

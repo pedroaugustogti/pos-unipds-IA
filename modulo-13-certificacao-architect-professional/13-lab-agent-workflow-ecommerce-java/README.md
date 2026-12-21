@@ -1,6 +1,6 @@
 # Lab 13 — Agent Workflow E-commerce (Java)
 
-Porta do [lab 11](../11-lab-agent-workflow-ecommerce/) para **Spring Boot 3.4**, **Spring AI 2.1** (Anthropic) e **Anthropic Java SDK 3.5**.
+**Spring Boot 4.2**, **Spring AI** (Anthropic) e **Anthropic Java SDK**. Config, dados e infra local em [`lab/`](lab/README.md).
 
 Plano: [docs/MIGRATION-PLAN.md](docs/MIGRATION-PLAN.md) · Epics: [docs/IMPLEMENTATION-PLAN.md](docs/IMPLEMENTATION-PLAN.md) · Debug: [docs/DEBUGGING.md](docs/DEBUGGING.md) · ADRs: [docs/ADR/](docs/ADR/README.md).
 
@@ -13,7 +13,7 @@ CI: GitHub Actions `lab13-maven-verify` no monorepo (`mvn verify` sem API key).
 | `agent-core/` | `agent-core` | Tool loop, policy, hooks, HITL, observability |
 | `caseflow/` | `caseflow` | `CaseRunner`, prompts lead, relatórios |
 | `app/` | `lab-agent-workflow-app` | CLI (`LabCommand*`) + harness + boot jar |
-| `mcp-ecommerce-server/` | `lab-ecommerce-mcp-server` | Servidor MCP ecommerce (stdio, JDBC EverShop) |
+| `mcp-ecommerce-server/` | `lab-ecommerce-mcp-server` | Servidor MCP ecommerce (HTTP `:8090`, JDBC EverShop) |
 | `inbox-core/` | `inbox-core` | JPA `emails` + `email_triage_runs` (`ecommerce_inbox`) |
 | `inbox-obs/` | `inbox-obs` | JDBC `ecommerce_obs.process_events` |
 | `inbox-producer/` | `inbox-producer` | Pool `data/inbox/*.eml` → Postgres → Kafka `emails.queue` |
@@ -26,8 +26,7 @@ CI: GitHub Actions `lab13-maven-verify` no monorepo (`mvn verify` sem API key).
 | `ANTHROPIC_API_KEY` | Sim (lead/router/harness live) | Spring AI Anthropic |
 | `EVERSHOP_POSTGRES_PASSWORD` | Sim (MCP / pedidos) | JDBC EverShop `:5441` |
 | `HARNESS_DRY_RUN` | Harness / casos com gate | `1` ou `true` — nega `process_refund` real, conta `would_execute` |
-| `ACME_NODE_LAB_ROOT` | Não | Raiz do lab 11 (default `../../11-lab-agent-workflow-ecommerce` a partir de `inbox-*`) |
-| `ACME_MCP_SERVER_JAR` | Não | Caminho do jar MCP Java |
+| `ACME_NODE_LAB_ROOT` | Não | Raiz de dados/config (default `../lab` a partir de módulos Maven; Eclipse `lab/`) |
 | `ACME_LEAD_MODEL` | Não | Override do modelo (`acme.lab.lead-model`) |
 | `ACME_ORCHESTRATED_CASE` | Não | `true` — força fluxo `--orchestrated` sem flag CLI |
 | `ACME_INBOX_TRIAGE_MODE` | Consumer | `router` (default), `lead`, `stub` |
@@ -49,8 +48,8 @@ Reactor compila com `release 25`. **Maven, Eclipse e `java -jar` usam JDK 25+** 
 ## Pré-requisitos
 
 - JDK 25+, Maven 3.9+
-- Node 20+ só se usar MCP Node (`spring.profiles.active=mcp-node`)
-- Infra: `docker compose` no lab 11 (Postgres, Kafka, EverShop)
+- Infra inbox/Kafka: `lab/docker-compose.yml` (Postgres `:5440`, Kafka `:9094`)
+- EverShop JDBC (`:5441`): módulo **12-lab-ecommerce-evershop** (opcional para pedidos reais no MCP)
 
 ## Build
 
@@ -68,7 +67,7 @@ Workspace **fora** desta pasta (evita “Invalid project description”): ver [d
 ```bash
 export ANTHROPIC_API_KEY=...
 export HARNESS_DRY_RUN=1   # opcional: gate nega process_refund; conta would_execute
-mvn -q -pl app spring-boot:run -Dspring-boot.run.arguments="--case=../11-lab-agent-workflow-ecommerce/data/harness/inbox/10002-r1.eml"
+mvn -q -pl app spring-boot:run -Dspring-boot.run.arguments="--case=../lab/data/harness/inbox/10002-r1.eml"
 # orquestração (lookup + payment em paralelo, depois lead): --orchestrated
 mvn -q -pl app spring-boot:run -Dspring-boot.run.arguments="--case=.../10001-r1.eml --orchestrated"
 ```
@@ -83,7 +82,7 @@ Avaliar política (JSON na stdout; exit `0` se executaria, `2` se bloqueado):
 mvn -q -pl app spring-boot:run -Dspring-boot.run.arguments="--refund-gate-eval --order 10001 --amount 5490 --reason defect"
 ```
 
-Aprovação humana interativa (digite `APROVAR`; grava arquivo em `policy/approvals/` no lab 11):
+Aprovação humana interativa (digite `APROVAR`; grava em `lab/data/approvals/`):
 
 ```bash
 mvn -q -pl app spring-boot:run -Dspring-boot.run.arguments="--refund-gate-approve --order 10005 --amount 126800 --reason defect --approver Nome --ttl-hours 24"
@@ -99,7 +98,7 @@ mvn -q -pl app spring-boot:run -Dspring-boot.run.arguments="--harness --runs 1 -
 # ou --live (mesmo gate HITL; dispensa HARNESS_DRY_RUN no env)
 ```
 
-Cada run append `data/model-reliability/scores.jsonl` (lab 11). Resumo: `--model-reliability`.
+Cada run append `lab/data/model-reliability/scores.jsonl`. Resumo: `--model-reliability`.
 
 IT com API real (fora do `mvn verify` default):
 
@@ -108,7 +107,7 @@ export ANTHROPIC_API_KEY=... HARNESS_DRY_RUN=1
 mvn -q -pl app -Plive-llm test
 ```
 
-MCP padrão: `java -jar mcp-ecommerce-server/target/lab-ecommerce-mcp-server-*-exec.jar` (fat jar; o `.jar` sem `-exec` é fino e não tem `Main-Class`). Antes do consumer: `mvn-jdk25.cmd package -pl mcp-ecommerce-server -am -DskipTests`. Legado Node: `mvn -pl app spring-boot:run -Dspring-boot.run.profiles=mcp-node`.
+MCP (processo separado de **app** e **inbox-consumer**): `mvn-jdk25.cmd -pl mcp-ecommerce-server spring-boot:run` → HTTP `8090/mcp`.
 
 ## Inbox pipeline (paridade `apps/inbox-pipeline`)
 
@@ -116,7 +115,7 @@ MCP padrão: `java -jar mcp-ecommerce-server/target/lab-ecommerce-mcp-server-*-e
 # Producer (uma varredura)
 mvn -q -pl inbox-producer spring-boot:run -Dspring-boot.run.arguments=--sync
 
-# Consumer (processo contínuo; `ANTHROPIC_API_KEY` + jar MCP)
+# Consumer (ANTHROPIC_API_KEY; MCP remoto — subir lab-ecommerce-mcp-server antes)
 mvn -q -pl inbox-consumer spring-boot:run
 
 ### Modos de triagem (`ACME_INBOX_TRIAGE_MODE`)
@@ -136,12 +135,12 @@ Falhas: republish em `emails.queue` ou DLQ `emails.queue.dlq` após `KAFKA_MAX_R
 
 Jar app bootável: `app/target/lab-agent-workflow-app-*-exec.jar`.
 
-`ACME_NODE_LAB_ROOT` aponta para a raiz do lab 11 se o caminho relativo não servir.
+Override de dados/config: `ACME_NODE_LAB_ROOT` (default `../lab` ou `lab/` no Eclipse).
 
 ## Stack
 
 | Artefato | Uso |
 |----------|-----|
 | `spring-ai-starter-model-anthropic` | `ChatModel` / Haiku |
-| `spring-ai-starter-mcp-client` | tools MCP ecommerce (stdio) |
+| `spring-ai-starter-mcp-client` | tools MCP ecommerce (HTTP → lab-ecommerce-mcp-server) |
 | `anthropic-java` | Messages API direta (streaming / casos avançados) |

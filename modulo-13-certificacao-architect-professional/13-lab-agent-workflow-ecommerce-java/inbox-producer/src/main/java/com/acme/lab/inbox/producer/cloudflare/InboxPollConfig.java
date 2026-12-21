@@ -2,7 +2,7 @@ package com.acme.lab.inbox.producer.cloudflare;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-/** Subconjunto de {@code config/inbox-poll.json} (lab 11). */
+/** Subconjunto de {@code lab/config/inbox-poll.json}. */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record InboxPollConfig(
     Cloudflare cloudflare, Email email, KvKeys kvKeys, Poll poll, Auth auth) {

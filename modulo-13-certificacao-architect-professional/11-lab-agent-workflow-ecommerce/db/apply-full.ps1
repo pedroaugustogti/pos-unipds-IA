@@ -71,7 +71,8 @@ try {
   if (Test-TableExists 'ecommerce_inbox' 'emails') {
     foreach ($f in @(
         '004_emails_queue_columns.sql', '005_emails_retry_count.sql',
-        '006_emails_source_kv_id.sql', '007_emails_content_extract.sql', '009_emails_subject_email_from.sql'
+        '006_emails_source_kv_id.sql', '007_emails_content_extract.sql', '009_emails_subject_email_from.sql',
+        '010_emails_inbound_message_id.sql'
       )) {
       Invoke-SqlFile 'ecommerce_inbox' (Join-Path $DbDir "init\$f")
     }

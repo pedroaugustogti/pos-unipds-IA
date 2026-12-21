@@ -22,7 +22,7 @@ No IDE ou terminal: filtre por `trace_id` ou `case_runner`.
 
 ## Auditoria (fonte de verdade por fase)
 
-Arquivo (lab 11): `data/audit/sdk-runner.jsonl`
+Arquivo: `lab/data/audit/sdk-runner.jsonl`
 
 Fases úteis: `intake`, `PreToolUse`, `PostToolUse`, `policy_gate`, `llm.turn`, `case_end`.
 
@@ -34,7 +34,7 @@ Após `--case=...`: `data/cases/<nome>.json` — `metrics.turn_usage`, `tools_in
 
 Tabela `ecommerce_obs.process_events` — timeline por `email_id` (`ORDER BY ts`).
 
-| Fase lab 11 | Fase Java (`wireName`) |
+| Fase `lab/config/test/e2e.json` | Fase Java (`wireName`) |
 |-------------|-------------------------|
 | `db_insert` | `sync_item_inserted` |
 | `kafka_publish` | `kafka_publish` |
@@ -79,7 +79,7 @@ Spring: `@Import(CaseflowConfiguration.class)` puxa `AgentCoreConfiguration`.
 
 ```bash
 # um caso
-mvn -q -pl app spring-boot:run -Dspring-boot.run.arguments="--case=../11-lab-agent-workflow-ecommerce/data/harness/inbox/10001-r1.eml"
+mvn -q -pl app spring-boot:run -Dspring-boot.run.arguments="--case=../lab/data/harness/inbox/10001-r1.eml"
 
 # harness dry-run
 export HARNESS_DRY_RUN=1

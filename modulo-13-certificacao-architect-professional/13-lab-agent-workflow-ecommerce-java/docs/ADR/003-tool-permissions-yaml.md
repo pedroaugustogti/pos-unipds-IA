@@ -6,7 +6,7 @@ Aceito — `app/src/main/resources/config/tool-permissions.yaml`.
 
 ## Contexto
 
-No lab 11, least-privilege vem de `.claude/settings.json` (allow/deny) e de definições de subagent. O runtime Java **não** usa Claude Code CLI.
+Least-privilege no runtime Java vem de `agent-core/config/tool-permissions.yaml` (não usa Claude Code CLI).
 
 ## Decisão
 
@@ -19,7 +19,7 @@ Declarar papéis (`lead`, `router`, `subagent_lookup`, `subagent_payment`) em YA
 
 ## Consequências
 
-- Drift possível vs lab 11; mitigação: testes de contrato (`ToolPermissionPolicyTest`) e checklist manual de deny list.
+- Mitigação: `ToolPermissionPolicyTest` e deny list explícita no YAML.
 - Router e subagents **nunca** expõem `process_refund` (Epic G.5).
 
 ## Referências
