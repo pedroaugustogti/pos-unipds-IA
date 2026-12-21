@@ -1,5 +1,6 @@
 package com.acme.lab.inbox.producer.cloudflare;
 
+import com.acme.lab.inbox.config.InboxPollConfig;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -50,7 +51,7 @@ public class CloudflareAuthTokenProvider {
       throw new IllegalStateException(
           "Defina "
               + envName
-              + " (lab/.env, local/application-secrets.yml ou Eclipse Environment). API Token do dashboard — OAuth MCP não vale no REST KV.");
+              + " (local/.env, local/application-secrets.yml ou Eclipse Environment). API Token do dashboard — OAuth MCP não vale no REST KV.");
     }
     Path tokFile = Path.of(System.getProperty("user.home")).resolve(rel).normalize();
     try {
@@ -61,7 +62,7 @@ public class CloudflareAuthTokenProvider {
             envName
                 + " não carregou no Spring/OS (user.dir="
                 + System.getProperty("user.dir")
-                + "). Preencha lab/.env e rode scripts/sync-local-secrets-from-env.ps1"
+                + "). Preencha local/.env e rode scripts/sync-local-secrets-from-env.ps1"
                 + " ou local/application-secrets.yml (API Token Dashboard, KV Read+Edit)."
                 + " OAuth MCP (~/"
                 + rel
@@ -73,7 +74,7 @@ public class CloudflareAuthTokenProvider {
     throw new IllegalStateException(
         "Defina "
             + envName
-            + " (lab/.env ou local/application-secrets.yml) — REST KV exige API Token"
+            + " (local/.env ou local/application-secrets.yml) — REST KV exige API Token"
             + " (Workers KV Storage Read+Edit), não OAuth MCP.");
   }
 }

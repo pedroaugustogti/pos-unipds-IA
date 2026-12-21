@@ -5,6 +5,7 @@ import com.acme.ecommerce.mcp.config.LabSingletonBean;
 import com.acme.ecommerce.mcp.email.application.SendEmailCommand;
 import com.acme.ecommerce.mcp.email.domain.ResolvedEmailContent;
 import com.acme.ecommerce.mcp.email.support.EmailSendConstants;
+import com.acme.ecommerce.mcp.email.support.SupportTemplateVarsEnricher;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,14 +19,17 @@ public class EmailContentResolver {
 
   private final AcmeMcpProperties properties;
   private final EmailTemplateRenderer templateRenderer;
+  private final SupportTemplateVarsEnricher templateVarsEnricher;
   private final JsonMapper jsonMapper;
 
   public EmailContentResolver(
       AcmeMcpProperties properties,
       EmailTemplateRenderer templateRenderer,
+      SupportTemplateVarsEnricher templateVarsEnricher,
       JsonMapper jsonMapper) {
     this.properties = properties;
     this.templateRenderer = templateRenderer;
+    this.templateVarsEnricher = templateVarsEnricher;
     this.jsonMapper = jsonMapper;
   }
 
@@ -57,6 +61,7 @@ public class EmailContentResolver {
     }
     vars.putIfAbsent("store_name", EmailSendConstants.DEFAULT_STORE_NAME);
     vars.putIfAbsent("support_email", properties.emailFrom());
+    vars = templateVarsEnricher.enrich(template, vars, command.to());
     List<String> missing = missingVars(template, vars);
     if (!missing.isEmpty()) {
       return ResolveOutcome.rejected(
@@ -66,7 +71,9 @@ public class EmailContentResolver {
       EmailTemplateRenderer.Rendered rendered = templateRenderer.render(template, vars);
       String subject = command.subject() != null ? command.subject() : rendered.subject();
       String body = command.body() != null ? command.body() : rendered.text();
-      return ResolveOutcome.resolved(ResolvedEmailContent.plain(template, subject, body));
+      String html = command.body() != null ? null : rendered.html();
+      return ResolveOutcome.resolved(
+          ResolvedEmailContent.withHtml(template, subject, body, html));
     } catch (Exception e) {
       return ResolveOutcome.rejected(String.valueOf(e.getMessage()));
     }

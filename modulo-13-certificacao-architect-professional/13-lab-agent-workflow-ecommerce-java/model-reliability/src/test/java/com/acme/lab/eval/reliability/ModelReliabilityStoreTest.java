@@ -37,10 +37,10 @@ class ModelReliabilityStoreTest {
             "run 1",
             true);
 
-    store.append(root.toString(), record);
+    store.append(root, record);
 
-    Path jsonl = root.resolve("data/model-reliability/scores.jsonl");
+    Path jsonl = root.resolve("model-reliability/scores.jsonl");
     assertTrue(Files.isRegularFile(jsonl));
-    assertEquals(1, store.readAll(root.toString()).size());
+    assertEquals(1, store.readAll(root).size());
   }
 }

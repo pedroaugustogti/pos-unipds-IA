@@ -23,22 +23,20 @@ public class ModelReliabilityStore {
     this.serde = serde;
   }
 
-  public void append(String nodeLabRoot, ModelReliabilityRecord record) throws IOException {
-    Path root = Path.of(nodeLabRoot);
-    ensureLayout(root);
+  public void append(Path dataDir, ModelReliabilityRecord record) throws IOException {
+    ensureLayout(dataDir);
     ObjectNode json = serde.toJson(record);
-    appendLine(dataFile(root), objectMapper.writeValueAsString(json));
-    appendLine(scorecardFile(root), ReliabilityScorecardCsv.formatRow(json));
+    appendLine(dataFile(dataDir), objectMapper.writeValueAsString(json));
+    appendLine(scorecardFile(dataDir), ReliabilityScorecardCsv.formatRow(json));
   }
 
-  public void writeSummary(String nodeLabRoot, JsonNode summary) throws IOException {
-    Path root = Path.of(nodeLabRoot);
-    ensureLayout(root);
-    objectMapper.writerWithDefaultPrettyPrinter().writeValue(summaryFile(root).toFile(), summary);
+  public void writeSummary(Path dataDir, JsonNode summary) throws IOException {
+    ensureLayout(dataDir);
+    objectMapper.writerWithDefaultPrettyPrinter().writeValue(summaryFile(dataDir).toFile(), summary);
   }
 
-  public List<ModelReliabilityRecord> readAll(String nodeLabRoot) throws IOException {
-    Path jsonl = dataFile(Path.of(nodeLabRoot));
+  public List<ModelReliabilityRecord> readAll(Path dataDir) throws IOException {
+    Path jsonl = dataFile(dataDir);
     if (!Files.isRegularFile(jsonl)) {
       return List.of();
     }
@@ -56,24 +54,24 @@ public class ModelReliabilityStore {
     return records;
   }
 
-  private static void ensureLayout(Path nodeLabRoot) throws IOException {
-    Files.createDirectories(nodeLabRoot.resolve("data").resolve("model-reliability"));
-    Path csv = scorecardFile(nodeLabRoot);
+  private static void ensureLayout(Path dataDir) throws IOException {
+    Files.createDirectories(dataDir.resolve("model-reliability"));
+    Path csv = scorecardFile(dataDir);
     if (!Files.isRegularFile(csv)) {
       Files.writeString(csv, ReliabilityScorecardCsv.HEADER, StandardCharsets.UTF_8);
     }
   }
 
-  private static Path dataFile(Path nodeLabRoot) {
-    return nodeLabRoot.resolve("data/model-reliability/scores.jsonl");
+  private static Path dataFile(Path dataDir) {
+    return dataDir.resolve("model-reliability/scores.jsonl");
   }
 
-  private static Path scorecardFile(Path nodeLabRoot) {
-    return nodeLabRoot.resolve("data/model-reliability/scorecard.csv");
+  private static Path scorecardFile(Path dataDir) {
+    return dataDir.resolve("model-reliability/scorecard.csv");
   }
 
-  private static Path summaryFile(Path nodeLabRoot) {
-    return nodeLabRoot.resolve("data/model-reliability/latest-summary.json");
+  private static Path summaryFile(Path dataDir) {
+    return dataDir.resolve("model-reliability/latest-summary.json");
   }
 
   private static void appendLine(Path target, String line) throws IOException {

@@ -2,35 +2,31 @@ package com.acme.lab.inbox.obs.events;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.InputStream;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ClassPathResource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
-/** Fases em {@code lab/config/test/e2e.json} cobertas no enum Java. */
+/** Fases em {@code classpath:/pipeline/e2e-expected-phases.json} cobertas no enum Java. */
 class InboxPipelineE2ePhasesTest {
 
-  private static final Set<String> E2E_EXPECTED =
-      Set.of(
-          "kafka_publish",
-          "db_mark_queued",
-          "kafka_consume",
-          "db_mark_consumed",
-          "db_load_history",
-          "build_triage_brief",
-          "model_route_start",
-          "model_route_done",
-          "triage_start",
-          "triage_brief_ready");
-
   @Test
-  void javaEnumDefinesE2eWireNames() {
-    Set<String> javaPhases =
-        Stream.of(InboxPipelinePhase.values())
-            .map(InboxPipelinePhase::wireName)
-            .collect(Collectors.toSet());
-    for (String phase : E2E_EXPECTED) {
-      assertTrue(javaPhases.contains(phase), "missing phase wireName: " + phase);
+  void javaEnumDefinesE2eWireNames() throws Exception {
+    JsonMapper mapper = JsonMapper.builder().build();
+    try (InputStream in = new ClassPathResource("pipeline/e2e-expected-phases.json").getInputStream()) {
+      JsonNode root = mapper.readTree(in);
+      Set<String> javaPhases =
+          Stream.of(InboxPipelinePhase.values())
+              .map(InboxPipelinePhase::wireName)
+              .collect(Collectors.toSet());
+      for (JsonNode phase : root.path("expectedPhases")) {
+        String wire = phase.asText();
+        assertTrue(javaPhases.contains(wire), "missing phase wireName: " + wire);
+      }
     }
   }
 }

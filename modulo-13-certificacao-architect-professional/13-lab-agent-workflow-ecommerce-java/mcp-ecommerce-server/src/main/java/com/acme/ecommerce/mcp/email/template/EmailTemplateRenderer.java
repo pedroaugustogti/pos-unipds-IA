@@ -3,11 +3,13 @@ package com.acme.ecommerce.mcp.email.template;
 import com.acme.ecommerce.mcp.config.AcmeMcpProperties;
 import com.acme.ecommerce.mcp.config.LabSingletonBean;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StreamUtils;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -28,11 +30,14 @@ public class EmailTemplateRenderer {
           "support-payment");
 
   private final AcmeMcpProperties properties;
+  private final ResourceLoader resourceLoader;
   private final JsonMapper jsonMapper;
   private Map<String, String> subjectsCache;
 
-  public EmailTemplateRenderer(AcmeMcpProperties properties, JsonMapper jsonMapper) {
+  public EmailTemplateRenderer(
+      AcmeMcpProperties properties, ResourceLoader resourceLoader, JsonMapper jsonMapper) {
     this.properties = properties;
+    this.resourceLoader = resourceLoader;
     this.jsonMapper = jsonMapper;
   }
 
@@ -45,21 +50,35 @@ public class EmailTemplateRenderer {
     if (!TEMPLATES.contains(id)) {
       throw new IllegalArgumentException("template inválido: " + id);
     }
-    Path root = Path.of(properties.nodeLabRoot(), "templates", "email");
-    String htmlRaw = Files.readString(root.resolve("html").resolve(id + ".html"));
+    String htmlRaw = readUtf8(templateResource("html/" + id + ".html"));
     Map<String, Object> data = vars != null ? vars : Map.of();
     String html = applyPlaceholders(htmlRaw, data);
-    String subjectTpl = loadSubjects(root).getOrDefault(id, "");
+    String subjectTpl = loadSubjects().getOrDefault(id, "");
     String subject = applyPlaceholders(subjectTpl, data);
     return new Rendered(id, subject, html, htmlToText(html));
   }
 
-  private Map<String, String> loadSubjects(Path root) throws IOException {
+  private Resource templateResource(String relative) {
+    String base = properties.emailTemplatesLocation();
+    if (!base.endsWith("/")) {
+      base = base + "/";
+    }
+    Resource r = resourceLoader.getResource(base + relative);
+    if (!r.exists()) {
+      throw new IllegalStateException("template não encontrado: " + base + relative);
+    }
+    return r;
+  }
+
+  private String readUtf8(Resource resource) throws IOException {
+    return StreamUtils.copyToString(resource.getInputStream(), StandardCharsets.UTF_8);
+  }
+
+  private Map<String, String> loadSubjects() throws IOException {
     if (subjectsCache == null) {
       subjectsCache =
           jsonMapper.readValue(
-              Files.readString(root.resolve("subjects.json")),
-              new TypeReference<>() {});
+              readUtf8(templateResource("subjects.json")), new TypeReference<>() {});
     }
     return subjectsCache;
   }

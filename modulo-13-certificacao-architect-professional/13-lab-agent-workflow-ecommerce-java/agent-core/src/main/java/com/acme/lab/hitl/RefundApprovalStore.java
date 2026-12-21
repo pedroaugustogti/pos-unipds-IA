@@ -64,6 +64,6 @@ public class RefundApprovalStore {
   }
 
   private Path approvalPath(String orderId) {
-    return Path.of(labProperties.nodeLabRoot(), "data", "approvals", orderId + ".json");
+    return labProperties.dataDirPath().resolve("approvals").resolve(orderId + ".json");
   }
 }

@@ -1,8 +1,8 @@
-﻿# Recria volumes Postgres inbox + Kafka (lab/docker-compose.yml). EverShop: módulo 12 separado.
+﻿# Recria volumes Postgres inbox + Kafka (infra/docker-compose.yml). EverShop: módulo 12 separado.
 $ErrorActionPreference = 'Stop'
 $ReactorRoot = Split-Path -Parent $PSScriptRoot
-$LabRoot = Join-Path $ReactorRoot 'lab'
-$DefaultsFile = Join-Path $LabRoot 'config\lab-dev-defaults.env'
+$InfraRoot = Join-Path $ReactorRoot 'infra'
+$DefaultsFile = Join-Path $InfraRoot 'lab-dev-defaults.env'
 
 function Read-DotEnv([string]$path) {
   $map = @{}
@@ -38,10 +38,10 @@ $inboxPwd = $defaults['INBOX_POSTGRES_PASSWORD']
 $shopPwd = $defaults['EVERSHOP_POSTGRES_PASSWORD']
 if (-not $inboxPwd) { throw "INBOX_POSTGRES_PASSWORD missing in $DefaultsFile" }
 
-$envPath = Join-Path $LabRoot '.env'
+$envPath = Join-Path $InfraRoot '.env'
 $env = Read-DotEnv $envPath
 if (-not (Test-Path $envPath)) {
-  Copy-Item (Join-Path $LabRoot '.env.example') $envPath
+  Copy-Item (Join-Path $InfraRoot '.env.example') $envPath
   $env = Read-DotEnv $envPath
 }
 Set-EnvKey $env 'INBOX_POSTGRES_PASSWORD' $inboxPwd
@@ -55,11 +55,17 @@ Write-DotEnv $envPath $env @(
   'POSTGRES_USER', 'POSTGRES_PORT', 'KAFKA_PORT', 'POSTGRES_DB',
   'INBOX_POSTGRES_PASSWORD', 'EVERSHOP_POSTGRES_PASSWORD'
 )
-Write-Host "OK: $envPath"
+Write-Host "OK: $envPath (docker compose)"
+
+$localEnv = Join-Path $ReactorRoot 'local\.env'
+if (-not (Test-Path $localEnv)) {
+  Copy-Item $envPath $localEnv
+  Write-Host "OK: $localEnv (Spring sync)"
+}
 
 & (Join-Path $PSScriptRoot 'sync-local-secrets-from-env.ps1')
 
-Push-Location $LabRoot
+Push-Location $InfraRoot
 docker compose down -v
 docker compose up -d
 Pop-Location

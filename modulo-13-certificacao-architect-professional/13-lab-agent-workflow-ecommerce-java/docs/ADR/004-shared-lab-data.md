@@ -1,36 +1,18 @@
 # ADR-004: Configuração e dados em `lab/`
 
-## Status
+**Status:** Supersedido por [ADR-007](007-spring-config-replace-lab-folder.md) (dez/2026). A pasta `lab/` foi removida do reactor.
 
-Aceito.
+## Decisão histórica
 
-## Contexto
+Centralizar JSON, templates e `data/` sob `acme.lab.node-lab-root` (`../lab`).
 
-Runtime Java precisa de JSON/YAML, templates, harness `.eml`, SQL e compose sem depender de outro repositório no classpath de dev.
+## Substituto atual
 
-## Decisão
+| Antes | Agora |
+|-------|--------|
+| `lab/config/*` | `*-defaults.yml` + `classpath:` nos módulos |
+| `lab/data/*` | `acme.lab.data-dir` (default `~/.acme-lab-java`) |
+| `lab/docker-compose.yml`, `lab/db/` | [`infra/`](../../infra/README.md) |
+| `lab/.env` | `local/.env` + `infra/.env` (compose) |
 
-`acme.lab.node-lab-root` (default `../lab` em módulos Maven; Eclipse `lab/`) aponta para:
-
-| Recurso | Caminho |
-|---------|---------|
-| Casos harness | `config/test/acerto-cases.json` |
-| Política refund | `policy/hitl-refund.yaml` / `.json` |
-| Preços/modelos | `config/models.json` |
-| Router | `config/router.json` |
-| Reliability | `config/model-reliability.json` |
-| Saída casos/audit | `data/cases/`, `data/audit/` |
-| Templates e-mail (MCP) | `templates/email/` |
-| Infra SQL | `db/` |
-| Compose inbox/Kafka | `docker-compose.yml` |
-
-Override: `ACME_NODE_LAB_ROOT`. Secrets: `lab/.env` → `local/application-secrets.yml` via script.
-
-## Consequências
-
-- Um clone do lab 13 basta para dev Java (EverShop continua opcional no módulo 12).
-- Mudanças de contrato de harness editam `lab/config/`.
-
-## Referências
-
-- `LabProperties`, [lab/README.md](../../lab/README.md)
+Ver [ADR-007](007-spring-config-replace-lab-folder.md) e [infra/README.md](../../infra/README.md).

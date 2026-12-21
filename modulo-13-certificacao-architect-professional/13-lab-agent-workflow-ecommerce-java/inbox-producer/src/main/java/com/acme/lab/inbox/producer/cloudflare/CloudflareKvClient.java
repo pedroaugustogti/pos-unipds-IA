@@ -1,5 +1,7 @@
 package com.acme.lab.inbox.producer.cloudflare;
 
+import com.acme.lab.inbox.config.InboxPollConfig;
+import com.acme.lab.inbox.config.InboxProperties;
 import com.acme.lab.inbox.producer.http.LabHttpClientFactory;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -37,18 +39,18 @@ public class CloudflareKvClient {
 
   private static final Logger log = LoggerFactory.getLogger(CloudflareKvClient.class);
 
-  private final InboxPollConfigLoader configLoader;
+  private final InboxProperties inboxProperties;
   private final ObjectMapper objectMapper;
   private final CloudflareAuthTokenProvider authTokenProvider;
   private final AtomicBoolean firstContactLogged = new AtomicBoolean();
   private final HttpClient http;
 
   public CloudflareKvClient(
-      InboxPollConfigLoader configLoader,
+      InboxProperties inboxProperties,
       ObjectMapper objectMapper,
       CloudflareAuthTokenProvider authTokenProvider,
       LabHttpClientFactory httpClientFactory) {
-    this.configLoader = configLoader;
+    this.inboxProperties = inboxProperties;
     this.objectMapper = objectMapper;
     this.authTokenProvider = authTokenProvider;
     this.http = httpClientFactory.create(Duration.ofSeconds(30));
@@ -70,7 +72,7 @@ public class CloudflareKvClient {
   }
 
   public List<String> listPendingKvIds() throws IOException {
-    InboxPollConfig cfg = configLoader.load();
+    InboxPollConfig cfg = inboxProperties.requirePoll();
     InboxPollConfig.KvKeys keys = cfg.kvKeysOrDefault();
     String pendingKey = keys.pending() != null ? keys.pending() : "pending";
     try {
@@ -86,7 +88,7 @@ public class CloudflareKvClient {
   }
 
   private List<String> listUnsyncedMetaKvIds() throws IOException {
-    InboxPollConfig cfg = configLoader.load();
+    InboxPollConfig cfg = inboxProperties.requirePoll();
     InboxPollConfig.KvKeys keys = cfg.kvKeysOrDefault();
     String metaPrefix = keys.metaPrefix() != null ? keys.metaPrefix() : "meta:";
     List<String> metaIds = listKvIdsWithPrefix(metaPrefix);
@@ -104,7 +106,7 @@ public class CloudflareKvClient {
   }
 
   private List<String> listKvIdsWithPrefix(String keyPrefix) throws IOException {
-    InboxPollConfig cfg = configLoader.load();
+    InboxPollConfig cfg = inboxProperties.requirePoll();
     String accountId = cfg.cloudflare().accountId();
     String ns = cfg.cloudflare().kvNamespaceId();
     List<String> out = new ArrayList<>();
@@ -144,7 +146,7 @@ public class CloudflareKvClient {
   }
 
   private KvMeta readMeta(String kvId) throws IOException {
-    InboxPollConfig cfg = configLoader.load();
+    InboxPollConfig cfg = inboxProperties.requirePoll();
     InboxPollConfig.KvKeys keys = cfg.kvKeysOrDefault();
     String metaPrefix = keys.metaPrefix() != null ? keys.metaPrefix() : "meta:";
     String metaRaw = getValue(metaPrefix + kvId);
@@ -152,7 +154,7 @@ public class CloudflareKvClient {
   }
 
   private void markMetaSynced(String kvId) throws IOException {
-    InboxPollConfig cfg = configLoader.load();
+    InboxPollConfig cfg = inboxProperties.requirePoll();
     InboxPollConfig.KvKeys keys = cfg.kvKeysOrDefault();
     String metaPrefix = keys.metaPrefix() != null ? keys.metaPrefix() : "meta:";
     String key = metaPrefix + kvId;
@@ -165,7 +167,7 @@ public class CloudflareKvClient {
   }
 
   private void removeFromPending(String kvId) throws IOException {
-    InboxPollConfig cfg = configLoader.load();
+    InboxPollConfig cfg = inboxProperties.requirePoll();
     InboxPollConfig.KvKeys keys = cfg.kvKeysOrDefault();
     String pendingKey = keys.pending() != null ? keys.pending() : "pending";
     List<String> pending;
@@ -184,7 +186,7 @@ public class CloudflareKvClient {
   }
 
   public InboxKvMessage fetchMessage(String kvId) throws IOException {
-    InboxPollConfig cfg = configLoader.load();
+    InboxPollConfig cfg = inboxProperties.requirePoll();
     InboxPollConfig.KvKeys keys = cfg.kvKeysOrDefault();
     String metaPrefix = keys.metaPrefix() != null ? keys.metaPrefix() : "meta:";
     String rawPrefix = keys.rawPrefix() != null ? keys.rawPrefix() : "raw:";
@@ -200,7 +202,7 @@ public class CloudflareKvClient {
   }
 
   private JsonNode apiGetJson(String path) throws IOException {
-    InboxPollConfig cfg = configLoader.load();
+    InboxPollConfig cfg = inboxProperties.requirePoll();
     CloudflareAuthTokenProvider.ResolvedToken resolved =
         authTokenProvider.resolve(cfg.authOrDefault());
     URI uri = URI.create(cfg.apiBaseOrDefault() + path);
@@ -218,7 +220,7 @@ public class CloudflareKvClient {
   }
 
   private void putValue(String key, String body) throws IOException {
-    InboxPollConfig cfg = configLoader.load();
+    InboxPollConfig cfg = inboxProperties.requirePoll();
     if (cfg.cloudflare() == null) {
       throw new IllegalStateException("inbox-poll.json: cloudflare.* ausente");
     }
@@ -254,7 +256,7 @@ public class CloudflareKvClient {
 
   /** Primeiro GET Bearer → {@code .../kv/namespaces/{id}/values/{key}} (paridade cfGet em kv-inbox-source.mjs). */
   private String getValue(String key) throws IOException {
-    InboxPollConfig cfg = configLoader.load();
+    InboxPollConfig cfg = inboxProperties.requirePoll();
     if (cfg.cloudflare() == null) {
       throw new IllegalStateException("inbox-poll.json: cloudflare.* ausente");
     }

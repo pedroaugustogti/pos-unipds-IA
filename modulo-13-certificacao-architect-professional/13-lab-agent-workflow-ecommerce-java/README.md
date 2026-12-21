@@ -1,6 +1,6 @@
 # Lab 13 — Agent Workflow E-commerce (Java)
 
-**Spring Boot 4.2**, **Spring AI** (Anthropic) e **Anthropic Java SDK**. Config, dados e infra local em [`lab/`](lab/README.md).
+**Spring Boot 4.2**, **Spring AI** (Anthropic) e **Anthropic Java SDK**. Infra Docker em [`infra/`](infra/README.md); config em YAML/classpath; dados runtime em `acme.lab.data-dir` (default `~/.acme-lab-java`).
 
 Plano: [docs/MIGRATION-PLAN.md](docs/MIGRATION-PLAN.md) · Epics: [docs/IMPLEMENTATION-PLAN.md](docs/IMPLEMENTATION-PLAN.md) · Debug: [docs/DEBUGGING.md](docs/DEBUGGING.md) · ADRs: [docs/ADR/](docs/ADR/README.md).
 
@@ -26,7 +26,7 @@ CI: GitHub Actions `lab13-maven-verify` no monorepo (`mvn verify` sem API key).
 | `ANTHROPIC_API_KEY` | Sim (lead/router/harness live) | Spring AI Anthropic |
 | `EVERSHOP_POSTGRES_PASSWORD` | Sim (MCP / pedidos) | JDBC EverShop `:5441` |
 | `HARNESS_DRY_RUN` | Harness / casos com gate | `1` ou `true` — nega `process_refund` real, conta `would_execute` |
-| `ACME_NODE_LAB_ROOT` | Não | Raiz de dados/config (default `../lab` a partir de módulos Maven; Eclipse `lab/`) |
+| `ACME_LAB_DATA_DIR` | Não | Dados mutáveis (cases, audit, inbox fs, …); default `%USERPROFILE%\.acme-lab-java` |
 | `ACME_LEAD_MODEL` | Não | Override do modelo (`acme.lab.lead-model`) |
 | `ACME_ORCHESTRATED_CASE` | Não | `true` — força fluxo `--orchestrated` sem flag CLI |
 | `ACME_INBOX_TRIAGE_MODE` | Consumer | `router` (default), `lead`, `stub` |
@@ -48,7 +48,7 @@ Reactor compila com `release 25`. **Maven, Eclipse e `java -jar` usam JDK 25+** 
 ## Pré-requisitos
 
 - JDK 25+, Maven 3.9+
-- Infra inbox/Kafka: `lab/docker-compose.yml` (Postgres `:5440`, Kafka `:9094`)
+- Infra inbox/Kafka: `infra/docker-compose.yml` (Postgres `:5440`, Kafka `:9094`)
 - EverShop JDBC (`:5441`): módulo **12-lab-ecommerce-evershop** (opcional para pedidos reais no MCP)
 
 ## Build
@@ -67,12 +67,13 @@ Workspace **fora** desta pasta (evita “Invalid project description”): ver [d
 ```bash
 export ANTHROPIC_API_KEY=...
 export HARNESS_DRY_RUN=1   # opcional: gate nega process_refund; conta would_execute
-mvn -q -pl app spring-boot:run -Dspring-boot.run.arguments="--case=../lab/data/harness/inbox/10002-r1.eml"
+mvn -q -pl app spring-boot:run -Dspring-boot.run.arguments="--harness --runs 1 --only 10002"
+# ou .eml no classpath: extraia de app/src/main/resources/harness/inbox/ para um path e --case=<path>
 # orquestração (lookup + payment em paralelo, depois lead): --orchestrated
 mvn -q -pl app spring-boot:run -Dspring-boot.run.arguments="--case=.../10001-r1.eml --orchestrated"
 ```
 
-Relatório: `data/cases/<caso>.json` (`metrics.turn_usage`, `tools_invoked[]` com nome curto MCP + ok/input/result truncados) · auditoria: `data/audit/sdk-runner.jsonl`.
+Relatório: `{data-dir}/cases/<caso>.json` · auditoria: `{data-dir}/audit/sdk-runner.jsonl`.
 
 ### HITL refund (paridade `refund-gate.mjs`)
 
@@ -82,7 +83,7 @@ Avaliar política (JSON na stdout; exit `0` se executaria, `2` se bloqueado):
 mvn -q -pl app spring-boot:run -Dspring-boot.run.arguments="--refund-gate-eval --order 10001 --amount 5490 --reason defect"
 ```
 
-Aprovação humana interativa (digite `APROVAR`; grava em `lab/data/approvals/`):
+Aprovação humana interativa (digite `APROVAR`; grava em `{data-dir}/approvals/`):
 
 ```bash
 mvn -q -pl app spring-boot:run -Dspring-boot.run.arguments="--refund-gate-approve --order 10005 --amount 126800 --reason defect --approver Nome --ttl-hours 24"
@@ -98,7 +99,7 @@ mvn -q -pl app spring-boot:run -Dspring-boot.run.arguments="--harness --runs 1 -
 # ou --live (mesmo gate HITL; dispensa HARNESS_DRY_RUN no env)
 ```
 
-Cada run append `lab/data/model-reliability/scores.jsonl`. Resumo: `--model-reliability`.
+Cada run append `{data-dir}/model-reliability/scores.jsonl`. Resumo: `--model-reliability`.
 
 IT com API real (fora do `mvn verify` default):
 
@@ -135,7 +136,7 @@ Falhas: republish em `emails.queue` ou DLQ `emails.queue.dlq` após `KAFKA_MAX_R
 
 Jar app bootável: `app/target/lab-agent-workflow-app-*-exec.jar`.
 
-Override de dados/config: `ACME_NODE_LAB_ROOT` (default `../lab` ou `lab/` no Eclipse).
+Override de dados: `ACME_LAB_DATA_DIR`. Secrets: `local/application-secrets.yml` (ver [local/README.md](local/README.md)).
 
 ## Stack
 

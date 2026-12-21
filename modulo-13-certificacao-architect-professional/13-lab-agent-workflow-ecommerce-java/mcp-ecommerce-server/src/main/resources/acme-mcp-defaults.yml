@@ -1,0 +1,12 @@
+# Defaults MCP — migrado de lab/config/mcp.json + inbox-poll (cloudflare). Override via env/profile.
+acme:
+  mcp:
+    email-templates-location: classpath:/templates/email/
+    email-send:
+      provider: cloudflare
+      from: suporte@guardiaofamilia.com.br
+      from-name: Suporte Acme Commerce
+      fallback-to-file: true
+    cloudflare:
+      account-id: d36e715bc94a7f53a33e2feb8bcc475e
+      api-base-url: https://api.cloudflare.com/client/v4

@@ -5,7 +5,3 @@ spring:
       client:
         # default 20s; breakpoints no MCP estouram lookup_order
         request-timeout: ${ACME_MCP_CLIENT_REQUEST_TIMEOUT:300s}
-
-acme:
-  lab:
-    node-lab-root: ${ACME_NODE_LAB_ROOT:lab}

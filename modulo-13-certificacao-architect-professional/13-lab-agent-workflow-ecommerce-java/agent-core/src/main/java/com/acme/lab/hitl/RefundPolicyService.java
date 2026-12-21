@@ -1,36 +1,40 @@
 package com.acme.lab.hitl;
 
-import com.acme.lab.config.LabProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.InputStream;
 import java.time.Instant;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
 
 /** Paridade {@code evaluateRefundDecision} + {@code loadRefundPolicy}. */
 @Service
 public class RefundPolicyService {
 
-  private final LabProperties labProperties;
+  private static final String POLICY_LOCATION = "classpath:/policy/hitl-refund.json";
+
   private final ObjectMapper objectMapper;
   private final RefundApprovalStore approvalStore;
+  private final ResourceLoader resourceLoader;
 
   public RefundPolicyService(
-      LabProperties labProperties,
       ObjectMapper objectMapper,
-      RefundApprovalStore approvalStore) {
-    this.labProperties = labProperties;
+      RefundApprovalStore approvalStore,
+      ResourceLoader resourceLoader) {
     this.objectMapper = objectMapper;
     this.approvalStore = approvalStore;
+    this.resourceLoader = resourceLoader;
   }
 
   public RefundPolicy loadPolicy() throws IOException {
-    Path json = Path.of(labProperties.nodeLabRoot(), "policy", "hitl-refund.json");
-    if (!Files.isRegularFile(json)) {
-      throw new IOException("policy missing: " + json);
+    Resource resource = resourceLoader.getResource(POLICY_LOCATION);
+    if (!resource.exists()) {
+      throw new IOException("policy missing: " + POLICY_LOCATION);
     }
-    return objectMapper.readValue(json.toFile(), RefundPolicy.class);
+    try (InputStream in = resource.getInputStream()) {
+      return objectMapper.readValue(in, RefundPolicy.class);
+    }
   }
 
   public RefundGateResult evaluate(RefundRequest args) {

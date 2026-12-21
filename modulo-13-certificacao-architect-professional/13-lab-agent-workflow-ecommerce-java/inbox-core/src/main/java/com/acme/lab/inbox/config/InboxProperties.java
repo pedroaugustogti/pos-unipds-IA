@@ -7,8 +7,8 @@ public record InboxProperties(
     String inboxDir,
     /** {@code cloudflare-kv} = API KV (suporte@ via Worker); {@code fs} = {@code data/inbox/*.eml}. */
     String mailboxSource,
-    /** Caminho para {@code lab/config/inbox-poll.json} (conta/KV/{@code acceptTo}). */
-    String inboxPollConfig,
+    /** Conta/KV/acceptTo — ver {@code acme-inbox-defaults.yml}. */
+    InboxPollConfig poll,
     /** Loop contínuo (paridade PM2 {@code lab-inbox-poll}); senão só {@code --sync}. */
     boolean pollEnabled,
     /** 0 = usar {@code poll.intervalSeconds} do inbox-poll.json. */
@@ -40,6 +40,13 @@ public record InboxProperties(
 
   public boolean stubTriage() {
     return "stub".equalsIgnoreCase(triageMode);
+  }
+
+  public InboxPollConfig requirePoll() {
+    if (poll == null) {
+      throw new IllegalStateException("acme.inbox.poll é obrigatório para cloudflare-kv");
+    }
+    return poll;
   }
 
   public record Kafka(String queueTopic, String dlqTopic, String producerClientId, String consumerGroupId) {}

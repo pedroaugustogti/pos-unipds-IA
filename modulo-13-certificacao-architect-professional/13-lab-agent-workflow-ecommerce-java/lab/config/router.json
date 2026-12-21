@@ -1,9 +1,0 @@
-{
-  "model": "haiku",
-  "maxTurns": 8,
-  "bare": true,
-  "compactBrief": true,
-  "noSessionPersistence": true,
-  "timeoutMs": 120000,
-  "comment": "haiku pinado (ver config/models.json). Upgrade lead→sonnet só se docs/MODEL-RELIABILITY.md falhar limiar."
-}

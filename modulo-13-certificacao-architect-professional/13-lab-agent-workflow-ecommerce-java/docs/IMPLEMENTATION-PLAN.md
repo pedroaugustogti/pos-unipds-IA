@@ -2,7 +2,7 @@
 
 **Versão:** 0.2  
 **Escopo:** `13-lab-agent-workflow-ecommerce-java`  
-**Dados e config:** [`lab/`](../lab/README.md)
+**Infra:** [`infra/`](../infra/README.md) · **config:** classpath/YAML · **dados:** `acme.lab.data-dir`
 
 ## 1. Norte e definição de pronto
 
@@ -16,7 +16,7 @@ Runtime **Java headless** (Spring Boot): inbox + HITL + MCP HTTP + audit + harne
 |------|---------|
 | Spawn de `Agent(...)` do Claude Code | Substituído por orquestração Java opcional (Epic G) |
 | `Read` / `Grep` / `Bash` no runner headless | Não portar; skills viram serviços Java |
-| Reimplementar Worker Cloudflare no Java | Worker externo; producer Java usa KV REST + `lab/config/inbox-poll.json` |
+| Reimplementar Worker Cloudflare no Java | Worker externo; producer Java usa KV REST + `acme-inbox-defaults.yml` |
 | Paridade byte-a-byte de logs Node | Paridade de **fases**, **campos** e **outcomes** |
 
 ### 1.3 Definition of Done (global)
@@ -26,7 +26,7 @@ Para cada caso `10001`, `10002`, `10005` em `config/test/acerto-cases.json`:
 1. Lead (`--case`) e inbox (`ACME_INBOX_TRIAGE_MODE=lead|router`) produzem outcome esperado no harness.
 2. `process_refund` só executa com gate + MCP; harness dry-run nunca persiste refund.
 3. Router **não** expõe nem executa `process_refund`.
-4. Audit: `lab/data/audit/sdk-runner.jsonl` + `ecommerce_obs.process_events`.
+4. Audit: `{data-dir}/audit/sdk-runner.jsonl` + `ecommerce_obs.process_events`.
 5. Relatório de caso inclui `turn_usage` (input/output/cache_*) e custo estimado (`config/models.json`).
 6. `mvn -q verify` verde (unit + contratos; E2E opcional em profile `live-llm`).
 
@@ -64,7 +64,7 @@ SyncMcpToolCallbackProvider
 
 Toda entrada LLM (`CaseRunner`, `InboxRouterTriageService`, `InboxLeadTriageService`) usa **`ToolCallbackFactory.forRole(AgentRole)`**.
 
-### 2.3 Fonte de verdade (`lab/`)
+### 2.3 Fonte de verdade (classpath + YAML)
 
 | Recurso | Path relativo | Consumidor Java |
 |---------|---------------|-----------------|
@@ -177,7 +177,7 @@ Legenda: **P** = pré-requisito | **DoD** = critério do epic
 | C.2 | `RefundPreToolHook` | extrair lógica de `GatedToolCallbacks` (gate continua único) |
 | C.3 | `SendEmailPolicyHook` | `inbound.live`, template allowlist support-* |
 | C.4 | `McpAuditHook` | fase `tool.<name>` em audit + `process_events` quando correlation presente |
-| C.5 | `sdk-hooks.jsonl` opcional | diff de harness em `lab/data/audit/` |
+| C.5 | `sdk-hooks.jsonl` opcional | diff de harness em `{data-dir}/audit/` |
 
 **P:** Epic A  
 **DoD:** harness dry-run deny refund em hook e gate; send_email bloqueado sem `live=true` em teste.
@@ -190,7 +190,7 @@ Legenda: **P** = pré-requisito | **DoD** = critério do epic
 
 | ID | Entrega | Detalhe |
 |----|---------|---------|
-| D.1 | `ModelCatalog` | ler `lab/config/models.json` |
+| D.1 | `ModelCatalog` | `classpath:/config/models.json` |
 | D.2 | `TurnUsageCollector` | extrair usage de `ChatResponse` metadata por turn |
 | D.3 | `CostEstimator` | tiers Haiku >100k prompt |
 | D.4 | `CaseReportWriter` | preencher `turn_usage`, totais cache |
@@ -208,7 +208,7 @@ Legenda: **P** = pré-requisito | **DoD** = critério do epic
 | ID | Entrega | Detalhe |
 |----|---------|---------|
 | E.1 | `TriageBriefBuilder` | carregar thread `email_replies`, foco último |
-| E.2 | Templates | `lab/templates/email/` |
+| E.2 | Templates | `classpath:/templates/email/` (MCP) |
 | E.3 | `SendEmailService` | persist reply, idempotência por `(email_id, template, hash)` |
 | E.4 | `EcommerceMcpTools.send_email` | delegar ao serviço real |
 | E.5 | Flyway se necessário | alinhar schema `email_replies` |
@@ -286,7 +286,7 @@ Wave 6:                   H contínuo
 | ADR-001 | Loop manual `ToolCallingManager` | `ChatClient` auto-advisor | HITL, histórico, hooks entre turns |
 | ADR-002 | Módulo `agent-core` | Tudo em `app` | Consumer + testes sem boot jar pesado |
 | ADR-003 | Permissions YAML em repo 13 | Parser de `settings.json` | Sem runtime Claude Code; explícito para Java |
-| ADR-004 | Config em `lab/` | — | [004-shared-lab-data.md](ADR/004-shared-lab-data.md) |
+| ADR-004 | ~~Config em `lab/`~~ | supersedido | [007](ADR/007-spring-config-replace-lab-folder.md) |
 | ADR-005 | Subagents opcionais (Epic G) | Obrigatório dia 1 | Inbox já cobre fluxo com lead/router |
 
 ---
@@ -311,7 +311,7 @@ Wave 6:                   H contínuo
 |-------|---------|-----------|
 | Spring AI não expõe cache usage | Custo incompleto | Spike D.5; fallback metadata raw |
 | Histórico Anthropic quebra após compactação agressiva | Loop falha | Manter compactor atual; Epic futuro “prune middle” com testes integridade |
-| Drift config | Harness falso verde | `LabSharedConfigTest` + paths `lab/` |
+| Drift config | Harness falso verde | `LabSharedConfigTest` + classpath harness |
 | `app` ↔ `consumer` acoplamento | Refactor caro | Epic A.5 extrai `agent-core` |
 | MCP stdio flake | Flaky IT | MCP Java in-process nos testes |
 
@@ -350,4 +350,4 @@ Wave 6:                   H contínuo
 - `docs/architecture.md` — diagrama runtime
 - `docs/DEBUGGING.md` — logs e audit
 - `docs/ADR/README.md` — decisões
-- `lab/config/test/e2e.json` — fases inbox
+- `inbox-obs/.../pipeline/e2e-expected-phases.json` — fases inbox

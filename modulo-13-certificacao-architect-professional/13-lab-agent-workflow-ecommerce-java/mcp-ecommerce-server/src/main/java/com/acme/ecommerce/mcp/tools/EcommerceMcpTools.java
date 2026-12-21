@@ -133,10 +133,10 @@ public class EcommerceMcpTools {
   @McpTool(
       name = "send_email",
       description =
-          "E-mail HTML via lab/templates/email. Suporte: support-* + email_id (reply). template_vars JSON. Idempotente.")
+          "E-mail HTML via classpath templates/email. Suporte: support-* + email_id (reply). template_vars JSON. Idempotente.")
   public Map<String, Object> sendEmail(
       @McpToolParam(description = "Destinatário", required = true) String to,
-      @McpToolParam(description = "Nome do template em lab/templates/email", required = true) String template,
+      @McpToolParam(description = "Nome do template (classpath templates/email)", required = true) String template,
       @McpToolParam(description = "Variáveis do template (JSON)", required = false)
           String template_vars,
       @McpToolParam(description = "Assunto (override)", required = false) String subject,

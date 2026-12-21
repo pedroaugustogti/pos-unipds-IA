@@ -1,17 +1,15 @@
 package com.acme.ecommerce.mcp.email.application;
 
 import com.acme.ecommerce.mcp.email.support.EmailSendConstants;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Resultado tipado do envio; {@link #toMap()} mantém contrato JSON do MCP. */
 public sealed interface SendEmailResult permits SendEmailResult.Success, SendEmailResult.Failure {
 
   boolean ok();
 
   Map<String, Object> toMap();
 
-  record Success(Map<String, Object> payload) implements SendEmailResult {
+  record Success(SendEmailPayload payload) implements SendEmailResult {
 
     @Override
     public boolean ok() {
@@ -20,7 +18,7 @@ public sealed interface SendEmailResult permits SendEmailResult.Success, SendEma
 
     @Override
     public Map<String, Object> toMap() {
-      return payload;
+      return payload.toMcpMap();
     }
   }
 
@@ -41,8 +39,7 @@ public sealed interface SendEmailResult permits SendEmailResult.Success, SendEma
     return new Failure(message);
   }
 
-  static Success success(LinkedHashMap<String, Object> payload) {
-    payload.put(EmailSendConstants.JSON_OK, true);
+  static Success success(SendEmailPayload payload) {
     return new Success(payload);
   }
 }

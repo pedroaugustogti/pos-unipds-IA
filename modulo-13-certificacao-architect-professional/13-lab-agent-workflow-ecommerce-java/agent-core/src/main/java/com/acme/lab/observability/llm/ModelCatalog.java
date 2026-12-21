@@ -1,31 +1,28 @@
 package com.acme.lab.observability.llm;
 
-import com.acme.lab.config.LabProperties;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.InputStream;
 import java.util.Iterator;
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 
-/** Preços e aliases em {@code lab/config/models.json} (node-lab-root). */
+/** Preços e aliases em {@code classpath:/config/models.json}. */
 @Component
 public class ModelCatalog {
 
-  private static final Logger log = LoggerFactory.getLogger(ModelCatalog.class);
+  private static final String MODELS_LOCATION = "classpath:/config/models.json";
 
   private final JsonNode pricingRoot;
   private final Map<String, String> aliases;
 
   @Autowired
-  public ModelCatalog(LabProperties labProperties, ObjectMapper objectMapper) {
-    Path path = Path.of(labProperties.nodeLabRoot(), "config", "models.json");
-    JsonNode root = load(path, objectMapper);
+  public ModelCatalog(ResourceLoader resourceLoader, ObjectMapper objectMapper) {
+    JsonNode root = load(resourceLoader, objectMapper);
     this.pricingRoot = root.path("pricing");
     this.aliases = readAliases(root.path("aliases"), objectMapper);
   }
@@ -78,14 +75,17 @@ public class ModelCatalog {
     return best;
   }
 
-  private static JsonNode load(Path path, ObjectMapper objectMapper) {
+  private static JsonNode load(ResourceLoader resourceLoader, ObjectMapper objectMapper) {
+    Resource resource = resourceLoader.getResource(MODELS_LOCATION);
     try {
-      if (!Files.isRegularFile(path)) {
-        throw new IllegalStateException("models.json ausente: " + path);
+      if (!resource.exists()) {
+        throw new IllegalStateException("models.json ausente: " + MODELS_LOCATION);
       }
-      return objectMapper.readTree(Files.readString(path));
+      try (InputStream in = resource.getInputStream()) {
+        return objectMapper.readTree(in);
+      }
     } catch (IOException e) {
-      throw new IllegalStateException("falha ao ler models.json: " + path, e);
+      throw new IllegalStateException("falha ao ler models.json: " + MODELS_LOCATION, e);
     }
   }
 

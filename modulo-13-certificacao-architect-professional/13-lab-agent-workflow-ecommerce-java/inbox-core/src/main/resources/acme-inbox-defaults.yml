@@ -1,0 +1,20 @@
+# Defaults inbox poll — migrado de lab/config/inbox-poll.json
+acme:
+  inbox:
+    poll:
+      cloudflare:
+        account-id: d36e715bc94a7f53a33e2feb8bcc475e
+        kv-namespace-id: 27427992b1d846e69fc5ddaaf7790b45
+        api-base-url: https://api.cloudflare.com/client/v4
+        zone-name: guardiaofamilia.com.br
+      email:
+        accept-to: suporte@guardiaofamilia.com.br
+        forward-to: pedroaugusto.gti@gmail.com
+      kv-keys:
+        pending: pending
+        meta-prefix: "meta:"
+        raw-prefix: "raw:"
+      poll:
+        interval-seconds: 60
+      auth:
+        env-token-var: CLOUDFLARE_API_TOKEN

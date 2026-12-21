@@ -1,9 +1,6 @@
 package com.acme.lab.inbox.producer;
 
 import com.acme.lab.inbox.config.InboxProperties;
-import com.acme.lab.inbox.producer.cloudflare.InboxPollConfig;
-import com.acme.lab.inbox.producer.cloudflare.InboxPollConfigLoader;
-import java.io.IOException;
 import java.time.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,22 +20,17 @@ public class InboxKvPollSchedulingConfiguration implements SchedulingConfigurer 
 
   private final SyncAndEnqueueService syncService;
   private final InboxProperties properties;
-  private final InboxPollConfigLoader pollConfigLoader;
 
   public InboxKvPollSchedulingConfiguration(
-      SyncAndEnqueueService syncService,
-      InboxProperties properties,
-      InboxPollConfigLoader pollConfigLoader) {
+      SyncAndEnqueueService syncService, InboxProperties properties) {
     this.syncService = syncService;
     this.properties = properties;
-    this.pollConfigLoader = pollConfigLoader;
   }
 
   @Override
   public void configureTasks(ScheduledTaskRegistrar registrar) {
     Duration interval = resolveInterval();
     log.info("poll_scheduler enabled fixedDelay={}", interval);
-    // Evita corrida com startup_sync (KV lento): 1º tick após catch-up inicial
     registrar.addFixedDelayTask(new IntervalTask(this::pollTick, interval, interval));
   }
 
@@ -58,13 +50,9 @@ public class InboxKvPollSchedulingConfiguration implements SchedulingConfigurer 
   private Duration resolveInterval() {
     int seconds = properties.pollIntervalSeconds();
     if (seconds <= 0 && properties.cloudflareKvMailbox()) {
-      try {
-        InboxPollConfig cfg = pollConfigLoader.load();
-        if (cfg.poll() != null && cfg.poll().intervalSeconds() != null) {
-          seconds = cfg.poll().intervalSeconds();
-        }
-      } catch (IOException e) {
-        log.warn("poll_interval_fallback config_load_failed={}", e.getMessage());
+      var poll = properties.poll();
+      if (poll != null && poll.poll() != null && poll.poll().intervalSeconds() != null) {
+        seconds = poll.poll().intervalSeconds();
       }
     }
     if (seconds <= 0) {

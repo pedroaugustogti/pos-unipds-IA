@@ -76,7 +76,7 @@ public class CaseAuditLogger {
     entry.put("case_id", caseId);
     entry.putAll(LogRedactor.redactMap(attrs));
     try {
-      Path dir = Path.of(labProperties.nodeLabRoot(), "data", "audit");
+      Path dir = labProperties.dataDirPath().resolve("audit");
       Files.createDirectories(dir);
       Path file = dir.resolve("sdk-runner.jsonl");
       String line = objectMapper.writeValueAsString(entry) + System.lineSeparator();

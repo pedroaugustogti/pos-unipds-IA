@@ -1,6 +1,6 @@
 # Arquitetura — lab 13 (Java)
 
-Detalhes: [MIGRATION-PLAN.md](MIGRATION-PLAN.md) · dados em [`lab/`](../lab/README.md).
+Detalhes: [MIGRATION-PLAN.md](MIGRATION-PLAN.md) · infra [`infra/`](../infra/README.md) · dados `acme.lab.data-dir`.
 
 ```text
   .eml + prompts (classpath)
@@ -18,7 +18,7 @@ Detalhes: [MIGRATION-PLAN.md](MIGRATION-PLAN.md) · dados em [`lab/`](../lab/REA
   RefundGateService (HITL)
         │
         ▼
-  JSON outcome + audit (lab/data/audit, ecommerce_obs)
+  JSON outcome + audit (data-dir/audit, ecommerce_obs)
 ```
 
 ## Módulos

@@ -2,6 +2,7 @@ package com.acme.lab.inbox.producer.cloudflare;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.acme.lab.inbox.config.InboxPollConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;

@@ -25,6 +25,11 @@ public final class EmailSendConstants {
   public static final String FIELD_REPLY_ID = "reply_id";
 
   public static final String STATUS_QUEUED_LOCAL = "queued_local";
+  public static final String STATUS_SENT = "sent";
+
+  public static final String FIELD_FALLBACK = "fallback";
+  public static final String FIELD_FALLBACK_REASON = "fallback_reason";
+  public static final String FIELD_DELIVERED = "delivered";
 
   public static final String HEADER_IN_REPLY_TO = "In-Reply-To";
   public static final String HEADER_REFERENCES = "References";

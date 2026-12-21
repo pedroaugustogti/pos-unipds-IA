@@ -1,9 +1,12 @@
 package com.acme.ecommerce.mcp.email.application;
 
-import com.acme.ecommerce.mcp.config.AcmeMcpProperties;
 import com.acme.ecommerce.mcp.config.LabSingletonBean;
-import com.acme.ecommerce.mcp.email.delivery.FileEmailSender;
-import com.acme.ecommerce.mcp.email.delivery.OutboxPathResolver;
+import com.acme.ecommerce.mcp.email.config.EmailSendSettings;
+import com.acme.ecommerce.mcp.email.config.EmailSendSettingsLoader;
+import com.acme.ecommerce.mcp.email.delivery.EmailDeliveryGateway;
+import com.acme.ecommerce.mcp.email.delivery.EmailDeliveryRequest;
+import com.acme.ecommerce.mcp.email.delivery.EmailDeliveryResult;
+import com.acme.ecommerce.mcp.email.delivery.MimeHeaders;
 import com.acme.ecommerce.mcp.email.delivery.ReplyMimeHeadersBuilder;
 import com.acme.ecommerce.mcp.email.domain.ResolvedEmailContent;
 import com.acme.ecommerce.mcp.email.domain.SupportReplyContext;
@@ -15,42 +18,37 @@ import com.acme.ecommerce.mcp.email.support.SendIdempotencyKeyFactory;
 import com.acme.ecommerce.mcp.email.support.SendIdempotencyKeyFactory.SendEnvelope;
 import com.acme.ecommerce.mcp.email.template.EmailContentResolver;
 import com.acme.ecommerce.mcp.email.template.EmailContentResolver.ResolveOutcome;
-import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
-/** Caso de uso send_email — bean singleton no container Spring. */
 @Service
 @LabSingletonBean
 public class SendEmailService {
 
-  private final AcmeMcpProperties properties;
+  private final EmailSendSettingsLoader emailSendSettings;
   private final EmailContentResolver contentResolver;
   private final SupportReplyCorrelator supportReplyCorrelator;
-  private final FileEmailSender fileEmailSender;
+  private final EmailDeliveryGateway deliveryGateway;
   private final EmailSendIdempotencyStore idempotencyStore;
-  private final OutboxPathResolver outboxPathResolver;
   private final ReplyMimeHeadersBuilder mimeHeadersBuilder;
   private final EmailReplyWriter emailReplyWriter;
 
   public SendEmailService(
-      AcmeMcpProperties properties,
+      EmailSendSettingsLoader emailSendSettings,
       EmailContentResolver contentResolver,
       SupportReplyCorrelator supportReplyCorrelator,
-      FileEmailSender fileEmailSender,
+      EmailDeliveryGateway deliveryGateway,
       EmailSendIdempotencyStore idempotencyStore,
-      OutboxPathResolver outboxPathResolver,
       ReplyMimeHeadersBuilder mimeHeadersBuilder,
       EmailReplyWriter emailReplyWriter) {
-    this.properties = properties;
+    this.emailSendSettings = emailSendSettings;
     this.contentResolver = contentResolver;
     this.supportReplyCorrelator = supportReplyCorrelator;
-    this.fileEmailSender = fileEmailSender;
+    this.deliveryGateway = deliveryGateway;
     this.idempotencyStore = idempotencyStore;
-    this.outboxPathResolver = outboxPathResolver;
     this.mimeHeadersBuilder = mimeHeadersBuilder;
     this.emailReplyWriter = emailReplyWriter;
   }
@@ -94,18 +92,31 @@ public class SendEmailService {
                 plan.emailId(),
                 content.template()));
 
-    return idempotencyStore
-        .load(idempotencyKey)
-        .map(stored -> replay(stored, idempotencyKey))
-        .orElseGet(() -> dispatch(plan, content.template(), idempotencyKey));
+    Optional<SendEmailPayload> cached = idempotencyStore.load(idempotencyKey);
+    if (cached.isPresent()) {
+      return SendEmailResult.success(cached.get().withReplay(idempotencyKey));
+    }
+    return dispatch(plan, content.template(), idempotencyKey);
   }
 
   private Optional<SendEmailResult> validatePrerequisites(SendEmailCommand command) {
-    if (properties.emailFrom() == null || properties.emailFrom().isBlank()) {
+    EmailSendSettings settings = emailSendSettings.load();
+    if (!StringUtils.hasText(settings.from())) {
       return Optional.of(SendEmailResult.failure(EmailSendConstants.CONFIG_EMAIL_FROM_REQUIRED));
     }
-    if (command.to() == null || command.to().isBlank()) {
+    if (!StringUtils.hasText(command.to())) {
       return Optional.of(SendEmailResult.failure("to é obrigatório"));
+    }
+    if (settings.isCloudflare()) {
+      if (!StringUtils.hasText(settings.cloudflareToken())) {
+        return Optional.of(
+            SendEmailResult.failure(
+                "CLOUDFLARE_API_TOKEN ausente — local/application-secrets.yml"));
+      }
+      if (!StringUtils.hasText(settings.accountId())) {
+        return Optional.of(
+            SendEmailResult.failure("acme.mcp.cloudflare.account-id ausente"));
+      }
     }
     return Optional.empty();
   }
@@ -115,6 +126,7 @@ public class SendEmailService {
     String to = command.to().toLowerCase();
     String subject = content.subject();
     String body = content.body();
+    String html = content.html();
     String template = content.template();
     String inReplyTo = command.inReplyTo();
 
@@ -133,25 +145,18 @@ public class SendEmailService {
       inReplyTo = ctx.inReplyTo();
     }
 
-    return DeliveryPlan.ready(emailId, to, subject, body, inReplyTo);
-  }
-
-  private SendEmailResult replay(Map<String, Object> stored, String idempotencyKey) {
-    Map<String, Object> replay = new HashMap<>(stored);
-    replay.put(EmailSendConstants.JSON_REPLAYED, true);
-    replay.put(EmailSendConstants.JSON_IDEMPOTENCY_KEY, idempotencyKey);
-    return new SendEmailResult.Success(replay);
+    return DeliveryPlan.ready(emailId, to, subject, body, html, inReplyTo);
   }
 
   private SendEmailResult dispatch(DeliveryPlan plan, String template, String idempotencyKey) {
-    Map<String, String> headers =
-        mimeHeadersBuilder.build(plan.inReplyTo(), plan.emailId(), template);
-    Path outbox = outboxPathResolver.resolve();
+    EmailSendSettings settings = emailSendSettings.load();
+    MimeHeaders headers = mimeHeadersBuilder.build(plan.inReplyTo(), plan.emailId(), template);
 
     try {
-      FileEmailSender.Delivery delivery =
-          fileEmailSender.send(
-              outbox, properties.emailFrom(), plan.to(), plan.subject(), plan.body(), headers);
+      EmailDeliveryResult delivery =
+          deliveryGateway.deliver(
+              new EmailDeliveryRequest(
+                  plan.to(), plan.subject(), plan.body(), plan.html(), headers));
 
       String replyId =
           emailReplyWriter
@@ -159,23 +164,37 @@ public class SendEmailService {
               .map(java.util.UUID::toString)
               .orElse(null);
 
-      LinkedHashMap<String, Object> result = new LinkedHashMap<>();
-      result.put(EmailSendConstants.FIELD_STATUS, EmailSendConstants.STATUS_QUEUED_LOCAL);
-      result.put(EmailSendConstants.FIELD_PROVIDER, delivery.provider());
-      result.put(EmailSendConstants.FIELD_FROM, properties.emailFrom());
-      result.put(EmailSendConstants.FIELD_TO, plan.to());
-      result.put(EmailSendConstants.FIELD_SUBJECT, plan.subject());
-      result.put(EmailSendConstants.FIELD_TEMPLATE, template);
-      result.put(EmailSendConstants.FIELD_EMAIL_ID, plan.emailId());
-      result.put(EmailSendConstants.FIELD_IN_REPLY_TO, plan.inReplyTo());
-      result.put(EmailSendConstants.FIELD_MESSAGE_ID, delivery.messageId());
-      result.put(EmailSendConstants.FIELD_OUTBOX_PATH, delivery.path());
-      result.put(EmailSendConstants.FIELD_REPLY_ID, replyId);
-      result.put(EmailSendConstants.JSON_IDEMPOTENCY_KEY, idempotencyKey);
-      result.put(EmailSendConstants.JSON_REPLAYED, false);
+      String status =
+          EmailSendSettings.PROVIDER_FILE.equals(delivery.provider())
+              ? EmailSendConstants.STATUS_QUEUED_LOCAL
+              : EmailSendConstants.STATUS_SENT;
 
-      idempotencyStore.save(idempotencyKey, result);
-      return SendEmailResult.success(result);
+      List<String> delivered =
+          delivery.delivered() != null && !delivery.delivered().isEmpty()
+              ? delivery.delivered()
+              : null;
+
+      SendEmailPayload payload =
+          new SendEmailPayload(
+              status,
+              delivery.provider(),
+              settings.from(),
+              plan.to(),
+              plan.subject(),
+              template,
+              plan.emailId(),
+              plan.inReplyTo(),
+              delivery.messageId(),
+              delivery.path(),
+              replyId,
+              idempotencyKey,
+              false,
+              delivery.fallback() ? true : null,
+              delivery.fallbackReason(),
+              delivered);
+
+      idempotencyStore.save(idempotencyKey, payload);
+      return SendEmailResult.success(payload);
     } catch (Exception e) {
       return SendEmailResult.failure(String.valueOf(e.getMessage()));
     }
@@ -187,15 +206,16 @@ public class SendEmailService {
       String to,
       String subject,
       String body,
+      String html,
       String inReplyTo) {
 
     static DeliveryPlan withError(String message) {
-      return new DeliveryPlan(Optional.of(message), null, null, null, null, null);
+      return new DeliveryPlan(Optional.of(message), null, null, null, null, null, null);
     }
 
     static DeliveryPlan ready(
-        String emailId, String to, String subject, String body, String inReplyTo) {
-      return new DeliveryPlan(Optional.empty(), emailId, to, subject, body, inReplyTo);
+        String emailId, String to, String subject, String body, String html, String inReplyTo) {
+      return new DeliveryPlan(Optional.empty(), emailId, to, subject, body, html, inReplyTo);
     }
   }
 }

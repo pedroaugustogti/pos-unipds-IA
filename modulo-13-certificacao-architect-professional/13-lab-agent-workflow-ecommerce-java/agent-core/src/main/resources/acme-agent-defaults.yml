@@ -1,0 +1,4 @@
+# Defaults agent — migrado de lab/config/router.json
+acme:
+  lab:
+    router-max-turns: 8

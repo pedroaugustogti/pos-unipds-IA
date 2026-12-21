@@ -1,4 +1,3 @@
-# Dados/config: reactor/lab (override ACME_NODE_LAB_ROOT)
 spring:
   datasource:
     driver-class-name: org.postgresql.Driver
@@ -6,8 +5,7 @@ spring:
     database: postgresql
 acme:
   lab:
-    # Cwd típico: módulo Maven (inbox-consumer, …) → ../lab; Eclipse reactor: profile eclipse-debug usa lab
-    node-lab-root-default: ../lab
+    data-dir: ${ACME_LAB_DATA_DIR:${user.home}/.acme-lab-java}
     inbox-pg-port-default: 5440
     evershop-pg-port-default: 5441
     kafka-bootstrap-servers-default: localhost:9094

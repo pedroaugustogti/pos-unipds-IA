@@ -1,13 +1,11 @@
 acme:
   lab:
     case-cli-enabled: true
-    node-lab-root: ${ACME_NODE_LAB_ROOT:${acme.lab.node-lab-root-default}}
     lead-model: ${ACME_LEAD_MODEL:claude-haiku-4-5-20251001}
     max-tool-turns: 24
     harness-dry-run: ${HARNESS_DRY_RUN:false}
     orchestrated-case: ${ACME_ORCHESTRATED_CASE:false}
-    policy-yaml-path: ${acme.lab.node-lab-root}/policy/hitl-refund.yaml
-    cases-output-dir: ${acme.lab.node-lab-root}/data/cases
+    cases-output-dir: ${ACME_CASES_OUTPUT_DIR:${acme.lab.data-dir}/cases}
     compact-tool-result-max-chars: ${ACME_LEAD_COMPACT_TOOL_CHARS:2500}
     history-rollup-enabled: ${ACME_LEAD_HISTORY_ROLLUP:true}
     router-max-output-tokens: ${ACME_ROUTER_MAX_OUTPUT_TOKENS:1024}
@@ -21,6 +19,7 @@ spring:
   config:
     import:
       - optional:classpath:acme-lab-infra-defaults.yml
+      - optional:classpath:acme-agent-defaults.yml
       - optional:classpath:acme-lab-secrets-import.yml
   application:
     name: lab-agent-workflow-app

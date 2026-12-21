@@ -1,6 +1,0 @@
-{
-  "inboxPostgresHostPort": 5440,
-  "evershopPostgresHostPort": 5441,
-  "kafkaHostPort": 9094,
-  "notes": "Host ports (docker compose). Node: config/infra.json. Java: inbox-core acme-lab-infra-defaults.yml."
-}

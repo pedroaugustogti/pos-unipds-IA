@@ -52,7 +52,7 @@ O consumer **não** inicia o MCP; suba o servidor no Eclipse e use **Debug** no 
 
 Profile `eclipse-debug` do consumer/app sobe `spring.ai.mcp.client.request-timeout` para **300s** (`ACME_MCP_CLIENT_REQUEST_TIMEOUT` opcional). Sem isso, breakpoint >20s vira `TimeoutException` no `lookup_order`.
 
-**Working directory** dos launches: raiz do reactor → `local/application-secrets.yml`; profile `eclipse-debug` usa `node-lab-root=lab` (`config/models.json` em `13-lab/.../lab/`).
+**Working directory** dos launches: raiz do reactor → `local/application-secrets.yml`. Config em classpath (`agent-core`, `*-defaults.yml`); dados em `acme.lab.data-dir`.
 
 Profiles manuais (sem launch importado): MCP `http` ou `eclipse-debug`; consumer `mcp-remote,local` ou `eclipse-debug`.
 

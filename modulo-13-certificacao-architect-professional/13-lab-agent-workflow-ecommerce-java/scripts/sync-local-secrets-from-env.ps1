@@ -1,13 +1,13 @@
-﻿# Gera local/application-secrets.yml a partir de lab/.env (gitignored)
+﻿# Gera local/application-secrets.yml a partir de local/.env (gitignored)
 $ErrorActionPreference = 'Stop'
 $ReactorRoot = Split-Path -Parent $PSScriptRoot
-$EnvFile = Join-Path $ReactorRoot 'lab\.env'
-$ExampleFile = Join-Path $ReactorRoot 'lab\.env.example'
+$EnvFile = Join-Path $ReactorRoot 'local\.env'
+$ExampleFile = Join-Path $ReactorRoot 'local\.env.example'
 $OutFile = Join-Path $ReactorRoot 'local\application-secrets.yml'
 
 if (-not (Test-Path $EnvFile)) {
   if (Test-Path $ExampleFile) {
-    throw "Crie lab/.env (cp lab/.env.example lab/.env) e preencha ANTHROPIC_API_KEY"
+    throw "Crie local/.env (cp local/.env.example local/.env) e preencha ANTHROPIC_API_KEY"
   }
   throw "Arquivo nao encontrado: $EnvFile"
 }
@@ -37,7 +37,7 @@ $pgDb = if ($e['POSTGRES_DB']) { $e['POSTGRES_DB'] } else { 'ecommerce_inbox' }
 
 $yaml = @"
 # Gerado por scripts/sync-local-secrets-from-env.ps1 — NAO commitar
-# Fonte: lab/.env
+# Fonte: local/.env
 
 ANTHROPIC_API_KEY: $($e['ANTHROPIC_API_KEY'])
 CLOUDFLARE_API_TOKEN: $($e['CLOUDFLARE_API_TOKEN'])

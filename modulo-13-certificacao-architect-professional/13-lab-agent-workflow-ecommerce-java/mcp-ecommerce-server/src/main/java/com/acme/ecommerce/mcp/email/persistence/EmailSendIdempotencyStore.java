@@ -1,13 +1,12 @@
 package com.acme.ecommerce.mcp.email.persistence;
 
 import com.acme.ecommerce.mcp.config.LabSingletonBean;
+import com.acme.ecommerce.mcp.email.application.SendEmailPayload;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
-import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 @Component
@@ -23,7 +22,7 @@ public class EmailSendIdempotencyStore {
     this.jsonMapper = jsonMapper;
   }
 
-  public Optional<Map<String, Object>> load(String key) {
+  public Optional<SendEmailPayload> load(String key) {
     List<String> rows =
         inboxJdbc.query(
             "SELECT result::text FROM email_send_idempotency WHERE idempotency_key = ? LIMIT 1",
@@ -33,16 +32,16 @@ public class EmailSendIdempotencyStore {
       return Optional.empty();
     }
     try {
-      return Optional.of(jsonMapper.readValue(rows.get(0), new TypeReference<>() {}));
+      return Optional.of(jsonMapper.readValue(rows.get(0), SendEmailPayload.class));
     } catch (Exception e) {
       return Optional.empty();
     }
   }
 
-  public void save(String key, Map<String, Object> result) {
-    String status = String.valueOf(result.getOrDefault("status", "sent"));
-    String template = result.get("template") != null ? String.valueOf(result.get("template")) : null;
-    String orderRef = result.get("order_ref") != null ? String.valueOf(result.get("order_ref")) : null;
+  public void save(String key, SendEmailPayload result) {
+    String status = result.status() != null ? result.status() : "sent";
+    String template = result.template();
+    String orderRef = null;
     String json;
     try {
       json = jsonMapper.writeValueAsString(result);

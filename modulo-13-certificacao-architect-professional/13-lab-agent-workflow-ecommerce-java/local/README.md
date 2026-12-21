@@ -3,14 +3,17 @@
 | Arquivo | Commit? |
 |---------|---------|
 | `application-secrets.yml.example` | Sim (sem valores) |
-| `application-secrets.yml` | **Não** |
+| `.env.example` | Sim |
+| `application-secrets.yml`, `.env` | **Não** |
 
-Gerar/atualizar a partir de `lab/.env`:
+Gerar/atualizar secrets Spring:
 
 ```powershell
-copy lab\.env.example lab\.env
-# editar lab\.env
+copy local\.env.example local\.env
+# editar local\.env
 .\scripts\sync-local-secrets-from-env.ps1
 ```
 
-Secrets e JDBC inbox vêm do **inbox-core** (`acme-lab-secrets-import.yml`, `acme-lab-inbox-connect.yml`), mesma cadeia do **inbox-producer** (`acme-lab-infra-defaults.yml` → secrets → inbox-connect).
+Docker Compose (`infra/`) pode usar `infra/.env` (mesmas chaves Postgres/Kafka).
+
+Secrets e JDBC inbox: **inbox-core** (`acme-lab-secrets-import.yml`, `acme-lab-inbox-connect.yml`).
