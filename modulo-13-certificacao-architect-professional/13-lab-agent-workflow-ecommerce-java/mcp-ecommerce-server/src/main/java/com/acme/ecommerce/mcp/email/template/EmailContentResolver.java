@@ -5,7 +5,7 @@ import com.acme.ecommerce.mcp.config.LabSingletonBean;
 import com.acme.ecommerce.mcp.email.application.SendEmailCommand;
 import com.acme.ecommerce.mcp.email.domain.ResolvedEmailContent;
 import com.acme.ecommerce.mcp.email.support.EmailSendConstants;
-import com.acme.ecommerce.mcp.email.support.SupportTemplateVarsEnricher;
+import com.acme.ecommerce.mcp.email.support.enrich.SupportTemplateVarsEnricher;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

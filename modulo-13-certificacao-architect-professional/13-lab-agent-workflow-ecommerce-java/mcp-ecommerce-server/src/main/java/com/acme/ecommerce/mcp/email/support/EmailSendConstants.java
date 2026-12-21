@@ -1,5 +1,6 @@
 package com.acme.ecommerce.mcp.email.support;
 
+import com.acme.ecommerce.mcp.email.support.enrich.SupportEmailTemplate;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -51,22 +52,10 @@ public final class EmailSendConstants {
   public static final String DEFAULT_OUTBOX_DIR_NAME = "lab-email-outbox";
   public static final String CONFIG_EMAIL_FROM_REQUIRED = "acme.mcp.email-from obrigatório";
 
-  public static final Set<String> SUPPORT_REPLY_TEMPLATES =
-      Set.of("support-refund", "support-delivery", "support-payment");
+  public static final Set<String> SUPPORT_REPLY_TEMPLATES = SupportEmailTemplate.allIds();
 
   public static final Map<String, List<String>> TEMPLATE_REQUIRED_VARS =
-      Map.of(
-          "support-refund",
-          List.of(
-              "refund_status",
-              "refund_amount",
-              "refund_reason",
-              "case_id",
-              "order_number"),
-          "support-delivery",
-          List.of("case_id", "order_number"),
-          "support-payment",
-          List.of("payment_status", "payment_amount", "case_id", "order_number"));
+      SupportEmailTemplate.requiredVarsByTemplateId();
 
   public static final String SQL_SELECT_INBOUND =
       """

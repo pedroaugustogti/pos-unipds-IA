@@ -1,4 +1,4 @@
-package com.acme.ecommerce.mcp.email.support;
+package com.acme.ecommerce.mcp.email.support.enrich;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -8,7 +8,6 @@ import static org.mockito.Mockito.when;
 
 import com.acme.ecommerce.mcp.config.AcmeMcpProperties;
 import com.acme.ecommerce.mcp.domain.EvershopOrderService;
-import org.mockito.Mockito;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
@@ -29,7 +29,14 @@ class SupportTemplateVarsEnricherTest {
 
   @BeforeEach
   void setUp() {
-    enricher = new SupportTemplateVarsEnricher(orders, properties);
+    enricher =
+        new SupportTemplateVarsEnricher(
+            orders,
+            properties,
+            List.of(
+                new DeliverySupportTemplateEnrichment(),
+                new PaymentSupportTemplateEnrichment(),
+                new RefundSupportTemplateEnrichment()));
   }
 
   @Test
