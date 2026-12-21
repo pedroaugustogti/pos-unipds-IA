@@ -1,9 +1,9 @@
 package com.acme.lab.inbox.obs.events;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 public final class PipelineEventPayloadSerde {
 
@@ -12,10 +12,10 @@ public final class PipelineEventPayloadSerde {
 
   private PipelineEventPayloadSerde() {}
 
-  public static Map<String, Object> toMap(PipelineEventPayload payload, ObjectMapper objectMapper) {
+  public static Map<String, Object> toMap(PipelineEventPayload payload, JsonMapper jsonMapper) {
     if (payload instanceof PipelineEventPayload.Empty) {
       return Map.of();
     }
-    return objectMapper.convertValue(payload, MAP_TYPE);
+    return jsonMapper.convertValue(payload, MAP_TYPE);
   }
 }

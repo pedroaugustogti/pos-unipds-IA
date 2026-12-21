@@ -1,7 +1,7 @@
 package com.acme.ecommerce.mcp.email;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -13,12 +13,12 @@ import org.springframework.stereotype.Component;
 public class EmailSendIdempotencyStore {
 
   private final JdbcTemplate inboxJdbc;
-  private final ObjectMapper objectMapper;
+  private final JsonMapper jsonMapper;
 
   public EmailSendIdempotencyStore(
-      @Qualifier("inbox") JdbcTemplate inboxJdbc, ObjectMapper objectMapper) {
+      @Qualifier("inbox") JdbcTemplate inboxJdbc, JsonMapper jsonMapper) {
     this.inboxJdbc = inboxJdbc;
-    this.objectMapper = objectMapper;
+    this.jsonMapper = jsonMapper;
   }
 
   public Optional<Map<String, Object>> load(String key) {
@@ -31,7 +31,7 @@ public class EmailSendIdempotencyStore {
       return Optional.empty();
     }
     try {
-      return Optional.of(objectMapper.readValue(rows.get(0), new TypeReference<>() {}));
+      return Optional.of(jsonMapper.readValue(rows.get(0), new TypeReference<>() {}));
     } catch (Exception e) {
       return Optional.empty();
     }
@@ -43,7 +43,7 @@ public class EmailSendIdempotencyStore {
     String orderRef = result.get("order_ref") != null ? String.valueOf(result.get("order_ref")) : null;
     String json;
     try {
-      json = objectMapper.writeValueAsString(result);
+      json = jsonMapper.writeValueAsString(result);
     } catch (Exception e) {
       json = "{}";
     }

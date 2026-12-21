@@ -85,7 +85,7 @@ const hash = hashPassword(password);
 
 const pool = new pg.Pool({
   host: env.DB_HOST || "localhost",
-  port: Number(env.DB_PORT || 5435),
+  port: Number(env.DB_PORT || 5441),
   user: env.DB_USER || "evershop",
   password: env.DB_PASSWORD,
   database: env.DB_NAME || "evershop",

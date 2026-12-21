@@ -1,7 +1,7 @@
 {
   "postgres": {
     "host": "localhost",
-    "port": 5434,
+    "port": 5440,
     "database": "ecommerce_inbox",
     "user": "lab",
     "passwordEnv": "INBOX_POSTGRES_PASSWORD",
@@ -9,7 +9,7 @@
   },
   "postgresObs": {
     "host": "localhost",
-    "port": 5434,
+    "port": 5440,
     "database": "ecommerce_obs",
     "user": "lab",
     "passwordEnv": "INBOX_POSTGRES_PASSWORD",
@@ -17,7 +17,7 @@
   },
   "postgresEvershop": {
     "host": "localhost",
-    "port": 5435,
+    "port": 5441,
     "database": "evershop",
     "user": "evershop",
     "passwordEnv": "EVERSHOP_POSTGRES_PASSWORD",
@@ -25,7 +25,7 @@
   },
 
   "kafka": {
-    "brokers": ["localhost:9092"],
+    "brokers": ["localhost:9094"],
     "producerClientId": "lab-inbox-producer",
     "consumerClientId": "lab-inbox-consumer",
     "groupId": "lab-inbox-triage",

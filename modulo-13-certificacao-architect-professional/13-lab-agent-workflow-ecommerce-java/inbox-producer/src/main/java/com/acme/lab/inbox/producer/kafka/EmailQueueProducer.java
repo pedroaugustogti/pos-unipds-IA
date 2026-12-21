@@ -4,11 +4,15 @@ import com.acme.lab.inbox.config.InboxProperties;
 import com.acme.lab.inbox.kafka.InboxQueueMessage;
 import com.acme.lab.inbox.obs.InboxPipelineEventService;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
 @Component
 public class EmailQueueProducer {
+
+  private static final long SEND_TIMEOUT_SECONDS = 30;
 
   private final KafkaTemplate<String, InboxQueueMessage> kafkaTemplate;
   private final InboxProperties properties;
@@ -25,7 +29,18 @@ public class EmailQueueProducer {
 
   public void publish(UUID emailId, String sourceKvId) {
     String topic = properties.kafka().queueTopic();
-    kafkaTemplate.send(topic, emailId.toString(), new InboxQueueMessage(emailId, null));
+    try {
+      kafkaTemplate
+          .send(topic, emailId.toString(), new InboxQueueMessage(emailId, null))
+          .get(SEND_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("kafka publish interrupted emailId=" + emailId, e);
+    } catch (TimeoutException e) {
+      throw new IllegalStateException("kafka publish timeout emailId=" + emailId, e);
+    } catch (java.util.concurrent.ExecutionException e) {
+      throw new IllegalStateException("kafka publish failed emailId=" + emailId, e.getCause());
+    }
     events.kafkaPublish(emailId);
   }
 }

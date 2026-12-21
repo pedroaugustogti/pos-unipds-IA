@@ -1,0 +1,15 @@
+# Alinhar com ../11-lab-agent-workflow-ecommerce/config/lab-ports.json
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database: postgresql
+acme:
+  lab:
+    # Cwd típico: inbox-consumer / inbox-producer / mcp (Eclipse); lab 11 é irmão do reactor Java
+    node-lab-root-default: ../../11-lab-agent-workflow-ecommerce
+    inbox-pg-port-default: 5440
+    evershop-pg-port-default: 5441
+    kafka-bootstrap-servers-default: localhost:9094
+    inbox-postgres-password-default: lab_inbox_dev_local
+    evershop-postgres-password-default: lab_evershop_dev_local

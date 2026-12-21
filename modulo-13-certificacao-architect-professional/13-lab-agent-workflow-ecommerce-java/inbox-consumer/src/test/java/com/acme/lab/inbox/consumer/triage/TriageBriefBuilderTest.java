@@ -20,18 +20,20 @@ class TriageBriefBuilderTest {
     UUID emailId = UUID.randomUUID();
     email.setId(emailId);
     email.setStatus(EmailAttendanceStatus.IN_PROCESS);
-    email.setContent("From: buyer@example.com\r\nSubject: Pedido\r\n\r\nORD-1001 reembolso");
+    email.setContent(
+        "From: buyer@example.com\r\nSubject: Atraso - pedido 10001\r\n\r\nreembolso do pedido 10001");
 
     EmailReplyEntity reply = new EmailReplyEntity();
     UUID replyId = UUID.randomUUID();
     reply.setId(replyId);
     reply.setEmailId(emailId);
-    reply.setContent("Follow-up: atraso na entrega ORD-1001");
+    reply.setContent("Follow-up: atraso na entrega do pedido 10001");
 
     TriageBrief brief = TriageBriefBuilder.build(email, List.of(reply));
     assertEquals("reply", brief.focus().kind());
     assertEquals(replyId.toString(), brief.focus().id());
     assertEquals(1, brief.replyCount());
     assertEquals("delivery_delay", brief.intent());
+    assertEquals("10001", brief.ids().orderId());
   }
 }

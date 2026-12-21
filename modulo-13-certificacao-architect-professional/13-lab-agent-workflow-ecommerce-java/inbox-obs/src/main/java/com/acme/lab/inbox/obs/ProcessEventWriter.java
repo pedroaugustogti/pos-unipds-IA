@@ -1,7 +1,5 @@
 package com.acme.lab.inbox.obs;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -12,6 +10,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Append-only {@code ecommerce_obs.process_events} (paridade {@code process-events-repository.mjs}). */
 @Repository
@@ -27,22 +27,22 @@ public class ProcessEventWriter {
       Set.of("phase", "durationMs", "correlationId", "error", "brief");
 
   private final JdbcTemplate jdbc;
-  private final ObjectMapper objectMapper;
+  private final JsonMapper jsonMapper;
 
   public ProcessEventWriter(
-      @Qualifier("obsJdbcTemplate") JdbcTemplate jdbc, ObjectMapper objectMapper) {
+      @Qualifier("obsJdbcTemplate") JdbcTemplate jdbc, JsonMapper jsonMapper) {
     this.jdbc = jdbc;
-    this.objectMapper = objectMapper;
+    this.jsonMapper = jsonMapper;
   }
 
-  public void append(ProcessEvent event) throws JsonProcessingException {
+  public void append(ProcessEvent event) throws JacksonException {
     String rawId =
         event.emailId() != null
             ? event.emailId().toString()
             : event.correlationId() != null ? event.correlationId() : null;
     UUID emailId = rawId != null && UUID_RE.matcher(rawId).matches() ? UUID.fromString(rawId) : null;
     String correlation = event.correlationId() != null ? event.correlationId() : rawId;
-    String payloadJson = objectMapper.writeValueAsString(sanitize(event.payload()));
+    String payloadJson = jsonMapper.writeValueAsString(sanitize(event.payload()));
 
     jdbc.update(
         """

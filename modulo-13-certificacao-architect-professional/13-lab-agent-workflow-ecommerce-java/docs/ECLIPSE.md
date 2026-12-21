@@ -8,7 +8,13 @@ Workspace correto (fora do repo do Maven):
 
 `modulo-13-certificacao-architect-professional/eclipse-workspaces/lab13-agent-workflow-java`
 
-Use o atalho da área de trabalho **Eclipse - Lab 13 Agent Workflow Java** (já aponta para esse workspace).
+Atalho **Eclipse - Lab 13 Agent Workflow Java**: deve apontar para **`C:\BEES\eclipse\eclipse\eclipse.exe`** (não o Eclipse **WinGet**). Regenerar:
+
+```powershell
+.\eclipse\create-lab13-shortcut.ps1
+```
+
+Pin na barra de tarefas: desafixe o antigo e fixe de novo após recriar o `.lnk`.
 
 ## Importar (primeira vez ou workspace novo)
 
@@ -16,12 +22,26 @@ Use o atalho da área de trabalho **Eclipse - Lab 13 Agent Workflow Java** (já 
 2. Abra pelo atalho da área de trabalho (workspace externo).
 3. **File → Import → Maven → Existing Maven Projects**
 4. **Root Directory:** pasta `13-lab-agent-workflow-ecommerce-java` (pom **parent** `packaging=pom`)
-5. Marque **parent**, **app** e **mcp-ecommerce-server** → **Finish**
-6. Maven → Update Project… em todos (OK). Runner: módulo **app** (`LabApplication`). Antes do 1º run: `mcp-ecommerce-server` → `mvn package`.
+5. Marque **todos** os módulos do reactor (parent + `agent-core`, `model-reliability`, `caseflow`, `app`, `inbox-core`, `inbox-obs`, `inbox-producer`, `inbox-consumer`, `mcp-ecommerce-server`) → **Finish**
+6. Na raiz: `mvn install -DskipTests` → **Maven → Update Project…** (Force Update) em todos.
+7. **Java Compiler → compliance 25** em cada módulo (herdado do `maven-compiler-plugin` se o m2e estiver ok).
+
+Erros do tipo *constructor undefined* / *emailId() undefined* em **records** (`InboxQueueMessage`, `RouterToolCall`, …) **não** são Lombok: quase sempre falta módulo irmão no workspace ou classpath `.m2` desatualizado — não falta plugin de records.
 
 **Não** use “Import → General → Existing Projects into Workspace” se o wizard Maven falhar — prefira sempre **Existing Maven Projects**.
 
-JDK **21**: Window → Preferences → Java → Installed JREs.
+JDK **25**: Window → Preferences → Java → Installed JREs (`eclipse/JDK.md`).
+
+## Debug consumer: `NoClassDefFoundError: ToolLoopEngine$LoopResult`
+
+O `inbox-consumer` usa classes de `agent-core` (`ToolLoopEngine`, `ToolCallbackFactory`). Falta do JAR no classpath do launch (m2e desatualizado ou `agent-core` ausente no workspace).
+
+1. Confirme **`agent-core`** importado no workspace (import Maven do parent, todos os módulos).
+2. Na raiz do reactor: `mvn install -DskipTests` (ou `mvn-jdk25.cmd install -DskipTests`).
+3. **Maven → Update Project…** em `agent-core`, `caseflow`, `inbox-consumer` (**Force Update**).
+4. **Project → Clean…** nos três módulos.
+5. Launch: **Run/Debug As → Spring Boot App** em `InboxConsumerApplication` (não “Java Application” só com `target/classes` do consumer).
+6. **Run Configurations → Classpath:** deve listar `agent-core`, `caseflow`, Spring AI, MCP.
 
 ## PKIX / certificate_unknown no Maven Central
 

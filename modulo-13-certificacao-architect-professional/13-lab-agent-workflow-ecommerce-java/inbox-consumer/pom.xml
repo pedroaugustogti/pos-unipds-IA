@@ -29,6 +29,12 @@
       <artifactId>caseflow</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <!-- Uso direto ToolLoopEngine/RouterTriageEngine; explícito para classpath Eclipse/m2e -->
+    <dependency>
+      <groupId>com.acme.lab</groupId>
+      <artifactId>agent-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter</artifactId>
@@ -37,9 +43,18 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-json</artifactId>
     </dependency>
+    <!-- Código do reactor (inbox-obs, caseflow, …) ainda usa com.fasterxml.*; Boot 4 default é Jackson 3 -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-jackson2</artifactId>
+    </dependency>
     <dependency>
       <groupId>org.springframework.kafka</groupId>
       <artifactId>spring-kafka</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-kafka</artifactId>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>

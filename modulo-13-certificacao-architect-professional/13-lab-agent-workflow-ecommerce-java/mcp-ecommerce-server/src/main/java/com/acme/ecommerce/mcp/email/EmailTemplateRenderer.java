@@ -1,8 +1,8 @@
 package com.acme.ecommerce.mcp.email;
 
 import com.acme.ecommerce.mcp.config.AcmeMcpProperties;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -26,12 +26,12 @@ public class EmailTemplateRenderer {
           "support-payment");
 
   private final AcmeMcpProperties properties;
-  private final ObjectMapper objectMapper;
+  private final JsonMapper jsonMapper;
   private Map<String, String> subjectsCache;
 
-  public EmailTemplateRenderer(AcmeMcpProperties properties, ObjectMapper objectMapper) {
+  public EmailTemplateRenderer(AcmeMcpProperties properties, JsonMapper jsonMapper) {
     this.properties = properties;
-    this.objectMapper = objectMapper;
+    this.jsonMapper = jsonMapper;
   }
 
   public boolean isKnownTemplate(String name) {
@@ -55,7 +55,7 @@ public class EmailTemplateRenderer {
   private Map<String, String> loadSubjects(Path root) throws IOException {
     if (subjectsCache == null) {
       subjectsCache =
-          objectMapper.readValue(
+          jsonMapper.readValue(
               Files.readString(root.resolve("subjects.json")),
               new TypeReference<>() {});
     }

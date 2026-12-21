@@ -1,0 +1,26 @@
+# Postgres inbox + obs (paridade inbox-producer)
+spring:
+  datasource:
+    url: jdbc:postgresql://${INBOX_PG_HOST:localhost}:${INBOX_PG_PORT:${acme.lab.inbox-pg-port-default:5440}}/${INBOX_PG_DATABASE:ecommerce_inbox}
+    username: ${INBOX_PG_USER:lab}
+    password: ${INBOX_POSTGRES_PASSWORD:${INBOX_PG_PASSWORD:${acme.lab.inbox-postgres-password-default}}}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Falha no boot se db/init nao foi aplicado (emails, email_replies, …)
+      ddl-auto: validate
+
+acme:
+  lab:
+    inbox-jdbc:
+      url: jdbc:postgresql://${INBOX_PG_HOST:localhost}:${INBOX_PG_PORT:${acme.lab.inbox-pg-port-default:5440}}/${INBOX_PG_DATABASE:ecommerce_inbox}
+      username: ${INBOX_PG_USER:lab}
+      password: ${INBOX_POSTGRES_PASSWORD:${INBOX_PG_PASSWORD:${acme.lab.inbox-postgres-password-default}}}
+      driver-class-name: org.postgresql.Driver
+  obs:
+    enabled: ${ACME_OBS_ENABLED:true}
+    url: jdbc:postgresql://${OBS_PG_HOST:${INBOX_PG_HOST:localhost}}:${OBS_PG_PORT:${INBOX_PG_PORT:${acme.lab.inbox-pg-port-default:5440}}}/${OBS_PG_DATABASE:ecommerce_obs}
+    username: ${OBS_PG_USER:${INBOX_PG_USER:lab}}
+    password: ${OBS_POSTGRES_PASSWORD:${INBOX_POSTGRES_PASSWORD:${INBOX_PG_PASSWORD:${acme.lab.inbox-postgres-password-default}}}}
+    driver-class-name: org.postgresql.Driver

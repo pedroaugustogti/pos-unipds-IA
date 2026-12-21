@@ -1,5 +1,6 @@
 package com.acme.lab.inbox.producer;
 
+import com.acme.lab.inbox.config.InboxProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
@@ -11,9 +12,11 @@ public class InboxSyncCli implements CommandLineRunner {
   private static final Logger log = LoggerFactory.getLogger(InboxSyncCli.class);
 
   private final SyncAndEnqueueService syncService;
+  private final InboxProperties inboxProperties;
 
-  public InboxSyncCli(SyncAndEnqueueService syncService) {
+  public InboxSyncCli(SyncAndEnqueueService syncService, InboxProperties inboxProperties) {
     this.syncService = syncService;
+    this.inboxProperties = inboxProperties;
   }
 
   @Override
@@ -25,7 +28,10 @@ public class InboxSyncCli implements CommandLineRunner {
       }
     }
     if (!sync) {
-      log.info("Passe --sync para varrer a caixa e publicar em Kafka.");
+      if (!inboxProperties.pollEnabled()) {
+        log.info(
+            "Use --sync (uma vez); loop KV é o default (ACME_INBOX_POLL_ENABLED / -DACME_INBOX_POLL_ENABLED=false para sair).");
+      }
       return;
     }
     var stats = syncService.syncOnce();

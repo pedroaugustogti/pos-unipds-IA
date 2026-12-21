@@ -1,4 +1,4 @@
-﻿# Host plane: dump Postgres inbox (5434) + EverShop (5435). Senhas via .env.
+﻿# Host plane: dump Postgres inbox (5440) + EverShop (5441). Senhas via .env.
 # Uso: powershell -File ops/host/postgres/backup-pg.ps1
 $ErrorActionPreference = "Stop"
 

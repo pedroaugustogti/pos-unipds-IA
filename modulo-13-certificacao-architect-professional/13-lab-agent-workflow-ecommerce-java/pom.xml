@@ -23,10 +23,16 @@
   </modules>
 
   <properties>
-    <java.version>21</java.version>
-    <spring-boot.version>3.4.2</spring-boot.version>
+    <java.version>25</java.version>
+    <!-- Spring AI 2.1 exige Framework 7; Boot 4.2 alinha JPA/Kafka (Boot 3.4 + FW 7 quebra HibernateJpaConfiguration). -->
+    <spring-boot.version>4.2.0</spring-boot.version>
     <spring-ai.version>2.1.0</spring-ai.version>
     <anthropic-java.version>3.5.0</anthropic-java.version>
+    <jackson-annotations.version>2.21</jackson-annotations.version>
+    <jackson3.version>3.1.8</jackson3.version>
+    <acme.lab.inbox-pg.port>5440</acme.lab.inbox-pg.port>
+    <acme.lab.evershop-pg.port>5441</acme.lab.evershop-pg.port>
+    <acme.lab.kafka.port>9094</acme.lab.kafka.port>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
 
@@ -46,10 +52,59 @@
         <type>pom</type>
         <scope>import</scope>
       </dependency>
+      <dependency>
+        <groupId>com.fasterxml.jackson.core</groupId>
+        <artifactId>jackson-annotations</artifactId>
+        <version>${jackson-annotations.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>tools.jackson.core</groupId>
+        <artifactId>jackson-core</artifactId>
+        <version>${jackson3.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>tools.jackson.core</groupId>
+        <artifactId>jackson-databind</artifactId>
+        <version>${jackson3.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.fasterxml.jackson.core</groupId>
+        <artifactId>jackson-databind</artifactId>
+        <version>2.21.0</version>
+      </dependency>
+      <dependency>
+        <groupId>com.fasterxml.jackson.core</groupId>
+        <artifactId>jackson-core</artifactId>
+        <version>2.21.0</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 
   <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>3.5.0</version>
+        <executions>
+          <execution>
+            <id>enforce-java-25</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <phase>validate</phase>
+            <configuration>
+              <rules>
+                <requireJavaVersion>
+                  <version>[25,28)</version>
+                  <message>Use JDK 25+ (Spring Boot 4.2 ate Java 27). Windows: mvn-jdk25.cmd ou scripts\env-jdk25.ps1</message>
+                </requireJavaVersion>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
     <pluginManagement>
       <plugins>
         <plugin>
@@ -65,6 +120,11 @@
             <release>${java.version}</release>
             <parameters>true</parameters>
           </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-enforcer-plugin</artifactId>
+          <version>3.5.0</version>
         </plugin>
       </plugins>
     </pluginManagement>

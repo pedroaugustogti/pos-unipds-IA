@@ -3,7 +3,7 @@ package com.acme.lab.inbox.obs.events;
 import com.acme.lab.inbox.obs.ObsProperties;
 import com.acme.lab.inbox.obs.ProcessEventWriter;
 import com.acme.lab.inbox.obs.ProcessEventWriter.ProcessEvent;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import java.util.Map;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -19,13 +19,13 @@ public class PersistingPipelineEventListener implements InboxPipelineEventListen
 
   private final ObsProperties properties;
   private final Optional<ProcessEventWriter> writer;
-  private final ObjectMapper objectMapper;
+  private final JsonMapper jsonMapper;
 
   public PersistingPipelineEventListener(
-      ObsProperties properties, Optional<ProcessEventWriter> writer, ObjectMapper objectMapper) {
+      ObsProperties properties, Optional<ProcessEventWriter> writer, JsonMapper jsonMapper) {
     this.properties = properties;
     this.writer = writer;
-    this.objectMapper = objectMapper;
+    this.jsonMapper = jsonMapper;
   }
 
   @Override
@@ -35,7 +35,7 @@ public class PersistingPipelineEventListener implements InboxPipelineEventListen
     }
     try {
       Map<String, Object> payload =
-          PipelineEventPayloadSerde.toMap(event.payload(), objectMapper);
+          PipelineEventPayloadSerde.toMap(event.payload(), jsonMapper);
       writer
           .get()
           .append(

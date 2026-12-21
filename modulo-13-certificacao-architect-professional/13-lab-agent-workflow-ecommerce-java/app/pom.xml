@@ -17,6 +17,11 @@
   <dependencies>
     <dependency>
       <groupId>com.acme.lab</groupId>
+      <artifactId>inbox-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.acme.lab</groupId>
       <artifactId>caseflow</artifactId>
       <version>${project.version}</version>
     </dependency>

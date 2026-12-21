@@ -159,6 +159,9 @@ const contact = await req(`/api/carts/${cartId}/contacts`, {
 console.error(`[contact] ${contact.res.status}`, JSON.stringify(contact.json)?.slice(0, 200));
 
 const methodCandidates = [
+  ...(process.env.EVERSHOP_SHIP_METHOD_CODES
+    ? process.env.EVERSHOP_SHIP_METHOD_CODES.split(",").map((s) => s.trim()).filter(Boolean)
+    : []),
   "ef80576d-848d-48a1-87fd-f13f600cab42",
   "1",
   "flat",

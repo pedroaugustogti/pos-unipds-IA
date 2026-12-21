@@ -1,6 +1,6 @@
 # db/ — Postgres do lab (ordem de aplicação)
 
-Container: `lab-inbox-postgres` (porta host **5434**), definido em `docker-compose.yml`.
+Container: `lab-inbox-postgres` (porta host **5440**, ver `config/lab-ports.json`), definido em `docker-compose.yml`.
 Bancos: `ecommerce_inbox` (inbox relacional) e `ecommerce_obs` (observabilidade).
 
 ## Ordem
@@ -20,10 +20,17 @@ Mudança de schema: novo arquivo `init/NNN_*.sql` e aplicação manual no banco 
 
 ## Comandos
 
+```powershell
+# Windows — volume novo + init + obs + seed harness
+.\db\apply-full.ps1 -RecreateVolume -SkipRoles -WithSeed
+.\db\apply-full.ps1 -SkipRoles          # só repara obs/inbox sem apagar volume
+```
+
 ```bash
 bash db/apply.sh                       # obs + roles (pede a senha do claude_ro)
 bash db/apply.sh --skip-roles          # só obs
 CLAUDE_RO_PASSWORD=... bash db/apply.sh   # senha via ambiente (não grava em arquivo)
+bash db/apply.sh --with-init           # init/*.sql em banco vazio (Git Bash)
 
 bash db/dump.sh                        # dump -Fc dos dois bancos + globals em data/backups/ (gitignored)
 bash db/restore.sh data/backups/ecommerce_obs-<ts>.dump ecommerce_obs --yes
@@ -36,7 +43,7 @@ bash db/restore.sh data/backups/ecommerce_obs-<ts>.dump ecommerce_obs --yes
 - Para o MCP `postgres_ro`, defina `PG_RO_URL` no ambiente do usuário, não no `.env`:
 
 ```powershell
-[Environment]::SetEnvironmentVariable("PG_RO_URL", "postgres://claude_ro:<SENHA>@localhost:5434/ecommerce_inbox", "User")
+[Environment]::SetEnvironmentVariable("PG_RO_URL", "postgres://claude_ro:<SENHA>@localhost:5440/ecommerce_inbox", "User")
 ```
 
 O servidor lê um único banco por URL. As tabelas de `ecommerce_obs` (`process_events`) exigem uma segunda conexão.

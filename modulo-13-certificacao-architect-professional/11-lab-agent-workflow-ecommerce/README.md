@@ -10,7 +10,7 @@ CLAUDE.md / AGENTS.md     # hierarquia de instruções
 config/inbox-poll.json    # ACCOUNT_ID, KV, emails, poll interval
 config/infra.json         # Postgres inbox/obs + EverShop + Kafka
 docker-compose.yml        # Postgres 16 + Kafka KRaft (inbox)
-# EverShop DB: lab 12 → docker compose (porta 5435)
+# EverShop DB: lab 12 → docker compose (porta 5441)
 db/init/                  # SQL schema (inbox_messages / events)
 .claude/
   settings.json           # permissions + hooks
@@ -87,7 +87,7 @@ npm run infra:ps
 npm run infra:down
 ```
 
-Pipeline: `apps/inbox-pipeline` · config [`config/infra.json`](./config/infra.json) (Postgres **5434**).  
+Pipeline: `apps/inbox-pipeline` · config [`config/infra.json`](./config/infra.json) (Postgres **5440** · Kafka **9094** · ver [`config/lab-ports.json`](./config/lab-ports.json)).  
 DBs: `ecommerce_inbox` (e-mails + `email_send_idempotency`) · `ecommerce_obs` (`process_events`).  
 Topics: `emails.queue` · `emails.queue.dlq`.
 

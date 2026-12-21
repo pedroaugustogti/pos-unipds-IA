@@ -32,7 +32,7 @@ import {
   const resolved = withResolvedPassword(
     {
       host: "localhost",
-      port: 5434,
+      port: 5440,
       database: "db",
       user: "u",
       passwordEnv: "P",
@@ -41,7 +41,7 @@ import {
     { P: "pw" },
   );
   assert.equal(resolved.password, "pw");
-  assert.equal(resolved.port, 5434);
+  assert.equal(resolved.port, 5440);
 }
 
 console.log(JSON.stringify({ ok: true, suite: "resolve-pg" }));

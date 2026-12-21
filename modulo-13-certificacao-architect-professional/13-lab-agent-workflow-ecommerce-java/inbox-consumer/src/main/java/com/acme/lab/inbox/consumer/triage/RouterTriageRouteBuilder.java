@@ -116,11 +116,13 @@ final class RouterTriageRouteBuilder {
     if (totals == null) {
       return null;
     }
+    double cost =
+        totals.costUsdEstimated() != null ? totals.costUsdEstimated().doubleValue() : 0.0;
     return new UsageTotalSnapshot(
         totals.inputTokens(),
         totals.outputTokens(),
         totals.cacheReadInputTokens(),
         totals.cacheCreationInputTokens(),
-        totals.costUsdEstimated());
+        cost);
   }
 }

@@ -1,17 +1,21 @@
 package com.acme.lab.inbox.producer;
 
-import com.acme.lab.inbox.config.InboxProperties;
 import com.acme.lab.inbox.domain.EmailAttendanceStatus;
 import com.acme.lab.inbox.obs.InboxPipelineEventService;
 import com.acme.lab.inbox.persistence.InboxEmailRepository;
 import com.acme.lab.inbox.persistence.entity.InboxEmailEntity;
+import com.acme.lab.inbox.producer.cloudflare.CloudflareKvConsumeAck;
 import com.acme.lab.inbox.producer.kafka.EmailQueueProducer;
-import com.acme.lab.inbox.producer.mailbox.FsMailboxSource;
+import com.acme.lab.inbox.producer.mailbox.MailboxSource;
+import com.acme.lab.inbox.producer.mailbox.PendingMailboxMessage;
 import com.acme.lab.inbox.support.EmlTextExtractor;
-import java.nio.file.Path;
+import com.acme.lab.inbox.support.InboundEmailHeaders;
 import java.util.List;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,31 +25,37 @@ public class SyncAndEnqueueService {
 
   private static final Logger log = LoggerFactory.getLogger(SyncAndEnqueueService.class);
 
-  private final InboxProperties properties;
-  private final FsMailboxSource mailbox;
+  private final MailboxSource mailbox;
   private final InboxEmailRepository emails;
   private final EmailQueueProducer queueProducer;
   private final InboxPipelineEventService events;
+  private final Optional<CloudflareKvConsumeAck> kvAck;
+  private final Object syncMutex = new Object();
 
   public SyncAndEnqueueService(
-      InboxProperties properties,
-      FsMailboxSource mailbox,
+      MailboxSource mailbox,
       InboxEmailRepository emails,
       EmailQueueProducer queueProducer,
-      InboxPipelineEventService events) {
-    this.properties = properties;
+      InboxPipelineEventService events,
+      @Autowired(required = false) CloudflareKvConsumeAck kvAck) {
     this.mailbox = mailbox;
     this.emails = emails;
     this.queueProducer = queueProducer;
     this.events = events;
+    this.kvAck = Optional.ofNullable(kvAck);
   }
 
   public record SyncStats(int inserted, int enqueued, int skipped) {}
 
   @Transactional
   public SyncStats syncOnce() throws Exception {
-    Path dir = Path.of(properties.inboxDir());
-    List<FsMailboxSource.PendingMessage> pending = mailbox.listPending(dir);
+    synchronized (syncMutex) {
+      return syncOnceLocked();
+    }
+  }
+
+  private SyncStats syncOnceLocked() throws Exception {
+    List<PendingMailboxMessage> pending = mailbox.listPending();
     events.fetchPending(pending.size());
     int inserted = 0;
     int enqueued = 0;
@@ -56,17 +66,29 @@ public class SyncAndEnqueueService {
       boolean newlyInserted = false;
       if (email == null) {
         email = new InboxEmailEntity();
-        email.setContent(new String(msg.raw()));
-        email.setContentExtract(EmlTextExtractor.extractReadable(email.getContent()));
+        String rawMime = new String(msg.raw());
+        email.setContent(EmlTextExtractor.extractBody(rawMime));
+        email.setContentExtract(EmlTextExtractor.buildContentExtract(rawMime));
+        email.setSubject(firstNonBlank(msg.subject(), InboundEmailHeaders.extractSubject(rawMime)));
+        email.setEmailFrom(InboundEmailHeaders.extractFromAddress(rawMime));
         email.setSourceKvId(msg.sourceKvId());
         email.setStatus(EmailAttendanceStatus.PENDING);
-        email = emails.save(email);
-        inserted++;
-        newlyInserted = true;
-        events.syncItemInserted(email.getId(), msg.sourceKvId());
+        try {
+          email = emails.saveAndFlush(email);
+          inserted++;
+          newlyInserted = true;
+          events.syncItemInserted(email.getId(), msg.sourceKvId());
+        } catch (DataIntegrityViolationException dup) {
+          email =
+              emails
+                  .findBySourceKvId(msg.sourceKvId())
+                  .orElseThrow(() -> dup);
+          log.debug("sync_insert_race kvId={} emailId={}", msg.sourceKvId(), email.getId());
+        }
       } else if (email.isQueued()) {
         skipped++;
         events.syncItemSkipped(email.getId(), msg.sourceKvId(), "already_queued");
+        ackKv(msg.sourceKvId());
         continue;
       }
 
@@ -75,6 +97,7 @@ public class SyncAndEnqueueService {
       events.dbMarkQueued(email.getId(), msg.sourceKvId());
       enqueued++;
       events.syncItemEnqueued(email.getId(), msg.sourceKvId(), msg.subject(), newlyInserted);
+      ackKv(msg.sourceKvId());
       log.info("sync_item_done emailId={} kvId={} subject={}", email.getId(), msg.sourceKvId(), msg.subject());
     }
 
@@ -85,11 +108,26 @@ public class SyncAndEnqueueService {
       events.dbMarkQueued(stale.getId(), stale.getSourceKvId());
       enqueued++;
       events.reEnqueuePending(stale.getId(), stale.getSourceKvId());
+      ackKv(stale.getSourceKvId());
       log.info("re_enqueue_pending emailId={}", stale.getId());
     }
 
     SyncStats stats = new SyncStats(inserted, enqueued, skipped);
     events.syncBatchDone(stats.inserted(), stats.enqueued(), stats.skipped());
     return stats;
+  }
+
+  private void ackKv(String kvId) {
+    kvAck.ifPresent(ack -> ack.ackConsumed(kvId));
+  }
+
+  private static String firstNonBlank(String a, String b) {
+    if (a != null && !a.isBlank()) {
+      return a.trim();
+    }
+    if (b != null && !b.isBlank()) {
+      return b.trim();
+    }
+    return null;
   }
 }

@@ -41,7 +41,7 @@ function requireEnv(name) {
 
 const cfg = {
   host: process.env.DB_HOST || 'localhost',
-  port: Number(process.env.DB_PORT || 5435),
+  port: Number(process.env.DB_PORT || 5441),
   user: process.env.DB_USER || 'evershop',
   password: requireEnv('DB_PASSWORD'),
   database: process.env.DB_NAME || 'evershop',

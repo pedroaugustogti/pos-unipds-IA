@@ -7,3 +7,6 @@ eclipse-workspace/
 .project
 .settings/
 .env
+local/application-secrets.yml
+**/application-secrets.yml
+**/application-local.yml

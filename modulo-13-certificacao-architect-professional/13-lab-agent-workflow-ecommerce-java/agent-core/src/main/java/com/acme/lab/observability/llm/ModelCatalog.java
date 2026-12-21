@@ -10,6 +10,7 @@ import java.util.Iterator;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /** Preços e aliases em {@code config/models.json} do lab 11. */
@@ -21,6 +22,7 @@ public class ModelCatalog {
   private final JsonNode pricingRoot;
   private final Map<String, String> aliases;
 
+  @Autowired
   public ModelCatalog(LabProperties labProperties, ObjectMapper objectMapper) {
     Path path = Path.of(labProperties.nodeLabRoot(), "config", "models.json");
     JsonNode root = load(path, objectMapper);

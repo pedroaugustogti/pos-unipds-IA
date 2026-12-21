@@ -6,8 +6,8 @@ Produção demo na máquina local: EverShop (`loja.guardiaofamilia.com.br`) + in
 
 | Peça | Onde | Porta |
 |------|------|-------|
-| Postgres inbox + Kafka | lab 11 `docker compose` | 5434 / 9092 |
-| Postgres EverShop | lab 12 `docker compose` | 5435 |
+| Postgres inbox + Kafka | lab 11 `docker compose` | 5440 / 9094 |
+| Postgres EverShop | lab 12 `docker compose` | 5441 |
 | EverShop | `12-…/store` pm2 `lab-evershop` | 3001 |
 | inbox poll / consume | lab 11 pm2 | — |
 | cloudflared | serviço Windows / `tunnel run` | → 3001 |

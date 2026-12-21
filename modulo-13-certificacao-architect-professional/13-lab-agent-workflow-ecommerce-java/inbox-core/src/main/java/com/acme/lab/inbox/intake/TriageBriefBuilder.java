@@ -11,25 +11,22 @@ import com.acme.lab.inbox.persistence.entity.InboxEmailEntity;
 import com.acme.lab.inbox.support.EmlTextExtractor;
 import com.acme.lab.inbox.support.InboundEmailFlags;
 import com.acme.lab.inbox.support.InboundEmailHeaders;
+import com.acme.lab.inbox.support.InboundOrderIdExtractor;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /** Paridade {@code triage-brief.mjs} (foco = última reply). */
 public final class TriageBriefBuilder {
-
-  private static final Pattern ORDER = Pattern.compile("\\b(ORD-\\d+)\\b", Pattern.CASE_INSENSITIVE);
 
   private TriageBriefBuilder() {}
 
   public static TriageBrief build(InboxEmailEntity email, List<EmailReplyEntity> replies) {
     String raw = email.getContent();
-    String initialText =
-        email.getContentExtract() != null && !email.getContentExtract().isBlank()
-            ? email.getContentExtract()
-            : EmlTextExtractor.extractReadable(raw);
+    String subject =
+        firstNonBlank(email.getSubject(), InboundEmailHeaders.extractSubject(raw));
+    String body = raw != null && raw.contains("Subject:") ? EmlTextExtractor.extractBody(raw) : raw;
+    String initialText = composeInitialText(subject, body, email.getContentExtract(), raw);
 
     List<EmailReplyEntity> sorted = replies != null ? List.copyOf(replies) : List.of();
     EmailReplyEntity lastReply = sorted.isEmpty() ? null : sorted.get(sorted.size() - 1);
@@ -55,14 +52,23 @@ public final class TriageBriefBuilder {
               toIso(email.getCreatedAt()));
     }
 
-    String orderId = extractOrder(focusText);
-    if (orderId == null) {
-      orderId = extractOrder(initialText);
-    }
-    String fromEmail = InboundEmailHeaders.extractFromAddress(raw);
+    String fromEmail =
+        firstNonBlank(email.getEmailFrom(), InboundEmailHeaders.extractFromAddress(raw));
     String messageId = InboundEmailHeaders.extractMessageId(raw);
-    String subject = InboundEmailHeaders.extractSubject(raw);
+    String orderId = extractOrderId(focusText);
+    if (orderId == null) {
+      orderId = extractOrderId(initialText);
+    }
+    if (orderId == null) {
+      orderId = extractOrderId(subject);
+    }
+    if (orderId == null && email.getContentExtract() != null) {
+      orderId = extractOrderId(email.getContentExtract());
+    }
     boolean live = InboundEmailFlags.isLiveInbound(raw);
+    if (!live && fromEmail != null && !fromEmail.isBlank() && !InboundEmailFlags.isSyntheticInbound(raw)) {
+      live = true;
+    }
     boolean synthetic = InboundEmailFlags.isSyntheticInbound(raw);
 
     List<TriageHistoryPoint> historyPoints = new ArrayList<>();
@@ -118,12 +124,39 @@ public final class TriageBriefBuilder {
     return "other";
   }
 
-  private static String extractOrder(String text) {
-    if (text == null) {
-      return null;
+  private static String extractOrderId(String text) {
+    return InboundOrderIdExtractor.extract(text);
+  }
+
+  private static String composeInitialText(
+      String subject, String body, String contentExtract, String rawFallback) {
+    StringBuilder sb = new StringBuilder();
+    if (subject != null && !subject.isBlank()) {
+      sb.append(subject.trim());
     }
-    Matcher m = ORDER.matcher(text);
-    return m.find() ? m.group(1).toUpperCase() : null;
+    if (body != null && !body.isBlank()) {
+      if (!sb.isEmpty()) {
+        sb.append("\n\n");
+      }
+      sb.append(body.trim());
+    }
+    if (!sb.isEmpty()) {
+      return sb.toString();
+    }
+    if (contentExtract != null && !contentExtract.isBlank()) {
+      return contentExtract;
+    }
+    return EmlTextExtractor.extractReadable(rawFallback);
+  }
+
+  private static String firstNonBlank(String a, String b) {
+    if (a != null && !a.isBlank()) {
+      return a.trim();
+    }
+    if (b != null && !b.isBlank()) {
+      return b.trim();
+    }
+    return null;
   }
 
   private static String preview(String text, int max) {

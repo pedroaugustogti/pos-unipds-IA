@@ -10,21 +10,49 @@ public final class InboundEmailHeaders {
       Pattern.compile("From:\\s*[^<\\n]*<([^>\\s]+@[^>\\s]+)>", Pattern.CASE_INSENSITIVE);
   private static final Pattern FROM_BARE =
       Pattern.compile("From:\\s*([^\\s<]+@[^\\s>]+)", Pattern.CASE_INSENSITIVE);
-  private static final Pattern SUBJECT = Pattern.compile("Subject:\\s*(.+)$", Pattern.MULTILINE);
+  private static final Pattern FROM_DISPLAY =
+      Pattern.compile(
+          "From:\\s*(?:\"([^\"]+)\"|([^<\\n]+?))\\s*<[^>]+@[^>]+>",
+          Pattern.CASE_INSENSITIVE);
   private static final Pattern MESSAGE_ID =
       Pattern.compile("Message-Id?:\\s*(.+)$", Pattern.MULTILINE | Pattern.CASE_INSENSITIVE);
+  private static final Pattern HEADER_LINE =
+      Pattern.compile("^([A-Za-z0-9-]+):\\s*(.*)$");
+  private static final Pattern MIME_WORD =
+      Pattern.compile("=\\?([^?]+)\\?([bBqQ])\\?([^?]+)\\?=");
+  /** Subject falso visto em parte HTML/texto (nomes de headers encadeados). */
+  private static final Pattern SPURIOUS_SUBJECT =
+      Pattern.compile("(?i)resent-from|reply-to:cc|(?:^|:)(?:date|from|reply-to|cc|resent-date):");
 
   private InboundEmailHeaders() {}
+
+  /** Nome exibido em {@code From: Nome <email>} (sem o endereço). */
+  public static String extractFromDisplayName(String raw) {
+    if (raw == null) {
+      return null;
+    }
+    Matcher m = FROM_DISPLAY.matcher(raw);
+    if (!m.find()) {
+      return null;
+    }
+    String name = m.group(1) != null ? m.group(1) : m.group(2);
+    if (name == null) {
+      return null;
+    }
+    name = name.trim().replaceAll("^[\"']|[\"']$", "");
+    return name.isBlank() ? null : name;
+  }
 
   public static String extractFromAddress(String raw) {
     if (raw == null) {
       return null;
     }
-    Matcher angle = FROM_ANGLE.matcher(raw);
+    String headers = topLevelHeaderBlock(raw);
+    Matcher angle = FROM_ANGLE.matcher(headers);
     if (angle.find()) {
       return angle.group(1).toLowerCase();
     }
-    Matcher bare = FROM_BARE.matcher(raw);
+    Matcher bare = FROM_BARE.matcher(headers);
     return bare.find() ? bare.group(1).toLowerCase() : null;
   }
 
@@ -32,15 +60,85 @@ public final class InboundEmailHeaders {
     if (raw == null) {
       return null;
     }
-    Matcher m = SUBJECT.matcher(raw);
-    return m.find() ? m.group(1).trim() : null;
+    String value = headerValue(topLevelHeaderBlock(raw), "Subject");
+    if (value == null || !isPlausibleSubject(value)) {
+      return null;
+    }
+    return value;
+  }
+
+  static boolean isPlausibleSubject(String subject) {
+    if (subject == null || subject.isBlank()) {
+      return false;
+    }
+    String s = subject.trim();
+    if (s.length() > 200) {
+      return false;
+    }
+    return !SPURIOUS_SUBJECT.matcher(s).find();
+  }
+
+  private static String topLevelHeaderBlock(String raw) {
+    String s = raw.replace("\r\n", "\n");
+    int sep = s.indexOf("\n\n");
+    return sep >= 0 ? s.substring(0, sep) : s;
+  }
+
+  private static String headerValue(String headerBlock, String name) {
+    if (headerBlock == null || headerBlock.isBlank()) {
+      return null;
+    }
+    String want = name.toLowerCase();
+    StringBuilder value = null;
+    for (String line : headerBlock.split("\n")) {
+      Matcher m = HEADER_LINE.matcher(line);
+      if (!m.matches()) {
+        if (value != null && (line.startsWith(" ") || line.startsWith("\t"))) {
+          value.append(' ').append(line.strip());
+        }
+        continue;
+      }
+      String field = m.group(1).toLowerCase();
+      if (field.equals(want)) {
+        value = new StringBuilder(m.group(2).strip());
+      } else if (value != null) {
+        break;
+      }
+    }
+    if (value == null || value.isEmpty()) {
+      return null;
+    }
+    return decodeMimeWords(value.toString().trim());
+  }
+
+  private static String decodeMimeWords(String value) {
+    Matcher m = MIME_WORD.matcher(value);
+    StringBuilder out = new StringBuilder();
+    int pos = 0;
+    while (m.find()) {
+      out.append(value, pos, m.start());
+      String enc = m.group(2);
+      String text = m.group(3);
+      if ("b".equalsIgnoreCase(enc)) {
+        try {
+          out.append(new String(java.util.Base64.getDecoder().decode(text), java.nio.charset.StandardCharsets.UTF_8));
+        } catch (IllegalArgumentException e) {
+          out.append(text);
+        }
+      } else {
+        out.append(text.replace('_', ' '));
+      }
+      pos = m.end();
+    }
+    out.append(value.substring(pos));
+    return out.toString();
   }
 
   public static String extractMessageId(String raw) {
     if (raw == null) {
       return null;
     }
-    Matcher m = MESSAGE_ID.matcher(raw);
+    Matcher m = MESSAGE_ID.matcher(topLevelHeaderBlock(raw));
     if (!m.find()) {
       return null;
     }

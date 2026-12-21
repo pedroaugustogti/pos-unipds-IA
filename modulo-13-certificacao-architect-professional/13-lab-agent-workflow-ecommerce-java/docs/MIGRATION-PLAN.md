@@ -29,7 +29,7 @@ Objetivo: reproduzir o fluxo do [11-lab-agent-workflow-ecommerce](../11-lab-agen
 
 | Componente | Versão | Notas |
 |------------|--------|--------|
-| JDK | 21 | LTS |
+| JDK | 25 | LTS (compiler `release` 25; Spring Boot 4.2) |
 | Spring Boot | 3.4.2 | BOM |
 | Spring AI | 2.1.0 | Anthropic + MCP client |
 | Anthropic Java SDK | 3.5.0 | Streaming / casos avançados |

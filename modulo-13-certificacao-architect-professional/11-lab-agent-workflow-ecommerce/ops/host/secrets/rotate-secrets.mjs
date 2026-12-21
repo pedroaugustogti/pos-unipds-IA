@@ -66,7 +66,7 @@ function upsertEnv(path, updates) {
 
 upsertEnv(join(lab11, ".env"), {
   POSTGRES_USER: "lab",
-  POSTGRES_PORT: "5434",
+  POSTGRES_PORT: "5440",
   POSTGRES_DB: "ecommerce_inbox",
   INBOX_POSTGRES_PASSWORD: secrets.INBOX_POSTGRES_PASSWORD,
   EVERSHOP_POSTGRES_PASSWORD: secrets.EVERSHOP_POSTGRES_PASSWORD,
@@ -74,7 +74,7 @@ upsertEnv(join(lab11, ".env"), {
 });
 
 upsertEnv(join(lab12, ".env"), {
-  POSTGRES_PORT: "5435",
+  POSTGRES_PORT: "5441",
   POSTGRES_USER: "evershop",
   POSTGRES_PASSWORD: secrets.EVERSHOP_POSTGRES_PASSWORD,
   POSTGRES_DB: "evershop",
@@ -82,7 +82,7 @@ upsertEnv(join(lab12, ".env"), {
 
 upsertEnv(join(lab12, "store", ".env"), {
   DB_HOST: '"localhost"',
-  DB_PORT: '"5435"',
+  DB_PORT: '"5441"',
   DB_NAME: '"evershop"',
   DB_USER: '"evershop"',
   DB_PASSWORD: `"${secrets.EVERSHOP_POSTGRES_PASSWORD}"`,

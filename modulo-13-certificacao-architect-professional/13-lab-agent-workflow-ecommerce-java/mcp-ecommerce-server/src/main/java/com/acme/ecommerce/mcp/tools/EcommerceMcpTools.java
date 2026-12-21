@@ -8,7 +8,8 @@ import java.util.HashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.ai.mcp.annotation.McpTool;
+import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Component;
 
 /** Nomes e contratos alinhados ao lab 11 {@code mcp/ecommerce-server.mjs}. */
@@ -25,49 +26,63 @@ public class EcommerceMcpTools {
     this.sendEmailService = sendEmailService;
   }
 
-  @Tool(
+  @McpTool(
       name = "lookup_customer",
       description =
           "Dados de cadastro do próprio solicitante (From), mascarados. Somente leitura.")
-  public Map<String, Object> lookupCustomer(String claimant_email, String customer_id) {
+  public Map<String, Object> lookupCustomer(
+      @McpToolParam(description = "E-mail do solicitante (From do ticket)", required = true)
+          String claimant_email,
+      @McpToolParam(description = "ID do cliente no evershop", required = true) String customer_id) {
     return orders.lookupCustomer(claimant_email, customer_id);
   }
 
-  @Tool(
+  @McpTool(
       name = "lookup_order",
       description = "Pedido, total e status. Exige claimant_email (From). Somente leitura.")
-  public Map<String, Object> lookupOrder(String order_id, String claimant_email) {
+  public Map<String, Object> lookupOrder(
+      @McpToolParam(description = "Número/ID do pedido", required = true) String order_id,
+      @McpToolParam(description = "E-mail do solicitante (From)", required = true)
+          String claimant_email) {
     return orders.lookupOrder(order_id, claimant_email);
   }
 
-  @Tool(
+  @McpTool(
       name = "verify_payment",
       description =
           "Status do pagamento (capturado, reembolsado, falhou). Exige claimant_email (From). Somente leitura.")
-  public Map<String, Object> verifyPayment(String order_id, String claimant_email) {
+  public Map<String, Object> verifyPayment(
+      @McpToolParam(description = "Número/ID do pedido", required = true) String order_id,
+      @McpToolParam(description = "E-mail do solicitante (From)", required = true)
+          String claimant_email) {
     return orders.verifyPayment(order_id, claimant_email);
   }
 
-  @Tool(
+  @McpTool(
       name = "process_refund",
       description =
           "Reembolsa o pedido (idempotente). Só após verify_payment confirmar pagamento capturado. Acima do limiar auto exige aprovação humana (hitl_required).")
   public Map<String, Object> processRefund(
-      String order_id,
-      String claimant_email,
-      long amount_cents,
-      String currency,
-      String reason_id,
-      String idempotency_key) {
+      @McpToolParam(description = "Número/ID do pedido", required = true) String order_id,
+      @McpToolParam(description = "E-mail do solicitante (From)", required = true)
+          String claimant_email,
+      @McpToolParam(description = "Valor em centavos", required = true) long amount_cents,
+      @McpToolParam(description = "Moeda (ex. BRL)", required = true) String currency,
+      @McpToolParam(description = "Motivo padronizado (reason_id)", required = true)
+          String reason_id,
+      @McpToolParam(description = "Chave de idempotência", required = true)
+          String idempotency_key) {
     return orders.processRefund(
         order_id, claimant_email, amount_cents, currency, reason_id, idempotency_key);
   }
 
-  @Tool(
+  @McpTool(
       name = "redact_pii",
       description =
           "Mascara/redige PII em texto. Use antes de drafts ao cliente. mode=mask (default) | redact.")
-  public Map<String, Object> redactPii(String text, String mode) {
+  public Map<String, Object> redactPii(
+      @McpToolParam(description = "Texto com possível PII", required = true) String text,
+      @McpToolParam(description = "mask (default) ou redact", required = false) String mode) {
     if (text == null || text.isBlank()) {
       throw new ToolFailure("Informe text");
     }
@@ -77,11 +92,14 @@ public class EcommerceMcpTools {
     return out;
   }
 
-  @Tool(
+  @McpTool(
       name = "report_delivery_delay",
       description = "Registra atraso de entrega (lab). Fase 4: persistência inbox.")
   public Map<String, Object> reportDeliveryDelay(
-      String order_id, String claimant_email, String notes) {
+      @McpToolParam(description = "Número/ID do pedido", required = true) String order_id,
+      @McpToolParam(description = "E-mail do solicitante (From)", required = true)
+          String claimant_email,
+      @McpToolParam(description = "Observações", required = false) String notes) {
     Map<String, Object> out = new HashMap<>();
     out.put("ok", true);
     out.put("order_id", order_id);
@@ -92,11 +110,15 @@ public class EcommerceMcpTools {
     return out;
   }
 
-  @Tool(
+  @McpTool(
       name = "report_product_issue",
       description = "Registra problema de produto (lab). Fase 4: persistência inbox.")
   public Map<String, Object> reportProductIssue(
-      String order_id, String claimant_email, String issue_type, String notes) {
+      @McpToolParam(description = "Número/ID do pedido", required = true) String order_id,
+      @McpToolParam(description = "E-mail do solicitante (From)", required = true)
+          String claimant_email,
+      @McpToolParam(description = "Tipo do problema", required = false) String issue_type,
+      @McpToolParam(description = "Observações", required = false) String notes) {
     Map<String, Object> out = new HashMap<>();
     out.put("ok", true);
     out.put("order_id", order_id);
@@ -107,19 +129,21 @@ public class EcommerceMcpTools {
     return out;
   }
 
-  @Tool(
+  @McpTool(
       name = "send_email",
       description =
           "E-mail HTML via templates lab 11. Suporte: support-* + email_id (reply). template_vars JSON. Idempotente.")
   public Map<String, Object> sendEmail(
-      String to,
-      String template,
-      String template_vars,
-      String subject,
-      String body,
-      String email_id,
-      String in_reply_to,
-      String idempotency_key) {
+      @McpToolParam(description = "Destinatário", required = true) String to,
+      @McpToolParam(description = "Nome do template lab 11", required = true) String template,
+      @McpToolParam(description = "Variáveis do template (JSON)", required = false)
+          String template_vars,
+      @McpToolParam(description = "Assunto (override)", required = false) String subject,
+      @McpToolParam(description = "Corpo HTML (override)", required = false) String body,
+      @McpToolParam(description = "ID do e-mail inbox (reply)", required = false) String email_id,
+      @McpToolParam(description = "Message-ID In-Reply-To", required = false) String in_reply_to,
+      @McpToolParam(description = "Chave de idempotência", required = true)
+          String idempotency_key) {
     Map<String, Object> result =
         sendEmailService.send(
             new SendEmailService.SendEmailRequest(
@@ -132,10 +156,11 @@ public class EcommerceMcpTools {
     return result;
   }
 
-  @Tool(
+  @McpTool(
       name = "extract_email",
       description = "Extrai metadados de arquivo .eml (lab). Preferir skill email-intake no runner.")
-  public Map<String, Object> extractEmail(String eml_path) {
+  public Map<String, Object> extractEmail(
+      @McpToolParam(description = "Caminho do arquivo .eml", required = true) String eml_path) {
     throw new ToolFailure("extract_email ainda não portado no MCP Java");
   }
 }

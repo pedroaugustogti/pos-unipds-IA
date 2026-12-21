@@ -11,5 +11,5 @@ public record AcmeMcpProperties(
     String emailOutboxDir,
     InboxJdbc inbox) {
 
-  public record InboxJdbc(String jdbcUrl, String username, String password) {}
+  public record InboxJdbc(String url, String username, String password) {}
 }

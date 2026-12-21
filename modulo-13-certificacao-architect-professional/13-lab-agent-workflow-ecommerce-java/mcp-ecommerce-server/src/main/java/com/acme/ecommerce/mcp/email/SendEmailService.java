@@ -1,8 +1,8 @@
 package com.acme.ecommerce.mcp.email;
 
 import com.acme.ecommerce.mcp.config.AcmeMcpProperties;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.security.MessageDigest;
@@ -41,7 +41,7 @@ public class SendEmailService {
   private final FileEmailSender fileEmailSender;
   private final EmailSendIdempotencyStore idempotencyStore;
   private final JdbcTemplate inboxJdbc;
-  private final ObjectMapper objectMapper;
+  private final JsonMapper jsonMapper;
 
   public SendEmailService(
       AcmeMcpProperties properties,
@@ -49,13 +49,13 @@ public class SendEmailService {
       FileEmailSender fileEmailSender,
       EmailSendIdempotencyStore idempotencyStore,
       @Qualifier("inbox") JdbcTemplate inboxJdbc,
-      ObjectMapper objectMapper) {
+      JsonMapper jsonMapper) {
     this.properties = properties;
     this.templateRenderer = templateRenderer;
     this.fileEmailSender = fileEmailSender;
     this.idempotencyStore = idempotencyStore;
     this.inboxJdbc = inboxJdbc;
-    this.objectMapper = objectMapper;
+    this.jsonMapper = jsonMapper;
   }
 
   public Map<String, Object> send(SendEmailRequest req) {
@@ -191,7 +191,7 @@ public class SendEmailService {
     if (json == null || json.isBlank()) {
       return new HashMap<>();
     }
-    return objectMapper.readValue(json, new TypeReference<>() {});
+    return jsonMapper.readValue(json, new TypeReference<>() {});
   }
 
   private static List<String> missingVars(String template, Map<String, Object> vars) {

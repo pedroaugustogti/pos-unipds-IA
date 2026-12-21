@@ -1,11 +1,17 @@
 spring:
+  config:
+    import:
+      - optional:classpath:acme-lab-infra-defaults.yml
+      - optional:classpath:acme-lab-secrets-import.yml
   main:
     web-application-type: none
     banner-mode: off
+    log-startup-info: false
+  # JPA EverShop (5441); inbox só em acme.mcp.inbox
   datasource:
-    url: jdbc:postgresql://${EVERSHOP_PG_HOST:localhost}:${EVERSHOP_PG_PORT:5435}/${EVERSHOP_PG_DATABASE:evershop}
+    url: jdbc:postgresql://${EVERSHOP_PG_HOST:localhost}:${EVERSHOP_PG_PORT:${acme.lab.evershop-pg-port-default:5441}}/${EVERSHOP_PG_DATABASE:evershop}
     username: ${EVERSHOP_PG_USER:evershop}
-    password: ${EVERSHOP_POSTGRES_PASSWORD:${EVERSHOP_PG_PASSWORD:}}
+    password: ${EVERSHOP_POSTGRES_PASSWORD:${EVERSHOP_PG_PASSWORD:${acme.lab.evershop-postgres-password-default}}}
     hikari:
       maximum-pool-size: 5
   jpa:
@@ -26,16 +32,24 @@ spring:
         type: SYNC
 
 acme:
+  lab:
+  # inbox JDBC (email_* tools) — sem importar acme-lab-inbox-connect (evita spring.datasource inbox)
+    inbox-jdbc:
+      url: jdbc:postgresql://${INBOX_PG_HOST:localhost}:${INBOX_PG_PORT:${acme.lab.inbox-pg-port-default:5440}}/${INBOX_PG_DATABASE:ecommerce_inbox}
+      username: ${INBOX_PG_USER:lab}
+      password: ${INBOX_POSTGRES_PASSWORD:${INBOX_PG_PASSWORD:${acme.lab.inbox-postgres-password-default}}}
+      driver-class-name: org.postgresql.Driver
   mcp:
     auto-max-cents: ${ACME_AUTO_MAX_CENTS:10000}
     delivery-sla-days: 7
-    node-lab-root: ${ACME_NODE_LAB_ROOT:../11-lab-agent-workflow-ecommerce}
+    node-lab-root: ${ACME_NODE_LAB_ROOT:${acme.lab.node-lab-root-default}}
     email-from: ${ACME_EMAIL_FROM:suporte@guardiaofamilia.com.br}
     email-outbox-dir: ${ACME_EMAIL_OUTBOX_DIR:}
     inbox:
-      jdbc-url: jdbc:postgresql://${INBOX_PG_HOST:localhost}:${INBOX_PG_PORT:5434}/${INBOX_PG_DATABASE:ecommerce_inbox}
-      username: ${INBOX_PG_USER:lab}
-      password: ${INBOX_POSTGRES_PASSWORD:${INBOX_PG_PASSWORD:}}
+      url: ${acme.lab.inbox-jdbc.url}
+      username: ${acme.lab.inbox-jdbc.username}
+      password: ${acme.lab.inbox-jdbc.password}
+      driver-class-name: ${acme.lab.inbox-jdbc.driver-class-name}
 
 logging:
   level:

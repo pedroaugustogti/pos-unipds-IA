@@ -6,7 +6,7 @@ Loja EverShop 2.4 para familiarização de layout (storefront + admin) e base de
 
 ```
 12-lab-ecommerce-evershop/
-├── docker-compose.yml   # Postgres 16 na porta 5435
+├── docker-compose.yml   # Postgres 16 na porta 5441
 ├── .env.example
 └── store/               # app create-evershop-app (@evershop/evershop 2.4)
     ├── .env             # DB_* + PORT (não versionar)
@@ -64,9 +64,9 @@ npm run dev
 | Serviço | Porta |
 |---------|-------|
 | EverShop | **3001** (`PORT` no `store/.env` — 3000 costuma estar ocupada pelo Docker Desktop) |
-| Postgres lab | 5435 (`evershop` / `evershop` / db `evershop`) |
+| Postgres lab | 5441 (`evershop` / `evershop` / db `evershop`) |
 
-Porta 5435 evita conflito com Guardiao (5432), chatbot (5433) e lab inbox (5434).
+Porta 5441 evita conflito com Guardiao (5432), chatbot (5433), inbox antigo (5434) e lab inbox atual (5440).
 
 ## Scripts (`store/`)
 

@@ -2,23 +2,23 @@ package com.acme.lab.inbox.obs.events;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 class PipelineEventPayloadSerdeTest {
 
-  private final ObjectMapper objectMapper = new ObjectMapper();
+  private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
   @Test
   void serdeKafkaConsume() {
     var map =
-        PipelineEventPayloadSerde.toMap(new PipelineEventPayload.KafkaConsume(3), objectMapper);
+        PipelineEventPayloadSerde.toMap(new PipelineEventPayload.KafkaConsume(3), jsonMapper);
     assertEquals(3, map.get("attempt"));
   }
 
   @Test
   void emptyPayloadIsEmptyMap() {
-    assertEquals(0, PipelineEventPayloadSerde.toMap(PipelineEventPayload.Empty.INSTANCE, objectMapper).size());
+    assertEquals(0, PipelineEventPayloadSerde.toMap(PipelineEventPayload.Empty.INSTANCE, jsonMapper).size());
   }
 
   @Test
@@ -36,7 +36,7 @@ class PipelineEventPayloadSerdeTest {
             true,
             "haiku",
             1200L);
-  var map = PipelineEventPayloadSerde.toMap(done, objectMapper);
+  var map = PipelineEventPayloadSerde.toMap(done, jsonMapper);
     assertEquals("refund", map.get("intent"));
     assertEquals(2, map.get("turns"));
   }

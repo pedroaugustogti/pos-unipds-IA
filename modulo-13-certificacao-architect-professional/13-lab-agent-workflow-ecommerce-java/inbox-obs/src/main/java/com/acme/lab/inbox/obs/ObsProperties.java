@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "acme.obs")
 public record ObsProperties(
     boolean enabled,
-    String jdbcUrl,
+    String url,
     String username,
     String password,
     String serviceName) {

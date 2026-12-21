@@ -48,6 +48,15 @@ Tabela `ecommerce_obs.process_events` — timeline por `email_id` (`ORDER BY ts`
 
 Módulos: `inbox-producer`, `inbox-consumer`, `inbox-obs`, `inbox-core`.
 
+### Kafka ack (lab 13 Java)
+
+| Lado | Comportamento |
+|------|----------------|
+| Producer | `KafkaTemplate.send().get(30s)` antes de `db_mark_queued` / evento `kafka_publish` |
+| Consumer | `AckMode.RECORD`; commit quando `@KafkaListener` retorna; erros de triage → `republish` + ack da msg atual |
+| Log idle | Consumer: `phase=` em WARN (use `LoggingPipelineEventListener=DEBUG` para timeline no console) |
+| Fila vazia | `kafka-consumer-groups.sh --describe --group lab-inbox-triage-java` → LAG 0 |
+
 ## Pacotes (mapa mental)
 
 ```text

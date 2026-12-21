@@ -22,6 +22,10 @@ public class InboxQueueListener {
     this.failureHandler = failureHandler;
   }
 
+  /**
+   * Offset commit (RECORD) após retorno sem exceção. Falha de triage → republish no handler e ack
+   * da mensagem original (paridade lab 11).
+   */
   @KafkaListener(
       topics = "${acme.inbox.kafka.queue-topic}",
       groupId = "${acme.inbox.kafka.consumer-group-id}",

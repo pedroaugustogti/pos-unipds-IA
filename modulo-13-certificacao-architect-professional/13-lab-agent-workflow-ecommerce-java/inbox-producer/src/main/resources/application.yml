@@ -1,23 +1,29 @@
 spring:
+  config:
+    import:
+      - optional:classpath:acme-lab-infra-defaults.yml
+      - optional:classpath:acme-lab-secrets-import.yml
+      - optional:classpath:acme-lab-inbox-connect.yml
   main:
     web-application-type: none
     banner-mode: off
-  datasource:
-    url: jdbc:postgresql://${INBOX_PG_HOST:localhost}:${INBOX_PG_PORT:5434}/${INBOX_PG_DATABASE:ecommerce_inbox}
-    username: ${INBOX_PG_USER:lab}
-    password: ${INBOX_POSTGRES_PASSWORD:${INBOX_PG_PASSWORD:}}
-  jpa:
-    open-in-view: false
-    hibernate:
-      ddl-auto: none
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:${acme.lab.kafka-bootstrap-servers-default:localhost:9094}}
     producer:
       client-id: ${KAFKA_PRODUCER_CLIENT_ID:lab-inbox-producer-java}
 
 acme:
+  obs:
+    service-name: inbox-producer-java
   inbox:
-    inbox-dir: ${ACME_INBOX_DIR:../11-lab-agent-workflow-ecommerce/data/inbox}
+    # cloudflare-kv = API KV (suporte@ → Worker); fs = pasta .eml (smoke)
+    mailbox-source: ${ACME_INBOX_MAILBOX_SOURCE:cloudflare-kv}
+    inbox-poll-config: ${ACME_INBOX_POLL_CONFIG:${acme.lab.node-lab-root-default}/config/inbox-poll.json}
+    inbox-dir: ${ACME_INBOX_DIR:${acme.lab.node-lab-root-default}/data/inbox}
+    # default true (loop); override: env ACME_INBOX_POLL_ENABLED ou VM -DACME_INBOX_POLL_ENABLED (mesma chave)
+    poll-enabled: ${ACME_INBOX_POLL_ENABLED:true}
+    poll-interval-seconds: ${ACME_INBOX_POLL_INTERVAL_SECONDS:0}
+    poll-default-interval-seconds: ${ACME_INBOX_POLL_DEFAULT_SECONDS:60}
     max-retries: ${KAFKA_MAX_RETRIES:3}
     kafka:
       queue-topic: ${KAFKA_TOPIC_QUEUE:emails.queue}
