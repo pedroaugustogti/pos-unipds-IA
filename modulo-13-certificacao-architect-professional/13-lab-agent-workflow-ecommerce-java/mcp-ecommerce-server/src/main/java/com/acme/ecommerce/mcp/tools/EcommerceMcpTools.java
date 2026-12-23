@@ -2,8 +2,8 @@ package com.acme.ecommerce.mcp.tools;
 
 import com.acme.ecommerce.mcp.domain.EvershopOrderService;
 import com.acme.ecommerce.mcp.domain.EvershopOrderService.ToolFailure;
-import com.acme.ecommerce.mcp.email.application.SendEmailCommand;
-import com.acme.ecommerce.mcp.email.application.SendEmailService;
+import com.acme.ecommerce.mcp.email.common.application.SendEmailCommand;
+import com.acme.ecommerce.mcp.email.common.application.SendEmailService;
 import com.acme.ecommerce.mcp.support.PiiUtils;
 import java.util.HashMap;
 import java.util.Map;

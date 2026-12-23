@@ -4,12 +4,12 @@ import com.acme.ecommerce.mcp.config.AcmeMcpProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 @SpringBootApplication
 @EnableConfigurationProperties(AcmeMcpProperties.class)
-@EnableJpaRepositories(basePackages = "com.acme.ecommerce.mcp.persistence")
+@EntityScan(basePackages = "com.acme.ecommerce.mcp.persistence.evershop.entity")
 @EnableTransactionManagement
 public class EcommerceMcpApplication {
 

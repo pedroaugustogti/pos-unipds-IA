@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 
 /**
- * {@link InboxJdbcConfiguration} registra {@code inboxDataSource} — sem {@link Primary}, o
+ * {@link InboxDataSourceConfiguration} registra {@code inboxDataSource} — sem {@link Primary}, o
  * auto-config do {@code spring.datasource} some e o JPA herdava inbox ({@code ecommerce_inbox}).
  */
 @Configuration

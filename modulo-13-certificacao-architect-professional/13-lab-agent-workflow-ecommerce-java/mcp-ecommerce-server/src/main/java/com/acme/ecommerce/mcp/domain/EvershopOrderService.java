@@ -1,14 +1,17 @@
 package com.acme.ecommerce.mcp.domain;
 
 import com.acme.ecommerce.mcp.config.AcmeMcpProperties;
-import com.acme.ecommerce.mcp.persistence.CustomerRepository;
-import com.acme.ecommerce.mcp.persistence.OrderItemRepository;
-import com.acme.ecommerce.mcp.persistence.OrderRef;
-import com.acme.ecommerce.mcp.persistence.PaymentTransactionRepository;
-import com.acme.ecommerce.mcp.persistence.SalesOrderRepository;
-import com.acme.ecommerce.mcp.persistence.entity.CustomerEntity;
-import com.acme.ecommerce.mcp.persistence.entity.PaymentTransactionEntity;
-import com.acme.ecommerce.mcp.persistence.entity.SalesOrderEntity;
+import com.acme.ecommerce.mcp.persistence.evershop.CustomerRepository;
+import com.acme.ecommerce.mcp.persistence.evershop.OrderItemRepository;
+import com.acme.ecommerce.mcp.persistence.evershop.OrderRef;
+import com.acme.ecommerce.mcp.persistence.evershop.PaymentTransactionRepository;
+import com.acme.ecommerce.mcp.persistence.evershop.SalesOrderRepository;
+import com.acme.ecommerce.mcp.domain.OrderToolViews.OrderDetail;
+import com.acme.ecommerce.mcp.domain.OrderToolViews.PaymentTransaction;
+import com.acme.ecommerce.mcp.domain.OrderToolViews.PaymentVerification;
+import com.acme.ecommerce.mcp.persistence.evershop.entity.CustomerEntity;
+import com.acme.ecommerce.mcp.persistence.evershop.entity.PaymentTransactionEntity;
+import com.acme.ecommerce.mcp.persistence.evershop.entity.SalesOrderEntity;
 import com.acme.ecommerce.mcp.support.MoneyUtils;
 import com.acme.ecommerce.mcp.support.OrderOwnership;
 import com.acme.ecommerce.mcp.support.OrderOwnership.OwnershipResult;
@@ -77,31 +80,34 @@ public class EvershopOrderService {
     return order;
   }
 
-  @SuppressWarnings("unchecked")
   public Map<String, Object> verifyPayment(String orderId, String claimantEmail) {
-    Map<String, Object> order = requireOrder(orderId);
+    return verifyPaymentView(orderId, claimantEmail).toToolMap();
+  }
+
+  public PaymentVerification verifyPaymentView(String orderId, String claimantEmail) {
+    OrderDetail order =
+        findOrderDetail(orderId)
+            .orElseThrow(() -> new ToolFailure("Pedido " + orderId + " não encontrado"));
     OwnershipResult ownership =
-        OrderOwnership.assertOrderClaimant((String) order.get("customer_email"), claimantEmail);
+        OrderOwnership.assertOrderClaimant(order.customer_email(), claimantEmail);
     if (!ownership.ok()) {
       throw new ToolFailure(ownership.error());
     }
-    List<Map<String, Object>> txs = (List<Map<String, Object>>) order.get("transactions");
-    String mapped = mapPaymentStatus((String) order.get("payment_status"), txs);
-    Map<String, Object> primary = findPrimaryTx(txs);
-
-    Map<String, Object> payment = new LinkedHashMap<>();
-    payment.put("id", primary != null ? primary.get("id") : order.get("uuid"));
-    payment.put("order_id", order.get("order_number"));
-    payment.put("order_uuid", order.get("uuid"));
-    payment.put("status", mapped);
-    payment.put("amount_cents", order.get("total_cents"));
-    payment.put("currency", order.get("currency"));
-    payment.put("method", order.get("payment_method"));
-    payment.put("method_name", order.get("payment_method_name"));
-    payment.put("payment_status_raw", order.get("payment_status"));
-    payment.put("transaction_id", primary != null ? primary.get("transaction_id") : null);
-    payment.put("transactions", txs);
-    return payment;
+    List<PaymentTransaction> txs = order.transactions();
+    List<Map<String, Object>> txMaps = txs.stream().map(PaymentTransaction::toToolMap).toList();
+    PaymentTransaction primary = findPrimaryTransaction(txs);
+    return new PaymentVerification(
+        primary != null ? primary.id() : order.uuid(),
+        order.order_number(),
+        order.uuid(),
+        mapPaymentStatus(order.payment_status(), txMaps),
+        order.total_cents(),
+        order.currency(),
+        order.payment_method(),
+        order.payment_method_name(),
+        order.payment_status(),
+        primary != null ? primary.transaction_id() : null,
+        txs);
   }
 
   @Transactional
@@ -243,6 +249,10 @@ public class EvershopOrderService {
   }
 
   public Optional<Map<String, Object>> findOrder(String orderRef) {
+    return findOrderDetail(orderRef).map(OrderDetail::toToolMap);
+  }
+
+  public Optional<OrderDetail> findOrderDetail(String orderRef) {
     OrderRef ref = OrderRef.parse(orderRef);
     if (ref.isBlank()) {
       return Optional.empty();
@@ -251,7 +261,7 @@ public class EvershopOrderService {
         .resolve(ref)
         .map(
             order ->
-                mapper.toOrderDto(
+                mapper.toOrderDetail(
                     order,
                     orderItems.findByOrderIdOrderByIdAsc(order.getId()),
                     transactions.findByOrderIdOrderByIdAsc(order.getId())));
@@ -265,15 +275,19 @@ public class EvershopOrderService {
     }
   }
 
-  private static Map<String, Object> findPrimaryTx(List<Map<String, Object>> txs) {
+  private static PaymentTransaction findPrimaryTransaction(List<PaymentTransaction> txs) {
     return txs.stream()
-        .filter(
-            t -> {
-              String action = String.valueOf(t.get("action")).toLowerCase(Locale.ROOT);
-              return "capture".equals(action) || "authorize".equals(action);
-            })
+        .filter(t -> isCaptureOrAuthorize(t.action()))
         .findFirst()
         .orElse(txs.isEmpty() ? null : txs.getFirst());
+  }
+
+  private static boolean isCaptureOrAuthorize(String action) {
+    if (action == null) {
+      return false;
+    }
+    String normalized = action.toLowerCase(Locale.ROOT);
+    return "capture".equals(normalized) || "authorize".equals(normalized);
   }
 
   private static String mapPaymentStatus(String paymentStatus, List<Map<String, Object>> txs) {

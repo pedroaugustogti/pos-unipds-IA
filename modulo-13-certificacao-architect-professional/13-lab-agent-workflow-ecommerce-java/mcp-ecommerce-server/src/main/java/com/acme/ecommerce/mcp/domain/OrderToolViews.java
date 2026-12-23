@@ -109,4 +109,38 @@ public final class OrderToolViews {
       return dto;
     }
   }
+
+  public record PaymentVerification(
+      String id,
+      String order_id,
+      String order_uuid,
+      String status,
+      long amount_cents,
+      String currency,
+      String method,
+      String method_name,
+      String payment_status_raw,
+      String transaction_id,
+      List<PaymentTransaction> transactions) {
+
+    public Map<String, Object> toToolMap() {
+      Map<String, Object> payment = new LinkedHashMap<>();
+      payment.put("id", id);
+      payment.put("order_id", order_id);
+      payment.put("order_uuid", order_uuid);
+      payment.put("status", status);
+      payment.put("amount_cents", amount_cents);
+      payment.put("currency", currency);
+      payment.put("method", method);
+      payment.put("method_name", method_name);
+      payment.put("payment_status_raw", payment_status_raw);
+      payment.put("transaction_id", transaction_id);
+      payment.put(
+          "transactions",
+          transactions == null
+              ? List.of()
+              : transactions.stream().map(PaymentTransaction::toToolMap).toList());
+      return payment;
+    }
+  }
 }

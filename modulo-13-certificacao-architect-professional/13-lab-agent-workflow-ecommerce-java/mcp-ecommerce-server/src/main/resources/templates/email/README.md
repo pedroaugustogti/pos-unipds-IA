@@ -1,25 +1,25 @@
 # Templates de e-mail (HTML)
 
-Pasta: `templates/email/html/`
+Pastas por tipo: `templates/email/html/outbound/<tipo>/` e `templates/email/html/support/<tipo>/`
 
 | Arquivo | Cenário |
 |---------|---------|
-| `purchase-confirmation.html` | Confirmação de compra |
-| `shipment-shipped.html` | Pedido enviado (admin Criar envio) |
-| `shipment-delivered.html` | Pedido entregue (admin Marcar entregue) |
-| `shipment-canceled.html` | Envio cancelado (admin Cancelar envio) |
-| `payment-identified.html` | Pagamento identificado (admin Capturar pagamento) |
-| `payment-refunded.html` | Reembolso realizado (admin Reembolso) |
-| `support-refund.html` | Suporte — reembolso |
-| `support-delivery.html` | Suporte — entrega / atraso |
-| `support-payment.html` | Suporte — pagamento |
+| `outbound/purchase/purchase-confirmation.html` | Confirmação de compra |
+| `outbound/shipped/shipment-shipped.html` | Pedido enviado (admin Criar envio) |
+| `outbound/delivered/shipment-delivered.html` | Pedido entregue (admin Marcar entregue) |
+| `outbound/canceled/shipment-canceled.html` | Envio cancelado (admin Cancelar envio) |
+| `outbound/identified/payment-identified.html` | Pagamento identificado (admin Capturar pagamento) |
+| `outbound/refunded/payment-refunded.html` | Reembolso realizado (admin Reembolso) |
+| `support/refund/support-refund.html` | Suporte — reembolso |
+| `support/delivery/support-delivery.html` | Suporte — entrega / atraso |
+| `support/payment/support-payment.html` | Suporte — pagamento |
 
 ## Sintaxe
 
 - `{{chave}}` — texto escapado (HTML-safe)
 - `{{{chave}}}` — HTML cru (ex.: lista de itens)
 
-Assuntos: `subjects.json` (mesmas chaves).
+Assuntos: constantes `*EmailTemplate.SUBJECT` no subpacote de cada tipo.
 
 ## Placeholders comuns
 

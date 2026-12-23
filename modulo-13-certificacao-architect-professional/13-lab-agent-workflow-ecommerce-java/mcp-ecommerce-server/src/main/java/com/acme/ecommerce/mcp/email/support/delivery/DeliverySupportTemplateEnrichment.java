@@ -1,0 +1,35 @@
+package com.acme.ecommerce.mcp.email.support.delivery;
+
+import com.acme.ecommerce.mcp.email.common.template.TemplateVars;
+import com.acme.ecommerce.mcp.email.support.shared.SupportEnrichmentContext;
+import com.acme.ecommerce.mcp.email.support.shared.SupportTemplateEnrichmentStrategy;
+import com.acme.ecommerce.mcp.email.support.shared.label.ShipmentStatusLabel;
+import org.springframework.stereotype.Component;
+
+@Component
+public class DeliverySupportTemplateEnrichment implements SupportTemplateEnrichmentStrategy {
+
+  private final OrderSummaryTableEnricher orderSummary;
+
+  public DeliverySupportTemplateEnrichment(OrderSummaryTableEnricher orderSummary) {
+    this.orderSummary = orderSummary;
+  }
+
+  @Override
+  public String templateId() {
+    return DeliveryEmailTemplate.ID;
+  }
+
+  @Override
+  public void enrich(SupportEnrichmentContext context) {
+    String rawShipment = context.order().shipment_status();
+    TemplateVars vars = context.vars();
+    vars.putIfBlank(DeliveryTemplateVar.SHIPMENT_STATUS, ShipmentStatusLabel.humanize(rawShipment));
+    vars.putIfBlank(DeliveryTemplateVar.SLA_DAYS, String.valueOf(context.deliverySlaDays()));
+    vars.putIfBlank(DeliveryTemplateVar.TRACKING_CODE, DeliveryCopy.TRACKING_UNAVAILABLE);
+    vars.putIfBlank(
+        DeliveryTemplateVar.ASSESSMENT,
+        DeliveryAssessmentMessage.forShipment(rawShipment, context.deliverySlaDays()));
+    orderSummary.apply(vars, context.order());
+  }
+}

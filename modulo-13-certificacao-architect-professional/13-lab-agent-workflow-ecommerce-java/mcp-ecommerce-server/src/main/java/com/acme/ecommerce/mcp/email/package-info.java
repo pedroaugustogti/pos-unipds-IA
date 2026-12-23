@@ -1,14 +1,11 @@
 /**
- * Envio de e-mail do MCP (templates lab, reply inbox, outbox local).
+ * Envio de e-mail do MCP, agrupado por classificação e por tipo de template.
  *
  * <ul>
- *   <li>{@code application} — caso de uso {@code send_email}
- *   <li>{@code domain} — modelos imutáveis do fluxo
- *   <li>{@code template} — render HTML/assunto
- *   <li>{@code inbound} — correlação com e-mails recebidos
- *   <li>{@code delivery} — outbox e MIME
- *   <li>{@code persistence} — JDBC (replies, idempotência)
- *   <li>{@code support} — constantes e utilitários
+ *   <li>{@code common} — pipeline compartilhado
+ *   <li>{@code outbound.<tipo>} — purchase, shipped, delivered, canceled, identified, refunded
+ *   <li>{@code support.<tipo>} — refund, delivery, payment
+ *   <li>{@code support.shared} — enrich/HTML comuns aos replies
  * </ul>
  */
 package com.acme.ecommerce.mcp.email;

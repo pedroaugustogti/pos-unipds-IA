@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.acme.ecommerce.mcp.EcommerceMcpApplication;
-import com.acme.ecommerce.mcp.email.config.EmailSendSettings;
+import com.acme.ecommerce.mcp.email.common.config.EmailSendSettings;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
