@@ -25,9 +25,9 @@
   <properties>
     <java.version>25</java.version>
     <!-- Spring AI 2.1 exige Framework 7; Boot 4.2 alinha JPA/Kafka (Boot 3.4 + FW 7 quebra HibernateJpaConfiguration). -->
-    <spring-boot.version>4.2.0</spring-boot.version>
-    <spring-ai.version>2.1.0</spring-ai.version>
-    <anthropic-java.version>3.5.0</anthropic-java.version>
+    <spring-boot.version>4.2.1</spring-boot.version>
+    <spring-ai.version>2.1.1</spring-ai.version>
+    <anthropic-java.version>3.18.0</anthropic-java.version>
     <jackson-annotations.version>2.21</jackson-annotations.version>
     <jackson3.version>3.1.8</jackson3.version>
     <acme.lab.inbox-pg.port>5440</acme.lab.inbox-pg.port>
