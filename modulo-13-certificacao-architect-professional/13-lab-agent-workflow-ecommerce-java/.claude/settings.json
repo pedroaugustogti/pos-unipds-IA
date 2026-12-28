@@ -1,0 +1,78 @@
+{
+  "model": "haiku",
+  "env": {
+    "ACME_LAB": "ecommerce-support-java"
+  },
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "disableBypassPermissionsMode": "disable",
+    "allow": [
+      "Read(**)",
+      "Grep(**)",
+      "Glob(**)",
+      "Bash(mvn-jdk25.cmd *)",
+      "Bash(mvn *)",
+      "Bash(java -jar app/target/*.jar --harness *)",
+      "Bash(java -jar app/target/*.jar --model-reliability *)",
+      "Bash(node .claude/hooks/*.mjs)",
+      "Agent(email-triage)",
+      "Agent(customer-lookup)",
+      "Agent(payment-check)",
+      "Skill(hitl-refund-gate)",
+      "Skill(compose-reply)",
+      "mcp__ecommerce__lookup_customer",
+      "mcp__ecommerce__lookup_order",
+      "mcp__ecommerce__verify_payment",
+      "mcp__ecommerce__extract_email",
+      "mcp__ecommerce__redact_pii",
+      "mcp__ecommerce__report_delivery_delay",
+      "mcp__ecommerce__report_product_issue"
+    ],
+    "ask": [
+      "mcp__ecommerce__process_refund",
+      "mcp__ecommerce__send_email",
+      "Bash(git push *)",
+      "Bash(git commit *)",
+      "Edit(.claude/settings.json)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./local/application-secrets.yml)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Edit(./local/application-secrets.yml)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(rm -rf *)",
+      "Bash(curl * | bash *)",
+      "Bash(curl * | sh *)",
+      "Bash(sudo *)",
+      "Edit(data/approvals/**)",
+      "Write(data/approvals/**)",
+      "Bash(*--refund-gate-approve*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/block_dangerous.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__ecommerce__process_refund",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre_refund_gate.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}
