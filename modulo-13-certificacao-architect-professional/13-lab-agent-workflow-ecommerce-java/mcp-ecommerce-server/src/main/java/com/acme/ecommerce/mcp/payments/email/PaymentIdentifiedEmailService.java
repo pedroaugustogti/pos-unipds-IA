@@ -1,13 +1,14 @@
 package com.acme.ecommerce.mcp.payments.email;
 
-import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateStrategy;
-import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
-import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateParams;
-import com.acme.ecommerce.mcp.email.typed.shared.TypedEmailTemplate;
-import com.acme.ecommerce.mcp.payments.dto.PaymentIdentifiedEmailParams;
 import java.util.List;
 import java.util.Map;
+
 import org.springframework.stereotype.Service;
+
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateParams;
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateStrategy;
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
+import com.acme.ecommerce.mcp.email.typed.shared.TypedEmailTemplate;
 
 /** Serviço do template PAYMENT_IDENTIFIED: compõe assunto, texto e HTML a partir dos parâmetros. */
 @Service
