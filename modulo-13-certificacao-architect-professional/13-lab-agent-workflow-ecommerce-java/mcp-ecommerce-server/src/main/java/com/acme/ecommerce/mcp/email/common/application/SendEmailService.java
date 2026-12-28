@@ -21,12 +21,16 @@ import com.acme.ecommerce.mcp.persistence.inbox.EmailSendIdempotencyRepository;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 @Service
 @LabSingletonBean
 public class SendEmailService {
+
+  private static final Logger log = LoggerFactory.getLogger(SendEmailService.class);
 
   private final EmailSendSettingsLoader emailSendSettings;
   private final TypedEmailTemplateRegistry templates;
@@ -54,7 +58,13 @@ public class SendEmailService {
   }
 
   public Map<String, Object> send(SendEmailCommand command) {
-    return execute(command).toMap();
+    Map<String, Object> result = execute(command).toMap();
+    log.info(
+        "send_email to={} template={} ok={}",
+        command.to(),
+        command.template(),
+        result.get("ok"));
+    return result;
   }
 
   SendEmailResult execute(SendEmailCommand command) {

@@ -152,16 +152,9 @@ public class EcommerceMcpTools {
       @McpToolParam(description = "Message-ID In-Reply-To", required = false) String in_reply_to,
       @McpToolParam(description = "Chave de idempotência", required = true)
           String idempotency_key) {
-    Map<String, Object> result =
-        sendEmailService.send(
-            new SendEmailCommand(
-                to, template, template_vars, subject, body, email_id, in_reply_to, idempotency_key));
-    log.info(
-        "send_email to={} template={} ok={}",
-        to,
-        template,
-        result.get("ok"));
-    return result;
+    return sendEmailService.send(
+        new SendEmailCommand(
+            to, template, template_vars, subject, body, email_id, in_reply_to, idempotency_key));
   }
 
   @McpTool(
