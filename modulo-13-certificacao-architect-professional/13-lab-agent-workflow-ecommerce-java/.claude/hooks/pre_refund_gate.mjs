@@ -17,12 +17,12 @@ import { block, projectRoot, readPayload, toolInputOf } from "./lib/hook-io.mjs"
 
 const GATE_TIMEOUT_MS = 60_000; // JVM + contexto Spring: mais lento que o gate TS
 
-/** Localiza o jar executável do módulo app (exclui o "original-*.jar" do repackage). */
+/** Localiza o jar executável do módulo app: o repackage gera "...-exec.jar" (o jar fino não roda com -jar). */
 function findAppJar(root) {
   if (process.env.ACME_LAB_APP_JAR) return process.env.ACME_LAB_APP_JAR;
   const dir = resolve(root, "app", "target");
   if (!existsSync(dir)) return null;
-  const jar = readdirSync(dir).find((f) => /^lab-agent-workflow-app-.*\.jar$/.test(f) && !f.startsWith("original-"));
+  const jar = readdirSync(dir).find((f) => /^lab-agent-workflow-app-.*-exec\.jar$/.test(f));
   return jar ? join(dir, jar) : null;
 }
 

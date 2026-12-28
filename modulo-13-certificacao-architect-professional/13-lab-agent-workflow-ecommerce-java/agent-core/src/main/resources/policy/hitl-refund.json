@@ -10,9 +10,13 @@
   "approval_binding": "sha256([order_id, amount_cents, reason_id, currency])",
   "approval_single_use": true,
   "approver_role": "finance_ops",
-  "approval_written_by": "human_cli_only: mcp/scripts/refund-gate.mjs approve",
+  "approval_written_by": "human_cli_only: app --refund-gate-approve (RefundGateCommand)",
   "gated_tool": "process_refund",
-  "enforced_in": ["mcp/src/domain/orders.mjs", "mcp/scripts/refund-gate.mjs", "sdk/src/hitl.ts"],
+  "enforced_in": [
+    "agent-core/src/main/java/com/acme/lab/hitl/RefundPolicyService.java",
+    "app/src/main/java/com/acme/lab/cli/RefundGateCommand.java",
+    ".claude/hooks/pre_refund_gate.mjs"
+  ],
   "never_gate_on": [
     "every_tool_call",
     "model_self_reported_confidence",
