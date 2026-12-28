@@ -4,8 +4,7 @@ import com.acme.ecommerce.mcp.delivery.dto.SupportDeliveryEmailParams;
 import com.acme.ecommerce.mcp.email.common.template.TemplateVar;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateStrategy;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
-import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateUtil;
-import com.acme.ecommerce.mcp.email.typed.shared.TypedEmailContent;
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateParams;
 import com.acme.ecommerce.mcp.email.typed.shared.TypedEmailTemplate;
 import java.util.List;
 import java.util.Map;
@@ -32,11 +31,12 @@ public class SupportDeliveryEmailService implements TypedEmailTemplate {
   }
 
   @Override
-  public TypedEmailContent compose(Map<String, ?> vars) {
-    SupportDeliveryEmailParams params = helper.populate(vars);
-    EmailTemplateStrategy strategy = helper.strategy(params);
-    String subject = EmailTemplateUtil.render(strategy.subjectTemplate(), params, false);
-    String html = helper.merge(params);
-    return new TypedEmailContent(subject, EmailTemplateUtil.toText(html), html);
+  public EmailTemplateStrategy strategy(Map<String, ?> vars) {
+    return helper.strategy(helper.populate(vars));
+  }
+
+  @Override
+  public String renderHtml(EmailTemplateParams params) {
+    return helper.merge(params);
   }
 }

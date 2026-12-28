@@ -1,5 +1,6 @@
 package com.acme.ecommerce.mcp.purchase.email;
 
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateParams;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateLoader;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateUtil;
@@ -29,7 +30,7 @@ public class PurchaseConfirmationEmailHelper {
     return new PurchaseConfirmationEmailStrategy(params);
   }
 
-  public String merge(PurchaseConfirmationEmailParams params) {
+  public String merge(EmailTemplateParams params) {
     String template = EmailTemplateLoader.load(EmailTemplateType.PURCHASE_CONFIRMATION);
     return EmailTemplateUtil.render(template, params, true);
   }

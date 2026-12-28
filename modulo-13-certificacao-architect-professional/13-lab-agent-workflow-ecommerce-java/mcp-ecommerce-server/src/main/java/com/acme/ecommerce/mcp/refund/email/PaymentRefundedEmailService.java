@@ -2,8 +2,7 @@ package com.acme.ecommerce.mcp.refund.email;
 
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateStrategy;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
-import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateUtil;
-import com.acme.ecommerce.mcp.email.typed.shared.TypedEmailContent;
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateParams;
 import com.acme.ecommerce.mcp.email.typed.shared.TypedEmailTemplate;
 import com.acme.ecommerce.mcp.refund.dto.PaymentRefundedEmailParams;
 import java.util.List;
@@ -31,11 +30,12 @@ public class PaymentRefundedEmailService implements TypedEmailTemplate {
   }
 
   @Override
-  public TypedEmailContent compose(Map<String, ?> vars) {
-    PaymentRefundedEmailParams params = helper.populate(vars);
-    EmailTemplateStrategy strategy = helper.strategy(params);
-    String subject = EmailTemplateUtil.render(strategy.subjectTemplate(), params, false);
-    String html = helper.merge(params);
-    return new TypedEmailContent(subject, EmailTemplateUtil.toText(html), html);
+  public EmailTemplateStrategy strategy(Map<String, ?> vars) {
+    return helper.strategy(helper.populate(vars));
+  }
+
+  @Override
+  public String renderHtml(EmailTemplateParams params) {
+    return helper.merge(params);
   }
 }

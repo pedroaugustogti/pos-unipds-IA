@@ -13,8 +13,13 @@ import com.acme.ecommerce.mcp.email.common.delivery.ReplyMimeHeadersBuilder;
 import com.acme.ecommerce.mcp.email.common.domain.ResolvedEmailContent;
 import com.acme.ecommerce.mcp.email.support.domain.SupportReplyContext;
 import com.acme.ecommerce.mcp.email.support.inbound.SupportReplyCorrelator;
+import com.acme.ecommerce.mcp.email.common.template.TemplateVars;
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateParams;
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateStrategy;
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateUtil;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTransportConnection;
-import com.acme.ecommerce.mcp.email.typed.shared.TypedEmailTemplateRegistry.ResolveOutcome;
+import com.acme.ecommerce.mcp.email.typed.shared.TypedEmailTemplate;
 import com.acme.ecommerce.mcp.email.typed.shared.TypedEmailTemplateRegistry;
 import com.acme.ecommerce.mcp.persistence.inbox.EmailReplyRepository;
 import com.acme.ecommerce.mcp.persistence.inbox.EmailSendIdempotencyRepository;
@@ -75,17 +80,13 @@ public class SendEmailService {
     }
   }
 
-  private SendEmailResult executeInternal(SendEmailCommand command) {
+  private SendEmailResult executeInternal(SendEmailCommand command) throws Exception {
     Optional<SendEmailResult> validation = validatePrerequisites(command);
     if (validation.isPresent()) {
       return validation.get();
     }
 
-    ResolveOutcome contentOutcome = templates.resolve(command);
-    if (contentOutcome instanceof ResolveOutcome.Rejected rejected) {
-      return SendEmailResult.failure(rejected.message());
-    }
-    ResolvedEmailContent content = ((ResolveOutcome.Resolved) contentOutcome).content();
+    ResolvedEmailContent content = resolveContent(command);
 
     DeliveryPlan plan = buildDeliveryPlan(command, content);
     if (plan.error().isPresent()) {
@@ -107,6 +108,44 @@ public class SendEmailService {
       return SendEmailResult.success(cached.get().withReplay(idempotencyKey));
     }
     return dispatch(plan, content.template(), idempotencyKey);
+  }
+
+  /**
+   * Identifica o template pelo enum, monta a Strategy com os parâmetros da tool e devolve o HTML
+   * já com os {{param}} substituídos. Rejeições viram IllegalArgumentException (vira falha no execute).
+   */
+  private ResolvedEmailContent resolveContent(SendEmailCommand command) throws Exception {
+    String requested = StringUtils.hasText(command.template()) ? command.template().trim() : null;
+    if (requested == null) {
+      if (command.subject() == null || command.body() == null) {
+        throw new IllegalArgumentException("subject e body são obrigatórios sem template");
+      }
+      return ResolvedEmailContent.plain(null, command.subject(), command.body());
+    }
+
+    EmailTemplateType type =
+        EmailTemplateType.fromTemplateId(requested)
+            .orElseThrow(() -> new IllegalArgumentException("template inválido: " + requested));
+    TypedEmailTemplate service = templates.service(type);
+    TemplateVars vars = templates.prepareVars(type, command.templateVarsJson(), command.to());
+    List<String> missing = service.requiredVars().stream().filter(vars::isBlankKey).toList();
+    if (!missing.isEmpty()) {
+      throw new IllegalArgumentException(
+          "template " + type.templateId() + " exige template_vars: " + missing);
+    }
+
+    EmailTemplateStrategy strategy = service.strategy(vars.toMap());
+    EmailTemplateParams params = strategy.getParams();
+    String subject =
+        command.subject() != null
+            ? command.subject()
+            : EmailTemplateUtil.render(strategy.subjectTemplate(), params, false);
+    if (command.body() != null) {
+      return ResolvedEmailContent.withHtml(type.templateId(), subject, command.body(), null);
+    }
+    String html = service.renderHtml(params);
+    return ResolvedEmailContent.withHtml(
+        type.templateId(), subject, EmailTemplateUtil.toText(html), html);
   }
 
   private Optional<SendEmailResult> validatePrerequisites(SendEmailCommand command) {

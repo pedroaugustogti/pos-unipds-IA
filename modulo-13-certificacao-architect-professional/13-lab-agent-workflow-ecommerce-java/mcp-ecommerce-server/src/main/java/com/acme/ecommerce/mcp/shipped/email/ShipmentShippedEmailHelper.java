@@ -1,5 +1,6 @@
 package com.acme.ecommerce.mcp.shipped.email;
 
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateParams;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateLoader;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateUtil;
@@ -28,7 +29,7 @@ public class ShipmentShippedEmailHelper {
     return new ShipmentShippedEmailStrategy(params);
   }
 
-  public String merge(ShipmentShippedEmailParams params) {
+  public String merge(EmailTemplateParams params) {
     String template = EmailTemplateLoader.load(EmailTemplateType.SHIPMENT_SHIPPED);
     return EmailTemplateUtil.render(template, params, true);
   }

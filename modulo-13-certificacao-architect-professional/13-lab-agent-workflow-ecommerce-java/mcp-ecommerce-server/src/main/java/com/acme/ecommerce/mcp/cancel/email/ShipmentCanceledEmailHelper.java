@@ -1,5 +1,6 @@
 package com.acme.ecommerce.mcp.cancel.email;
 
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateParams;
 import com.acme.ecommerce.mcp.cancel.dto.ShipmentCanceledEmailParams;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateLoader;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
@@ -29,7 +30,7 @@ public class ShipmentCanceledEmailHelper {
     return new ShipmentCanceledEmailStrategy(params);
   }
 
-  public String merge(ShipmentCanceledEmailParams params) {
+  public String merge(EmailTemplateParams params) {
     String template = EmailTemplateLoader.load(EmailTemplateType.SHIPMENT_CANCELED);
     return EmailTemplateUtil.render(template, params, true);
   }

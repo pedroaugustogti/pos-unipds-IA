@@ -1,5 +1,6 @@
 package com.acme.ecommerce.mcp.refund.email;
 
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateParams;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateLoader;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateUtil;
@@ -29,7 +30,7 @@ public class SupportRefundEmailHelper {
     return new SupportRefundEmailStrategy(params);
   }
 
-  public String merge(SupportRefundEmailParams params) {
+  public String merge(EmailTemplateParams params) {
     String template = EmailTemplateLoader.load(EmailTemplateType.SUPPORT_REFUND);
     return EmailTemplateUtil.render(template, params, true);
   }

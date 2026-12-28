@@ -1,5 +1,6 @@
 package com.acme.ecommerce.mcp.payments.email;
 
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateParams;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateLoader;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateUtil;
@@ -30,7 +31,7 @@ public class PaymentIdentifiedEmailHelper {
     return new PaymentIdentifiedEmailStrategy(params);
   }
 
-  public String merge(PaymentIdentifiedEmailParams params) {
+  public String merge(EmailTemplateParams params) {
     String template = EmailTemplateLoader.load(EmailTemplateType.PAYMENT_IDENTIFIED);
     return EmailTemplateUtil.render(template, params, true);
   }
