@@ -1,7 +1,7 @@
 package com.acme.ecommerce.mcp.email.support.refund;
 
-import com.acme.ecommerce.mcp.domain.OrderToolViews.OrderDetail;
-import com.acme.ecommerce.mcp.domain.OrderToolViews.PaymentTransaction;
+import com.acme.ecommerce.mcp.purchase.dto.OrderToolViews.OrderDetail;
+import com.acme.ecommerce.mcp.purchase.dto.OrderToolViews.PaymentTransaction;
 import java.util.List;
 import org.springframework.stereotype.Component;
 

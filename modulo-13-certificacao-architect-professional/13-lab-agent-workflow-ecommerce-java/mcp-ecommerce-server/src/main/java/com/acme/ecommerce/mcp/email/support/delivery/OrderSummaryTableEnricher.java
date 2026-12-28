@@ -1,11 +1,11 @@
 package com.acme.ecommerce.mcp.email.support.delivery;
 
-import com.acme.ecommerce.mcp.domain.OrderToolViews.OrderDetail;
 import com.acme.ecommerce.mcp.email.common.template.TemplateVars;
 import com.acme.ecommerce.mcp.email.support.shared.format.OrderMoneyFormat;
 import com.acme.ecommerce.mcp.email.support.shared.html.OrderItemsTableHtmlBuilder;
 import com.acme.ecommerce.mcp.email.support.shared.label.OrderStatusLabel;
 import com.acme.ecommerce.mcp.email.support.shared.label.PaymentStatusLabel;
+import com.acme.ecommerce.mcp.purchase.dto.OrderToolViews.OrderDetail;
 import org.springframework.stereotype.Component;
 
 @Component

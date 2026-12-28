@@ -19,7 +19,7 @@ Pastas por tipo: `templates/email/html/outbound/<tipo>/` e `templates/email/html
 - `{{chave}}` — texto escapado (HTML-safe)
 - `{{{chave}}}` — HTML cru (ex.: lista de itens)
 
-Assuntos: constantes `*EmailTemplate.SUBJECT` no subpacote de cada tipo.
+Assuntos: `subjectTemplate()` da `<Tipo>EmailStrategy` de cada tipo (pacote `<subgrupo>.email`).
 
 ## Placeholders comuns
 

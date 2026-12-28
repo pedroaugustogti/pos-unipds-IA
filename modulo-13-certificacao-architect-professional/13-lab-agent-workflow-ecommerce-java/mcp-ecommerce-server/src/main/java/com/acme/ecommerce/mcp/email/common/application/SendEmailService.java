@@ -1,9 +1,11 @@
 package com.acme.ecommerce.mcp.email.common.application;
 
 import com.acme.ecommerce.mcp.config.LabSingletonBean;
+import com.acme.ecommerce.mcp.email.common.EmailSendConstants;
+import com.acme.ecommerce.mcp.email.common.SendIdempotencyKeyFactory.SendEnvelope;
+import com.acme.ecommerce.mcp.email.common.SendIdempotencyKeyFactory;
 import com.acme.ecommerce.mcp.email.common.config.EmailSendSettings;
 import com.acme.ecommerce.mcp.email.common.config.EmailSendSettingsLoader;
-import com.acme.ecommerce.mcp.email.common.delivery.EmailDeliveryGateway;
 import com.acme.ecommerce.mcp.email.common.delivery.EmailDeliveryRequest;
 import com.acme.ecommerce.mcp.email.common.delivery.EmailDeliveryResult;
 import com.acme.ecommerce.mcp.email.common.delivery.MimeHeaders;
@@ -11,13 +13,11 @@ import com.acme.ecommerce.mcp.email.common.delivery.ReplyMimeHeadersBuilder;
 import com.acme.ecommerce.mcp.email.common.domain.ResolvedEmailContent;
 import com.acme.ecommerce.mcp.email.support.domain.SupportReplyContext;
 import com.acme.ecommerce.mcp.email.support.inbound.SupportReplyCorrelator;
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTransportConnection;
+import com.acme.ecommerce.mcp.email.typed.shared.TypedEmailTemplateRegistry.ResolveOutcome;
+import com.acme.ecommerce.mcp.email.typed.shared.TypedEmailTemplateRegistry;
 import com.acme.ecommerce.mcp.persistence.inbox.EmailReplyRepository;
 import com.acme.ecommerce.mcp.persistence.inbox.EmailSendIdempotencyRepository;
-import com.acme.ecommerce.mcp.email.common.EmailSendConstants;
-import com.acme.ecommerce.mcp.email.common.SendIdempotencyKeyFactory;
-import com.acme.ecommerce.mcp.email.common.SendIdempotencyKeyFactory.SendEnvelope;
-import com.acme.ecommerce.mcp.email.common.template.EmailContentResolver;
-import com.acme.ecommerce.mcp.email.common.template.EmailContentResolver.ResolveOutcome;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -29,25 +29,25 @@ import org.springframework.util.StringUtils;
 public class SendEmailService {
 
   private final EmailSendSettingsLoader emailSendSettings;
-  private final EmailContentResolver contentResolver;
+  private final TypedEmailTemplateRegistry templates;
   private final SupportReplyCorrelator supportReplyCorrelator;
-  private final EmailDeliveryGateway deliveryGateway;
+  private final EmailTransportConnection transport;
   private final EmailSendIdempotencyRepository idempotencyStore;
   private final ReplyMimeHeadersBuilder mimeHeadersBuilder;
   private final EmailReplyRepository emailReplyWriter;
 
   public SendEmailService(
       EmailSendSettingsLoader emailSendSettings,
-      EmailContentResolver contentResolver,
+      TypedEmailTemplateRegistry templates,
       SupportReplyCorrelator supportReplyCorrelator,
-      EmailDeliveryGateway deliveryGateway,
+      EmailTransportConnection transport,
       EmailSendIdempotencyRepository idempotencyStore,
       ReplyMimeHeadersBuilder mimeHeadersBuilder,
       EmailReplyRepository emailReplyWriter) {
     this.emailSendSettings = emailSendSettings;
-    this.contentResolver = contentResolver;
+    this.templates = templates;
     this.supportReplyCorrelator = supportReplyCorrelator;
-    this.deliveryGateway = deliveryGateway;
+    this.transport = transport;
     this.idempotencyStore = idempotencyStore;
     this.mimeHeadersBuilder = mimeHeadersBuilder;
     this.emailReplyWriter = emailReplyWriter;
@@ -71,7 +71,7 @@ public class SendEmailService {
       return validation.get();
     }
 
-    ResolveOutcome contentOutcome = contentResolver.resolve(command);
+    ResolveOutcome contentOutcome = templates.resolve(command);
     if (contentOutcome instanceof ResolveOutcome.Rejected rejected) {
       return SendEmailResult.failure(rejected.message());
     }
@@ -154,7 +154,7 @@ public class SendEmailService {
 
     try {
       EmailDeliveryResult delivery =
-          deliveryGateway.deliver(
+          transport.deliver(
               new EmailDeliveryRequest(
                   plan.to(), plan.subject(), plan.body(), plan.html(), headers));
 

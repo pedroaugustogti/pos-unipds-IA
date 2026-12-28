@@ -3,7 +3,6 @@ package com.acme.ecommerce.mcp.tools;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.acme.ecommerce.mcp.EcommerceMcpApplication;
 import com.acme.ecommerce.mcp.email.common.config.EmailSendSettings;
 import java.util.Map;

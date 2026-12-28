@@ -1,23 +1,23 @@
 package com.acme.ecommerce.mcp.email.support.payment;
 
-import com.acme.ecommerce.mcp.domain.EvershopOrderService;
-import com.acme.ecommerce.mcp.domain.EvershopOrderService.ToolFailure;
-import com.acme.ecommerce.mcp.domain.OrderToolViews.OrderDetail;
-import com.acme.ecommerce.mcp.domain.OrderToolViews.PaymentVerification;
+import com.acme.ecommerce.mcp.email.common.format.TemplateText;
 import com.acme.ecommerce.mcp.email.support.shared.SupportEnrichmentContext;
 import com.acme.ecommerce.mcp.email.support.shared.format.OrderMoneyFormat;
-import com.acme.ecommerce.mcp.email.common.format.TemplateText;
 import com.acme.ecommerce.mcp.email.support.shared.label.PaymentStatusLabel;
+import com.acme.ecommerce.mcp.payments.service.PaymentVerificationService;
+import com.acme.ecommerce.mcp.purchase.dto.OrderToolViews.OrderDetail;
+import com.acme.ecommerce.mcp.purchase.dto.OrderToolViews.PaymentVerification;
+import com.acme.ecommerce.mcp.support.ToolFailure;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 @Component
 public class PaymentSnapshotResolver {
 
-  private final EvershopOrderService orders;
+  private final PaymentVerificationService payments;
 
-  public PaymentSnapshotResolver(EvershopOrderService orders) {
-    this.orders = orders;
+  public PaymentSnapshotResolver(PaymentVerificationService payments) {
+    this.payments = payments;
   }
 
   public record Snapshot(
@@ -33,7 +33,7 @@ public class PaymentSnapshotResolver {
     }
     try {
       PaymentVerification payment =
-          orders.verifyPaymentView(ctx.orderRef(), ctx.claimantEmail());
+          payments.verifyPaymentView(ctx.orderRef(), ctx.claimantEmail());
       return Optional.of(
           new Snapshot(
               PaymentStatusLabel.humanize(payment.status()),

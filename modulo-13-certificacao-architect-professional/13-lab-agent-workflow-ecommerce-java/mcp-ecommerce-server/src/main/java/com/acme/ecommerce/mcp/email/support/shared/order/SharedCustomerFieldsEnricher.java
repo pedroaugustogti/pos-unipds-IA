@@ -1,9 +1,9 @@
 package com.acme.ecommerce.mcp.email.support.shared.order;
 
-import com.acme.ecommerce.mcp.domain.OrderToolViews.OrderDetail;
 import com.acme.ecommerce.mcp.email.common.template.TemplateVar;
 import com.acme.ecommerce.mcp.email.common.template.TemplateVars;
 import com.acme.ecommerce.mcp.email.support.shared.format.TemplateVarsMutator;
+import com.acme.ecommerce.mcp.purchase.dto.OrderToolViews.OrderDetail;
 import org.springframework.stereotype.Component;
 
 @Component

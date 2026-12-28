@@ -3,6 +3,7 @@ package com.acme.ecommerce.mcp.config;
 import com.acme.ecommerce.mcp.persistence.inbox.entity.EmailReplyEntity;
 import com.acme.ecommerce.mcp.persistence.inbox.entity.EmailSendIdempotencyEntity;
 import com.acme.ecommerce.mcp.persistence.inbox.entity.InboundEmailEntity;
+import com.acme.ecommerce.mcp.persistence.jpa.InboxJpaStore;
 import jakarta.persistence.EntityManagerFactory;
 import java.util.LinkedHashMap;
 import java.util.Map;

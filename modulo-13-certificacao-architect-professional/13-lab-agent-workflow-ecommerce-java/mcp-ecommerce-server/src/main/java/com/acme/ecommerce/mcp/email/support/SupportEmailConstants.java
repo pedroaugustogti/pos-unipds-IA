@@ -1,6 +1,6 @@
 package com.acme.ecommerce.mcp.email.support;
 
-import com.acme.ecommerce.mcp.email.common.template.EmailTemplateCatalog;
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
 import java.util.Set;
 
 /** Constantes só do reply de suporte (threading MIME). */
@@ -13,7 +13,7 @@ public final class SupportEmailConstants {
   public static final String SYNTHETIC_MESSAGE_ID_DOMAIN = "@lab.inbound>";
   public static final String SYNTHETIC_MESSAGE_ID_PREFIX = "<";
 
-  public static final Set<String> SUPPORT_REPLY_TEMPLATES = EmailTemplateCatalog.supportReplyIds();
+  public static final Set<String> SUPPORT_REPLY_TEMPLATES = EmailTemplateType.supportReplyIds();
 
   private SupportEmailConstants() {}
 }

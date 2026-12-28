@@ -1,10 +1,13 @@
 package com.acme.ecommerce.mcp.tools;
 
-import com.acme.ecommerce.mcp.domain.EvershopOrderService;
-import com.acme.ecommerce.mcp.domain.EvershopOrderService.ToolFailure;
+import com.acme.ecommerce.mcp.delivery.service.DeliveryReportService;
 import com.acme.ecommerce.mcp.email.common.application.SendEmailCommand;
 import com.acme.ecommerce.mcp.email.common.application.SendEmailService;
+import com.acme.ecommerce.mcp.payments.service.PaymentVerificationService;
+import com.acme.ecommerce.mcp.purchase.service.PurchaseOrderService;
+import com.acme.ecommerce.mcp.refund.service.RefundService;
 import com.acme.ecommerce.mcp.support.PiiUtils;
+import com.acme.ecommerce.mcp.support.ToolFailure;
 import java.util.HashMap;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -19,11 +22,22 @@ public class EcommerceMcpTools {
 
   private static final Logger log = LoggerFactory.getLogger(EcommerceMcpTools.class);
 
-  private final EvershopOrderService orders;
+  private final PurchaseOrderService purchase;
+  private final PaymentVerificationService payments;
+  private final RefundService refunds;
+  private final DeliveryReportService delivery;
   private final SendEmailService sendEmailService;
 
-  public EcommerceMcpTools(EvershopOrderService orders, SendEmailService sendEmailService) {
-    this.orders = orders;
+  public EcommerceMcpTools(
+      PurchaseOrderService purchase,
+      PaymentVerificationService payments,
+      RefundService refunds,
+      DeliveryReportService delivery,
+      SendEmailService sendEmailService) {
+    this.purchase = purchase;
+    this.payments = payments;
+    this.refunds = refunds;
+    this.delivery = delivery;
     this.sendEmailService = sendEmailService;
   }
 
@@ -35,7 +49,7 @@ public class EcommerceMcpTools {
       @McpToolParam(description = "E-mail do solicitante (From do ticket)", required = true)
           String claimant_email,
       @McpToolParam(description = "ID do cliente no evershop", required = true) String customer_id) {
-    return orders.lookupCustomer(claimant_email, customer_id);
+    return purchase.lookupCustomer(claimant_email, customer_id);
   }
 
   @McpTool(
@@ -45,7 +59,7 @@ public class EcommerceMcpTools {
       @McpToolParam(description = "Número/ID do pedido", required = true) String order_id,
       @McpToolParam(description = "E-mail do solicitante (From)", required = true)
           String claimant_email) {
-    return orders.lookupOrder(order_id, claimant_email);
+    return purchase.lookupOrder(order_id, claimant_email);
   }
 
   @McpTool(
@@ -56,7 +70,7 @@ public class EcommerceMcpTools {
       @McpToolParam(description = "Número/ID do pedido", required = true) String order_id,
       @McpToolParam(description = "E-mail do solicitante (From)", required = true)
           String claimant_email) {
-    return orders.verifyPayment(order_id, claimant_email);
+    return payments.verifyPayment(order_id, claimant_email);
   }
 
   @McpTool(
@@ -73,7 +87,7 @@ public class EcommerceMcpTools {
           String reason_id,
       @McpToolParam(description = "Chave de idempotência", required = true)
           String idempotency_key) {
-    return orders.processRefund(
+    return refunds.processRefund(
         order_id, claimant_email, amount_cents, currency, reason_id, idempotency_key);
   }
 
@@ -101,14 +115,7 @@ public class EcommerceMcpTools {
       @McpToolParam(description = "E-mail do solicitante (From)", required = true)
           String claimant_email,
       @McpToolParam(description = "Observações", required = false) String notes) {
-    Map<String, Object> out = new HashMap<>();
-    out.put("ok", true);
-    out.put("order_id", order_id);
-    out.put("case_id", "LAB-DELAY-" + order_id);
-    out.put("status", "recorded");
-    out.put("notes", notes != null ? notes : "");
-    log.info("report_delivery_delay order_id={}", order_id);
-    return out;
+    return delivery.recordDelay(order_id, claimant_email, notes);
   }
 
   @McpTool(

@@ -1,6 +1,6 @@
 package com.acme.ecommerce.mcp.email.support.shared.order;
 
-import com.acme.ecommerce.mcp.domain.OrderToolViews.OrderDetail;
+import com.acme.ecommerce.mcp.purchase.dto.OrderToolViews.OrderDetail;
 import com.acme.ecommerce.mcp.support.OrderOwnership;
 import org.springframework.stereotype.Component;
 

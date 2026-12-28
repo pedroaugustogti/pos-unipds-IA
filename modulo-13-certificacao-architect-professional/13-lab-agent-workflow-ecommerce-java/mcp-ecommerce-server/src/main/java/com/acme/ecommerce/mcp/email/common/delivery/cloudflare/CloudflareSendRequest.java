@@ -1,7 +1,7 @@
 package com.acme.ecommerce.mcp.email.common.delivery.cloudflare;
 
-import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record CloudflareSendRequest(

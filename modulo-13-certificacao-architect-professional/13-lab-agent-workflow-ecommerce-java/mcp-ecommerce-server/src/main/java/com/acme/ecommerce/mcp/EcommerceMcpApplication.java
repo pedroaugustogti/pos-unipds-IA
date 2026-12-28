@@ -9,7 +9,11 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 @SpringBootApplication
 @EnableConfigurationProperties(AcmeMcpProperties.class)
-@EntityScan(basePackages = "com.acme.ecommerce.mcp.persistence.evershop.entity")
+@EntityScan(
+    basePackages = {
+      "com.acme.ecommerce.mcp.purchase.entity",
+      "com.acme.ecommerce.mcp.payments.entity"
+    })
 @EnableTransactionManagement
 public class EcommerceMcpApplication {
 

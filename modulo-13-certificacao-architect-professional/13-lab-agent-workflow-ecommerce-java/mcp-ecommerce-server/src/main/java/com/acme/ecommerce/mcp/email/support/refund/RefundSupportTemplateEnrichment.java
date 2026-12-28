@@ -1,12 +1,13 @@
 package com.acme.ecommerce.mcp.email.support.refund;
 
-import com.acme.ecommerce.mcp.domain.OrderToolViews.OrderDetail;
 import com.acme.ecommerce.mcp.email.common.template.TemplateVar;
 import com.acme.ecommerce.mcp.email.common.template.TemplateVars;
 import com.acme.ecommerce.mcp.email.support.shared.SupportEnrichmentContext;
 import com.acme.ecommerce.mcp.email.support.shared.SupportTemplateEnrichmentStrategy;
 import com.acme.ecommerce.mcp.email.support.shared.format.OrderMoneyFormat;
 import com.acme.ecommerce.mcp.email.support.shared.html.OrderContextMessageBuilder;
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
+import com.acme.ecommerce.mcp.purchase.dto.OrderToolViews.OrderDetail;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -23,7 +24,7 @@ public class RefundSupportTemplateEnrichment implements SupportTemplateEnrichmen
 
   @Override
   public String templateId() {
-    return RefundEmailTemplate.ID;
+    return EmailTemplateType.SUPPORT_REFUND.templateId();
   }
 
   @Override

@@ -6,6 +6,7 @@ import com.acme.ecommerce.mcp.email.support.payment.PaymentSnapshotResolver.Snap
 import com.acme.ecommerce.mcp.email.support.shared.SupportEnrichmentContext;
 import com.acme.ecommerce.mcp.email.support.shared.SupportTemplateEnrichmentStrategy;
 import com.acme.ecommerce.mcp.email.support.shared.html.OrderContextMessageBuilder;
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -22,7 +23,7 @@ public class PaymentSupportTemplateEnrichment implements SupportTemplateEnrichme
 
   @Override
   public String templateId() {
-    return PaymentEmailTemplate.ID;
+    return EmailTemplateType.SUPPORT_PAYMENT.templateId();
   }
 
   @Override

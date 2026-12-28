@@ -4,12 +4,12 @@ import com.acme.ecommerce.mcp.config.LabSingletonBean;
 import com.acme.ecommerce.mcp.email.common.application.SendEmailPayload;
 import com.acme.ecommerce.mcp.persistence.inbox.entity.EmailSendIdempotencyEntity;
 import com.acme.ecommerce.mcp.persistence.jpa.InboxJpaStore;
-import tools.jackson.core.type.TypeReference;
 import jakarta.persistence.TypedQuery;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 @Repository

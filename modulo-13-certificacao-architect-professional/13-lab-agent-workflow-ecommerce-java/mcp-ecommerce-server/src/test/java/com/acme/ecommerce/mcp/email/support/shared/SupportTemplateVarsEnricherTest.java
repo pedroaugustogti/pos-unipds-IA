@@ -5,19 +5,12 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-
 import com.acme.ecommerce.mcp.config.AcmeMcpProperties;
-import com.acme.ecommerce.mcp.domain.EvershopOrderService;
-import com.acme.ecommerce.mcp.domain.OrderToolViews.OrderDetail;
-import com.acme.ecommerce.mcp.domain.OrderToolViews.OrderLineItem;
-import com.acme.ecommerce.mcp.domain.OrderToolViews.PaymentVerification;
 import com.acme.ecommerce.mcp.email.common.template.TemplateVar;
 import com.acme.ecommerce.mcp.email.support.delivery.DeliveryCopy;
-import com.acme.ecommerce.mcp.email.support.delivery.DeliveryEmailTemplate;
 import com.acme.ecommerce.mcp.email.support.delivery.DeliverySupportTemplateEnrichment;
 import com.acme.ecommerce.mcp.email.support.delivery.DeliveryTemplateVar;
 import com.acme.ecommerce.mcp.email.support.delivery.OrderSummaryTableEnricher;
-import com.acme.ecommerce.mcp.email.support.payment.PaymentEmailTemplate;
 import com.acme.ecommerce.mcp.email.support.payment.PaymentSnapshotResolver;
 import com.acme.ecommerce.mcp.email.support.payment.PaymentSupportTemplateEnrichment;
 import com.acme.ecommerce.mcp.email.support.payment.PaymentTemplateVar;
@@ -27,6 +20,12 @@ import com.acme.ecommerce.mcp.email.support.shared.html.OrderContextMessageBuild
 import com.acme.ecommerce.mcp.email.support.shared.html.OrderItemsTableHtmlBuilder;
 import com.acme.ecommerce.mcp.email.support.shared.order.OrderOwnershipGate;
 import com.acme.ecommerce.mcp.email.support.shared.order.SharedCustomerFieldsEnricher;
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
+import com.acme.ecommerce.mcp.payments.service.PaymentVerificationService;
+import com.acme.ecommerce.mcp.purchase.dto.OrderToolViews.OrderDetail;
+import com.acme.ecommerce.mcp.purchase.dto.OrderToolViews.OrderLineItem;
+import com.acme.ecommerce.mcp.purchase.dto.OrderToolViews.PaymentVerification;
+import com.acme.ecommerce.mcp.purchase.service.PurchaseOrderService;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,7 +40,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class SupportTemplateVarsEnricherTest {
 
-  @Mock private EvershopOrderService orders;
+  @Mock private PurchaseOrderService orders;
+  @Mock private PaymentVerificationService payments;
   @Mock private AcmeMcpProperties properties;
 
   private SupportTemplateVarsEnricher enricher;
@@ -59,7 +59,7 @@ class SupportTemplateVarsEnricherTest {
             List.of(
                 new DeliverySupportTemplateEnrichment(new OrderSummaryTableEnricher(itemsTable)),
                 new PaymentSupportTemplateEnrichment(
-                    new PaymentSnapshotResolver(orders), contextMessage),
+                    new PaymentSnapshotResolver(payments), contextMessage),
                 new RefundSupportTemplateEnrichment(
                     new RefundTransactionTotals(), contextMessage)));
   }
@@ -74,7 +74,7 @@ class SupportTemplateVarsEnricherTest {
     in.put(TemplateVar.ORDER_NUMBER.key(), "10001");
 
     Map<String, Object> out =
-        enricher.enrich(DeliveryEmailTemplate.ID, in, "cliente@example.com");
+        enricher.enrich(EmailTemplateType.SUPPORT_DELIVERY.templateId(), in, "cliente@example.com");
 
     assertThat(out.get(TemplateVar.CUSTOMER_NAME.key())).isEqualTo("Maria");
     assertThat(out.get(DeliveryTemplateVar.SHIPMENT_STATUS)).isEqualTo("Aguardando despacho");
@@ -99,7 +99,7 @@ class SupportTemplateVarsEnricherTest {
     in.put(TemplateVar.CASE_ID.key(), "c");
 
     Map<String, Object> out =
-        enricher.enrich(DeliveryEmailTemplate.ID, in, "cliente@example.com");
+        enricher.enrich(EmailTemplateType.SUPPORT_DELIVERY.templateId(), in, "cliente@example.com");
 
     assertThat(out.get(DeliveryTemplateVar.ORDER_STATUS)).isEqualTo("Novo (recebido)");
   }
@@ -113,7 +113,7 @@ class SupportTemplateVarsEnricherTest {
     in.put(TemplateVar.CASE_ID.key(), "x");
 
     Map<String, Object> out =
-        enricher.enrich(DeliveryEmailTemplate.ID, in, "outro@example.com");
+        enricher.enrich(EmailTemplateType.SUPPORT_DELIVERY.templateId(), in, "outro@example.com");
 
     assertThat(out.get(TemplateVar.CUSTOMER_NAME.key())).isNull();
     assertThat(out.get(DeliveryTemplateVar.SHIPMENT_STATUS)).isNull();
@@ -122,7 +122,7 @@ class SupportTemplateVarsEnricherTest {
   @Test
   void fillsPaymentFromVerifyPayment() {
     when(orders.findOrderDetail("10001")).thenReturn(Optional.of(sampleOrder("pending")));
-    when(orders.verifyPaymentView(eq("10001"), anyString()))
+    when(payments.verifyPaymentView(eq("10001"), anyString()))
         .thenReturn(
             new PaymentVerification(
                 "pay-1",
@@ -142,7 +142,7 @@ class SupportTemplateVarsEnricherTest {
     in.put(TemplateVar.CASE_ID.key(), "c");
 
     Map<String, Object> out =
-        enricher.enrich(PaymentEmailTemplate.ID, in, "cliente@example.com");
+        enricher.enrich(EmailTemplateType.SUPPORT_PAYMENT.templateId(), in, "cliente@example.com");
 
     assertThat(out.get(PaymentTemplateVar.PAYMENT_STATUS)).isEqualTo("Pago / capturado");
     assertThat(out.get(PaymentTemplateVar.PAYMENT_AMOUNT)).asString().contains("150");

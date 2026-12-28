@@ -1,12 +1,12 @@
 package com.acme.ecommerce.mcp.email.support.shared;
 
 import com.acme.ecommerce.mcp.config.AcmeMcpProperties;
-import com.acme.ecommerce.mcp.domain.EvershopOrderService;
-import com.acme.ecommerce.mcp.email.common.template.EmailTemplateCatalog;
 import com.acme.ecommerce.mcp.email.common.template.TemplateVar;
 import com.acme.ecommerce.mcp.email.common.template.TemplateVars;
 import com.acme.ecommerce.mcp.email.support.shared.order.OrderOwnershipGate;
 import com.acme.ecommerce.mcp.email.support.shared.order.SharedCustomerFieldsEnricher;
+import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
+import com.acme.ecommerce.mcp.purchase.service.PurchaseOrderService;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -18,14 +18,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class SupportTemplateVarsEnricher {
 
-  private final EvershopOrderService orders;
+  private final PurchaseOrderService orders;
   private final AcmeMcpProperties properties;
   private final OrderOwnershipGate ownership;
   private final SharedCustomerFieldsEnricher customerFields;
   private final Map<String, SupportTemplateEnrichmentStrategy> strategies;
 
   public SupportTemplateVarsEnricher(
-      EvershopOrderService orders,
+      PurchaseOrderService orders,
       AcmeMcpProperties properties,
       OrderOwnershipGate ownership,
       SharedCustomerFieldsEnricher customerFields,
@@ -46,7 +46,7 @@ public class SupportTemplateVarsEnricher {
   }
 
   public TemplateVars enrich(String templateId, TemplateVars vars, String recipientEmail) {
-    if (!EmailTemplateCatalog.isSupportReply(templateId)) {
+    if (!EmailTemplateType.fromTemplateId(templateId).map(EmailTemplateType::supportReply).orElse(false)) {
       return vars;
     }
     return buildContext(templateId, vars, recipientEmail).map(this::applyEnrichment).orElse(vars);

@@ -1,9 +1,9 @@
 package com.acme.ecommerce.mcp.email.support.inbound;
 
 import com.acme.ecommerce.mcp.config.LabSingletonBean;
+import com.acme.ecommerce.mcp.email.support.SupportEmailConstants;
 import com.acme.ecommerce.mcp.email.support.domain.InboundEmail;
 import com.acme.ecommerce.mcp.email.support.domain.SupportReplyContext;
-import com.acme.ecommerce.mcp.email.support.SupportEmailConstants;
 import com.acme.ecommerce.mcp.persistence.inbox.InboundEmailRepository;
 import java.util.Optional;
 import java.util.regex.Pattern;
