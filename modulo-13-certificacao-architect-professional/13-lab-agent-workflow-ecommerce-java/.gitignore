@@ -11,4 +11,6 @@ local/application-secrets.yml
 **/application-secrets.yml
 **/application-local.yml
 cp.txt
-**/eclipse-workspace/
+**/eclipse-workspace/data/audit/
+data/cases/
+data/approvals/

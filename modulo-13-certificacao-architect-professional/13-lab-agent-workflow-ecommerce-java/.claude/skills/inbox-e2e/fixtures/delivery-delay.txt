@@ -1,0 +1,9 @@
+Olá suporte,
+
+Meu pedido {{ORDER_ID}} ainda não chegou e gostaria de entender o motivo da demora na entrega.
+Já passou o prazo informado no checkout.
+
+Não peço reembolso neste momento — só uma atualização sobre o status do envio e a previsão de entrega.
+
+Cliente: pedroaugusto.gti@gmail.com
+E2E_RUN={{RUN_ID}}

@@ -1,0 +1,7 @@
+Olá,
+
+Recebi o produto da ordem ORD-1001 com tamanho errado.
+Gostaria do reembolso integral.
+
+Cliente CUS-001
+E2E_RUN={{RUN_ID}}
