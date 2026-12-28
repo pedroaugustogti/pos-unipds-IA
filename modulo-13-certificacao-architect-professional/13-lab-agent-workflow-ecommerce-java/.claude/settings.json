@@ -20,6 +20,15 @@
       "Agent(payment-check)",
       "Skill(hitl-refund-gate)",
       "Skill(compose-reply)",
+      "Skill(email-intake)",
+      "Skill(order-customer-lookup)",
+      "Skill(payment-verify)",
+      "Skill(refund-with-hitl)",
+      "Skill(subagent-brief)",
+      "Skill(inbox-sync)",
+      "Skill(inbox-consume)",
+      "Skill(inbox-db)",
+      "Skill(inbox-e2e)",
       "mcp__ecommerce__lookup_customer",
       "mcp__ecommerce__lookup_order",
       "mcp__ecommerce__verify_payment",
@@ -70,6 +79,59 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre_refund_gate.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__ecommerce__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/log_event.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__ecommerce__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/post_audit.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "mcp__ecommerce__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/log_event.mjs\""
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "email-triage|customer-lookup|payment-check",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/log_event.mjs\""
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/log_event.mjs\""
           }
         ]
       }
