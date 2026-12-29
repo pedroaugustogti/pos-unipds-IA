@@ -14,6 +14,7 @@ import com.acme.lab.inbox.domain.triage.TriageDocument;
 import com.acme.lab.inbox.domain.triage.TriageGuardrail;
 import com.acme.lab.inbox.domain.triage.TriageToolInvocation;
 import com.acme.lab.inbox.domain.TriageAttendanceResolution;
+import com.acme.lab.inbox.domain.SupportReplyTemplatePolicy;
 import com.acme.lab.inbox.domain.TriageResolutionPolicy;
 import com.acme.lab.inbox.domain.triage.TriageOutcome;
 import com.acme.lab.inbox.domain.triage.TriageRoutePayload;
@@ -92,7 +93,12 @@ public class InboxRouterTriageService {
             .orElseGet(() -> new ToolCallback[0]);
 
     ToolExecutionContext ctx = ToolExecutionContext.forRouter(email.getId().toString());
-    ToolCallback[] tools = toolCallbackFactory.forRole(AgentRole.ROUTER, raw, ctx);
+    ToolCallback[] tools =
+        SendEmailTemplateGuard.enforce(
+            toolCallbackFactory.forRole(AgentRole.ROUTER, raw, ctx),
+            SupportReplyTemplatePolicy.requiredTemplate(brief.intent()),
+            objectMapper,
+            email.getId().toString());
     if (tools.length == 0) {
       log.warn("Router sem MCP; suba lab-ecommerce-mcp-server (profile http) e mcp-remote no consumer");
     }

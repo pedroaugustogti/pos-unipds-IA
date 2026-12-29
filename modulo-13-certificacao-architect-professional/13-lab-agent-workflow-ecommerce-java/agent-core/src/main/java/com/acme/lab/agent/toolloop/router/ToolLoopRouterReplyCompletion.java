@@ -31,8 +31,9 @@ public class ToolLoopRouterReplyCompletion {
 
   static final String NUDGE =
       "lookup_order já rodou. OBRIGATÓRIO: send_email via tool_use nativo (sem <invoke>/XML/texto): "
-          + "to=from, template=support-delivery, email_id=eid, idempotency_key único, "
-          + "template_vars JSON {\"case_id\":<eid>,\"order_number\":<order_number do lookup>}. "
+          + "to=from, template do fluxo do intent no system prompt (refund → support-refund; "
+          + "pedido/entrega → support-delivery), email_id=eid, idempotency_key único, "
+          + "template_vars JSON com case_id=<eid>, order_number do lookup e as chaves do fluxo. "
           + "Sem send_email ok:true o caso NÃO está resolvido.";
 
   private final ToolLoopChatOptionsFactory chatOptionsFactory;
