@@ -233,3 +233,17 @@ Recomendação: **A** como regra do servidor, e opcionalmente **B** para a retom
 
 ### Pré-requisito
 Sem uma das opções acima, o botão aprova mas o refund continua recusado pelo servidor.
+
+### Reprocessamento (21:45–21:46, MCP e consumer com o módulo `email-delivery`)
+- MCP e consumer reiniciados com os jars da branch `claude/lab13-e2e-refund-hitl`; e-mail `69e8d80e-…` republicado uma vez em `emails.queue`.
+- Router: `lookup_order` ok → (sem `send_email` na 1ª volta; recuperação automática) → `send_email support-refund` **ok** (`provider=cloudflare`, `status=sent`). Status gravado: **`AWAITING_APPROVAL`** (regra nova funcionando).
+- E-mail recebido no fio original (Re:), PT-BR, sem PII no rodapé: "Status: Sem reembolso registrado — em análise pelo suporte", **"Valor: A definir após análise"** (correção ativa), resumo do pedido.
+
+**Adequação da resposta — o que ainda falta (novos itens):**
+| # | Achado | Prioridade |
+|---|--------|-----------|
+| R1 | Router de novo **não chamou `verify_payment`** (só prompt; confirma item #10 → mover para código) | P2 |
+| R2 | **Incoerência não tratada:** cliente diz que recebeu com defeito, mas o pedido está "Novo / Aguardando despacho" e pagamento "Pendente" (COD não pago). A resposta não questiona nem sinaliza ao humano; deveria ir para revisão ou pedir esclarecimento | P1 (regra de negócio, junto com #8) |
+| R3 | "Motivo" genérico ("Consulta de suporte sobre reembolso"); o motivo do cliente (tampa com defeito, vazando) não foi registrado — o aprovador precisa dele | P2 |
+| R4 | Próximo passo vago ("em análise"): sem prazo nem o que o cliente deve fazer (fotos, devolução) | P3 |
+| R5 | Router precisou de "nudge" para chamar `send_email` (`router_missing_send_email_after_lookup`) — custo extra e risco de não responder | P3 |
