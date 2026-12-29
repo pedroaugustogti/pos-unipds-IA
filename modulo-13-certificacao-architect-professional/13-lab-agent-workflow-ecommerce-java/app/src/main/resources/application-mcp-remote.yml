@@ -10,4 +10,4 @@ spring:
           connections:
             ecommerce:
               url: ${ACME_MCP_HTTP_URL:http://localhost:8090}
-              endpoint: ${ACME_MCP_HTTP_ENDPOINT:/mcp}
+              endpoint: ${ACME_MCP_HTTP_ENDPOINT:/acme-mcp}

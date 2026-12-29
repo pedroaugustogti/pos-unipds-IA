@@ -36,7 +36,7 @@ public class McpClientStartupLogger {
     String base =
         environment.getProperty(HTTP_URL, environment.getProperty("ACME_MCP_HTTP_URL", "http://localhost:8090"));
     String endpoint =
-        environment.getProperty(HTTP_ENDPOINT, environment.getProperty("ACME_MCP_HTTP_ENDPOINT", "/mcp"));
+        environment.getProperty(HTTP_ENDPOINT, environment.getProperty("ACME_MCP_HTTP_ENDPOINT", "/acme-mcp"));
     ToolCallback[] callbacks =
         mcpTools.map(SyncMcpToolCallbackProvider::getToolCallbacks).orElseGet(() -> new ToolCallback[0]);
     String sample =

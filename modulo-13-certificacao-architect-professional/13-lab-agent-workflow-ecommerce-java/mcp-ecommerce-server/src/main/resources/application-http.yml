@@ -15,7 +15,7 @@ spring:
         version: 2.4.0
         type: SYNC
         streamable-http:
-          mcp-endpoint: ${ACME_MCP_HTTP_ENDPOINT:/mcp}
+          mcp-endpoint: ${ACME_MCP_HTTP_ENDPOINT:/acme-mcp}
 
 logging:
   level:
