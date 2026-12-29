@@ -13,6 +13,7 @@ spring:
       - optional:classpath:acme-agent-defaults.yml
       - optional:classpath:acme-lab-secrets-import.yml
       - optional:classpath:acme-lab-inbox-connect.yml
+      - optional:classpath:acme-email-delivery-defaults.yml
   main:
     web-application-type: none
     banner-mode: off
@@ -51,6 +52,13 @@ acme:
     triage-mode: ${ACME_INBOX_TRIAGE_MODE:router}
     inbox-dir: ${ACME_INBOX_DIR:${acme.lab.data-dir}/inbox}
     max-retries: ${KAFKA_MAX_RETRIES:3}
+    # Falha temporária da triagem (429 rate limit, 529 sobrecarga, timeout): espera exponencial
+    # no lugar, sem gastar max-retries. 30s, 60s, 120s, 240s, 480s, 600s (teto < max.poll.interval).
+    rate-limit:
+      initial-delay: ${ACME_INBOX_RATE_LIMIT_INITIAL_DELAY:30s}
+      multiplier: ${ACME_INBOX_RATE_LIMIT_MULTIPLIER:2.0}
+      max-delay: ${ACME_INBOX_RATE_LIMIT_MAX_DELAY:10m}
+      max-attempts: ${ACME_INBOX_RATE_LIMIT_MAX_ATTEMPTS:6}
     kafka:
       queue-topic: ${KAFKA_TOPIC_QUEUE:emails.queue}
       dlq-topic: ${KAFKA_TOPIC_DLQ:emails.queue.dlq}

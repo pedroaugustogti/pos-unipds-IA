@@ -1,0 +1,13 @@
+# Envio de e-mail compartilhado (MCP + inbox-consumer). Migrado de acme-mcp-defaults.yml (email-send, cloudflare).
+# Token: CLOUDFLARE_API_TOKEN em env ou local/application-secrets.yml (nunca aqui).
+acme:
+  email-delivery:
+    provider: ${ACME_EMAIL_PROVIDER:cloudflare}
+    from: ${ACME_EMAIL_FROM:suporte@guardiaofamilia.com.br}
+    from-name: Suporte Acme Commerce
+    fallback-to-file: true
+    outbox-dir: ${ACME_EMAIL_OUTBOX_DIR:}
+    cloudflare:
+      account-id: d36e715bc94a7f53a33e2feb8bcc475e
+      api-base-url: https://api.cloudflare.com/client/v4
+      api-token: ${CLOUDFLARE_API_TOKEN:}

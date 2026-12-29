@@ -15,6 +15,7 @@
     <module>model-reliability</module>
     <module>caseflow</module>
     <module>app</module>
+    <module>email-delivery</module>
     <module>mcp-ecommerce-server</module>
     <module>inbox-core</module>
     <module>inbox-obs</module>

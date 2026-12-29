@@ -1,21 +1,16 @@
-package com.acme.ecommerce.mcp.email.common.delivery;
+package com.acme.lab.email.delivery;
 
-import com.acme.ecommerce.mcp.config.LabSingletonBean;
-import com.acme.ecommerce.mcp.email.common.config.EmailSendSettings;
-import com.acme.ecommerce.mcp.email.common.delivery.cloudflare.CloudflareSendApiResponse;
-import com.acme.ecommerce.mcp.email.common.delivery.cloudflare.CloudflareSendRequest;
+import com.acme.lab.email.delivery.cloudflare.CloudflareSendApiResponse;
+import com.acme.lab.email.delivery.cloudflare.CloudflareSendRequest;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
-import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import tools.jackson.databind.json.JsonMapper;
 
-@Component
-@LabSingletonBean
 public class CloudflareEmailSender {
 
   private static final Duration TIMEOUT = Duration.ofSeconds(60);
@@ -27,7 +22,7 @@ public class CloudflareEmailSender {
     this.jsonMapper = jsonMapper;
   }
 
-  public EmailDeliveryResult send(EmailSendSettings settings, EmailDeliveryRequest req)
+  public EmailDeliveryResult send(EmailDeliverySettings settings, EmailDeliveryRequest req)
       throws Exception {
     requireCredentials(settings);
 
@@ -71,7 +66,7 @@ public class CloudflareEmailSender {
         result != null && result.delivered() != null ? result.delivered() : List.of();
 
     return new EmailDeliveryResult(
-        EmailSendSettings.PROVIDER_CLOUDFLARE,
+        EmailDeliverySettings.PROVIDER_CLOUDFLARE,
         result != null ? result.message_id() : null,
         null,
         false,
@@ -80,14 +75,14 @@ public class CloudflareEmailSender {
         result);
   }
 
-  private static void requireCredentials(EmailSendSettings settings) {
+  private static void requireCredentials(EmailDeliverySettings settings) {
     if (!StringUtils.hasText(settings.cloudflareToken())) {
       throw new IllegalStateException(
-          "CLOUDFLARE_API_TOKEN ausente — configure em local/application-secrets.yml");
+          "CLOUDFLARE_API_TOKEN ausente — configure no serviço que envia (local/application-secrets.yml)");
     }
     if (!StringUtils.hasText(settings.accountId())) {
       throw new IllegalStateException(
-          "acme.mcp.cloudflare.account-id ausente");
+          "cloudflare account-id ausente");
     }
   }
 }

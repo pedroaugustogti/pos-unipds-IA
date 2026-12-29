@@ -7,13 +7,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.acme.ecommerce.mcp.config.AcmeMcpProperties;
-import com.acme.ecommerce.mcp.email.common.config.EmailSendSettings;
-import com.acme.ecommerce.mcp.email.common.config.EmailSendSettingsLoader;
+import com.acme.lab.email.delivery.EmailDeliveryGateway;
+import com.acme.lab.email.delivery.EmailDeliverySettings;
 import com.acme.ecommerce.mcp.email.common.delivery.ReplyMimeHeadersBuilder;
 import com.acme.ecommerce.mcp.email.common.template.TemplateVars;
 import com.acme.ecommerce.mcp.email.support.inbound.SupportReplyCorrelator;
 import com.acme.ecommerce.mcp.email.support.shared.SupportTemplateVarsEnricher;
-import com.acme.ecommerce.mcp.email.typed.shared.EmailTransportConnection;
 import com.acme.ecommerce.mcp.email.typed.shared.TypedEmailTemplateRegistry;
 import com.acme.ecommerce.mcp.persistence.inbox.EmailReplyRepository;
 import com.acme.ecommerce.mcp.persistence.inbox.EmailSendIdempotencyRepository;
@@ -48,11 +47,11 @@ class SendEmailServiceTemplateTest {
             enricher,
             new JsonMapper());
 
-    EmailSendSettingsLoader loader = mock(EmailSendSettingsLoader.class);
-    when(loader.load())
+    EmailDeliveryGateway gateway = mock(EmailDeliveryGateway.class);
+    when(gateway.settings())
         .thenReturn(
-            new EmailSendSettings(
-                EmailSendSettings.PROVIDER_FILE,
+            new EmailDeliverySettings(
+                EmailDeliverySettings.PROVIDER_FILE,
                 "suporte@loja.example",
                 null,
                 null,
@@ -64,10 +63,9 @@ class SendEmailServiceTemplateTest {
 
     service =
         new SendEmailService(
-            loader,
             registry,
             mock(SupportReplyCorrelator.class),
-            mock(EmailTransportConnection.class),
+            gateway,
             mock(EmailSendIdempotencyRepository.class),
             mock(ReplyMimeHeadersBuilder.class),
             mock(EmailReplyRepository.class));

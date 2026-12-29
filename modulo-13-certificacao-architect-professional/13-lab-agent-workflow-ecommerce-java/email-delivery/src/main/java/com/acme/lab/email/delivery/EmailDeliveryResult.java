@@ -1,6 +1,6 @@
-package com.acme.ecommerce.mcp.email.common.delivery;
+package com.acme.lab.email.delivery;
 
-import com.acme.ecommerce.mcp.email.common.delivery.cloudflare.CloudflareSendApiResponse.CloudflareSendResult;
+import com.acme.lab.email.delivery.cloudflare.CloudflareSendApiResponse.CloudflareSendResult;
 import java.util.List;
 
 public record EmailDeliveryResult(

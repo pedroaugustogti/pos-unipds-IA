@@ -1,16 +1,12 @@
-package com.acme.ecommerce.mcp.email.common.delivery;
+package com.acme.lab.email.delivery;
 
-import com.acme.ecommerce.mcp.config.LabSingletonBean;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
-import org.springframework.stereotype.Component;
 
-@Component
-@LabSingletonBean
 public class FileEmailSender {
 
   public Delivery send(

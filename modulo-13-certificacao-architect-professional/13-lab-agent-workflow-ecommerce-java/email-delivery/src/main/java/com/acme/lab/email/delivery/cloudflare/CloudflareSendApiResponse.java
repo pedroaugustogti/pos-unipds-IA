@@ -1,4 +1,4 @@
-package com.acme.ecommerce.mcp.email.common.delivery.cloudflare;
+package com.acme.lab.email.delivery.cloudflare;
 
 import java.util.List;
 

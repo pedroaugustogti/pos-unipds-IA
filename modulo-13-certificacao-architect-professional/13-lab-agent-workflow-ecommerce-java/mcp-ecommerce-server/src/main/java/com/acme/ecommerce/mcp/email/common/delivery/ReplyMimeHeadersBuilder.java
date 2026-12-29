@@ -1,6 +1,7 @@
 package com.acme.ecommerce.mcp.email.common.delivery;
 
 import com.acme.ecommerce.mcp.config.LabSingletonBean;
+import com.acme.lab.email.delivery.MimeHeaders;
 import org.springframework.stereotype.Component;
 
 @Component

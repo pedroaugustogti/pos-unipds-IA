@@ -38,7 +38,6 @@ public final class EmailSendConstants {
   public static final int IDEMPOTENCY_HASH_HEX_CHARS = 24;
   public static final String HASH_ALGORITHM_SHA_256 = "SHA-256";
 
-  public static final String DEFAULT_OUTBOX_DIR_NAME = "lab-email-outbox";
   public static final String CONFIG_EMAIL_FROM_REQUIRED = "acme.mcp.email-from obrigatório";
 
   private EmailSendConstants() {}

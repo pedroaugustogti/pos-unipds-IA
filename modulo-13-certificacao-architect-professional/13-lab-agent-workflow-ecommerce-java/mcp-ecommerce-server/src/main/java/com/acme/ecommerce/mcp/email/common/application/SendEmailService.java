@@ -4,11 +4,11 @@ import com.acme.ecommerce.mcp.config.LabSingletonBean;
 import com.acme.ecommerce.mcp.email.common.EmailSendConstants;
 import com.acme.ecommerce.mcp.email.common.SendIdempotencyKeyFactory.SendEnvelope;
 import com.acme.ecommerce.mcp.email.common.SendIdempotencyKeyFactory;
-import com.acme.ecommerce.mcp.email.common.config.EmailSendSettings;
-import com.acme.ecommerce.mcp.email.common.config.EmailSendSettingsLoader;
-import com.acme.ecommerce.mcp.email.common.delivery.EmailDeliveryRequest;
-import com.acme.ecommerce.mcp.email.common.delivery.EmailDeliveryResult;
-import com.acme.ecommerce.mcp.email.common.delivery.MimeHeaders;
+import com.acme.lab.email.delivery.EmailDeliveryGateway;
+import com.acme.lab.email.delivery.EmailDeliverySettings;
+import com.acme.lab.email.delivery.EmailDeliveryRequest;
+import com.acme.lab.email.delivery.EmailDeliveryResult;
+import com.acme.lab.email.delivery.MimeHeaders;
 import com.acme.ecommerce.mcp.email.common.delivery.ReplyMimeHeadersBuilder;
 import com.acme.ecommerce.mcp.email.common.domain.ResolvedEmailContent;
 import com.acme.ecommerce.mcp.email.support.domain.SupportReplyContext;
@@ -18,7 +18,6 @@ import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateParams;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateStrategy;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateUtil;
-import com.acme.ecommerce.mcp.email.typed.shared.EmailTransportConnection;
 import com.acme.ecommerce.mcp.email.typed.shared.TypedEmailTemplate;
 import com.acme.ecommerce.mcp.email.typed.shared.TypedEmailTemplateRegistry;
 import com.acme.ecommerce.mcp.persistence.inbox.EmailReplyRepository;
@@ -37,26 +36,23 @@ public class SendEmailService {
 
   private static final Logger log = LoggerFactory.getLogger(SendEmailService.class);
 
-  private final EmailSendSettingsLoader emailSendSettings;
   private final TypedEmailTemplateRegistry templates;
   private final SupportReplyCorrelator supportReplyCorrelator;
-  private final EmailTransportConnection transport;
+  private final EmailDeliveryGateway emailDelivery;
   private final EmailSendIdempotencyRepository idempotencyStore;
   private final ReplyMimeHeadersBuilder mimeHeadersBuilder;
   private final EmailReplyRepository emailReplyWriter;
 
   public SendEmailService(
-      EmailSendSettingsLoader emailSendSettings,
       TypedEmailTemplateRegistry templates,
       SupportReplyCorrelator supportReplyCorrelator,
-      EmailTransportConnection transport,
+      EmailDeliveryGateway emailDelivery,
       EmailSendIdempotencyRepository idempotencyStore,
       ReplyMimeHeadersBuilder mimeHeadersBuilder,
       EmailReplyRepository emailReplyWriter) {
-    this.emailSendSettings = emailSendSettings;
     this.templates = templates;
     this.supportReplyCorrelator = supportReplyCorrelator;
-    this.transport = transport;
+    this.emailDelivery = emailDelivery;
     this.idempotencyStore = idempotencyStore;
     this.mimeHeadersBuilder = mimeHeadersBuilder;
     this.emailReplyWriter = emailReplyWriter;
@@ -149,7 +145,7 @@ public class SendEmailService {
   }
 
   private Optional<SendEmailResult> validatePrerequisites(SendEmailCommand command) {
-    EmailSendSettings settings = emailSendSettings.load();
+    EmailDeliverySettings settings = emailDelivery.settings();
     if (!StringUtils.hasText(settings.from())) {
       return Optional.of(SendEmailResult.failure(EmailSendConstants.CONFIG_EMAIL_FROM_REQUIRED));
     }
@@ -164,7 +160,7 @@ public class SendEmailService {
       }
       if (!StringUtils.hasText(settings.accountId())) {
         return Optional.of(
-            SendEmailResult.failure("acme.mcp.cloudflare.account-id ausente"));
+            SendEmailResult.failure("acme.email-delivery.cloudflare.account-id ausente"));
       }
     }
     return Optional.empty();
@@ -198,12 +194,12 @@ public class SendEmailService {
   }
 
   private SendEmailResult dispatch(DeliveryPlan plan, String template, String idempotencyKey) {
-    EmailSendSettings settings = emailSendSettings.load();
+    EmailDeliverySettings settings = emailDelivery.settings();
     MimeHeaders headers = mimeHeadersBuilder.build(plan.inReplyTo(), plan.emailId(), template);
 
     try {
       EmailDeliveryResult delivery =
-          transport.deliver(
+          emailDelivery.deliver(
               new EmailDeliveryRequest(
                   plan.to(), plan.subject(), plan.body(), plan.html(), headers));
 
@@ -214,7 +210,7 @@ public class SendEmailService {
               .orElse(null);
 
       String status =
-          EmailSendSettings.PROVIDER_FILE.equals(delivery.provider())
+          EmailDeliverySettings.PROVIDER_FILE.equals(delivery.provider())
               ? EmailSendConstants.STATUS_QUEUED_LOCAL
               : EmailSendConstants.STATUS_SENT;
 

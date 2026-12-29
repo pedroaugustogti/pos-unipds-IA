@@ -1,35 +1,38 @@
-package com.acme.ecommerce.mcp.email.common.delivery;
+package com.acme.lab.email.delivery;
 
-import com.acme.ecommerce.mcp.config.LabSingletonBean;
-import com.acme.ecommerce.mcp.email.common.config.EmailSendSettings;
-import com.acme.ecommerce.mcp.email.common.config.EmailSendSettingsLoader;
 import java.nio.file.Path;
-import org.springframework.stereotype.Component;
 
-@Component
-@LabSingletonBean
+/**
+ * Conexão de envio compartilhada (singleton por JVM): Cloudflare Email Sending com fallback para
+ * arquivo {@code .eml} na outbox. Não conhece template nem regra de negócio; quem chama monta
+ * assunto/corpo. Cada serviço fornece o próprio remetente e credenciais via {@link
+ * EmailDeliverySettingsProvider}.
+ */
 public class EmailDeliveryGateway {
 
-  private final EmailSendSettingsLoader settingsLoader;
+  static final String DEFAULT_OUTBOX_DIR_NAME = "lab-email-outbox";
+
+  private final EmailDeliverySettingsProvider settingsProvider;
   private final CloudflareEmailSender cloudflareSender;
   private final FileEmailSender fileSender;
-  private final OutboxPathResolver outboxPathResolver;
 
   public EmailDeliveryGateway(
-      EmailSendSettingsLoader settingsLoader,
+      EmailDeliverySettingsProvider settingsProvider,
       CloudflareEmailSender cloudflareSender,
-      FileEmailSender fileSender,
-      OutboxPathResolver outboxPathResolver) {
-    this.settingsLoader = settingsLoader;
+      FileEmailSender fileSender) {
+    this.settingsProvider = settingsProvider;
     this.cloudflareSender = cloudflareSender;
     this.fileSender = fileSender;
-    this.outboxPathResolver = outboxPathResolver;
+  }
+
+  /** Configuração atual (remetente, provider), para quem precisa validar antes de enviar. */
+  public EmailDeliverySettings settings() {
+    return settingsProvider.load();
   }
 
   public EmailDeliveryResult deliver(EmailDeliveryRequest request) throws Exception {
-    EmailSendSettings settings = settingsLoader.load();
+    EmailDeliverySettings settings = settingsProvider.load();
     Path outbox = resolveOutbox(settings);
-
     if (settings.isFileOnly()) {
       return sendFile(settings, request, outbox, null);
     }
@@ -44,7 +47,7 @@ public class EmailDeliveryGateway {
   }
 
   private EmailDeliveryResult sendFile(
-      EmailSendSettings settings,
+      EmailDeliverySettings settings,
       EmailDeliveryRequest request,
       Path outbox,
       String fallbackReason)
@@ -57,24 +60,13 @@ public class EmailDeliveryGateway {
             request.subject(),
             request.text(),
             request.mimeHeaders().asDeliveryMap());
-    EmailDeliveryResult base = EmailDeliveryResult.fromFile(d, fallbackReason);
-    if (fallbackReason == null) {
-      return base;
-    }
-    return new EmailDeliveryResult(
-        base.provider(),
-        base.messageId(),
-        base.path(),
-        true,
-        fallbackReason,
-        base.delivered(),
-        base.cloudflareResult());
+    return EmailDeliveryResult.fromFile(d, fallbackReason);
   }
 
-  private Path resolveOutbox(EmailSendSettings settings) {
+  private static Path resolveOutbox(EmailDeliverySettings settings) {
     if (settings.outboxDir() != null) {
       return settings.outboxDir();
     }
-    return outboxPathResolver.resolve();
+    return Path.of(System.getProperty("java.io.tmpdir"), DEFAULT_OUTBOX_DIR_NAME);
   }
 }

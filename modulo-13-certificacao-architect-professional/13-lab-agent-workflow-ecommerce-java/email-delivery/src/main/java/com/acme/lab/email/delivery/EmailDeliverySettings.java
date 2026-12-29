@@ -1,9 +1,9 @@
-package com.acme.ecommerce.mcp.email.common.config;
+package com.acme.lab.email.delivery;
 
 import java.nio.file.Path;
 
-/** Resolução de {@code acme.mcp.email-send} + Cloudflare + token. */
-public record EmailSendSettings(
+/** Remetente, provider (cloudflare | file), credenciais Cloudflare e outbox de fallback. */
+public record EmailDeliverySettings(
     String provider,
     String from,
     String fromName,

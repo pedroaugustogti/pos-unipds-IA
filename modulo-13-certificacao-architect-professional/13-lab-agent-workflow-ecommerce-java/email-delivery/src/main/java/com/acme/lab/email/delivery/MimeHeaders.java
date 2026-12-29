@@ -1,4 +1,4 @@
-package com.acme.ecommerce.mcp.email.common.delivery;
+package com.acme.lab.email.delivery;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

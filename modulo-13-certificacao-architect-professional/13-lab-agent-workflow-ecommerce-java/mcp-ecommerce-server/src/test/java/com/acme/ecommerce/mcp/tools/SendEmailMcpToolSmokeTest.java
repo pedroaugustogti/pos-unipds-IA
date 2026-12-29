@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.acme.ecommerce.mcp.EcommerceMcpApplication;
-import com.acme.ecommerce.mcp.email.common.config.EmailSendSettings;
+import com.acme.lab.email.delivery.EmailDeliverySettings;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -40,7 +40,7 @@ class SendEmailMcpToolSmokeTest {
 
     assertTrue(Boolean.TRUE.equals(result.get("ok")), () -> String.valueOf(result));
     assertEquals("sent", result.get("status"), () -> String.valueOf(result));
-    assertEquals(EmailSendSettings.PROVIDER_CLOUDFLARE, result.get("provider"));
+    assertEquals(EmailDeliverySettings.PROVIDER_CLOUDFLARE, result.get("provider"));
     assertFalse(Boolean.TRUE.equals(result.get("fallback")), () -> String.valueOf(result));
 
     System.out.println(

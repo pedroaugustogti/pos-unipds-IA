@@ -10,6 +10,7 @@ spring:
       - optional:classpath:acme-lab-infra-defaults.yml
       - optional:classpath:acme-lab-secrets-import.yml
       - optional:classpath:acme-mcp-defaults.yml
+      - optional:classpath:acme-email-delivery-defaults.yml
   main:
     web-application-type: none
     banner-mode: off
@@ -50,8 +51,6 @@ acme:
     auto-max-cents: ${ACME_AUTO_MAX_CENTS:10000}
     delivery-sla-days: 7
     email-from: ${ACME_EMAIL_FROM:suporte@guardiaofamilia.com.br}
-    email-outbox-dir: ${ACME_EMAIL_OUTBOX_DIR:}
-    cloudflare-api-token: ${CLOUDFLARE_API_TOKEN:}
     inbox:
       url: ${acme.lab.inbox-jdbc.url}
       username: ${acme.lab.inbox-jdbc.username}
