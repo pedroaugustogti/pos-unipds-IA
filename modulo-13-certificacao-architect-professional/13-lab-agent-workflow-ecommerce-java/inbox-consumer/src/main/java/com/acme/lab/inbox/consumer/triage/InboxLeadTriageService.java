@@ -18,6 +18,7 @@ import com.acme.lab.inbox.domain.triage.TriageFocus;
 import com.acme.lab.inbox.domain.triage.TriageGuardrail;
 import com.acme.lab.inbox.domain.triage.TriageGuardrailMatch;
 import com.acme.lab.inbox.domain.TriageAttendanceResolution;
+import com.acme.lab.inbox.domain.TriageResolutionPolicy;
 import com.acme.lab.inbox.domain.triage.TriageOutcome;
 import com.acme.lab.inbox.domain.triage.TriageRoutePayload;
 import com.acme.lab.inbox.persistence.entity.InboxEmailEntity;
@@ -51,22 +52,25 @@ public class InboxLeadTriageService {
       throw new IllegalStateException("lead JSON missing or invalid for emailId=" + emailId);
     }
 
-    boolean resolved = isResolved(result);
-    TriageDocument document = buildLeadDocument(email, report, gate, resolved);
-    return TriageOutcome.of(
-        document,
-        resolved ? TriageAttendanceResolution.RESOLVED : TriageAttendanceResolution.IN_PROCESS);
+    TriageAttendanceResolution resolution = resolutionOf(result);
+    TriageDocument document = buildLeadDocument(email, report, gate, resolution);
+    return TriageOutcome.of(document, resolution);
   }
 
-  private static boolean isResolved(LeadResult result) {
-    return result.replyDrafted() && result.outcome() != LeadOutcome.needs_info;
+  /** hitl_pending → AWAITING_APPROVAL; auto_refund só fecha com refund_id ({@link TriageResolutionPolicy}). */
+  static TriageAttendanceResolution resolutionOf(LeadResult result) {
+    return TriageResolutionPolicy.forLead(
+        result.outcome() != null ? result.outcome().name() : null,
+        result.replyDrafted(),
+        result.refundId());
   }
 
   private TriageDocument buildLeadDocument(
       InboxEmailEntity email,
       CaseRunReport report,
       PromptInjectionGuard.ScanResult gate,
-      boolean resolved) {
+      TriageAttendanceResolution resolution) {
+    boolean resolved = resolution == TriageAttendanceResolution.RESOLVED;
     LeadResult result = report.result();
     TriageFocus focus =
         new TriageFocus("initial", null, preview(email.getContentExtract(), 400), null);
@@ -138,7 +142,7 @@ public class InboxLeadTriageService {
 
     return new TriageDocument(
         email.getId().toString(),
-        resolved ? "RESOLVED" : "IN_PROCESS",
+        resolution.toAttendanceStatus().name(),
         null,
         focus,
         null,

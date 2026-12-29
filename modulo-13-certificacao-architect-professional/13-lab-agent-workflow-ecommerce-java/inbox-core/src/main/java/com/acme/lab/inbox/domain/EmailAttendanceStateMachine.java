@@ -5,6 +5,9 @@ import java.util.Set;
 
 /**
  * State (GoF) via tabela de transições: centraliza regras PENDING → IN_PROCESS → terminal.
+ *
+ * <p>{@code AWAITING_APPROVAL} não é terminal: o caso foi respondido mas depende de ação humana, e
+ * pode voltar a {@code IN_PROCESS} quando for retomado (novo consumo).
  */
 public final class EmailAttendanceStateMachine {
 
@@ -19,7 +22,10 @@ public final class EmailAttendanceStateMachine {
   public static EmailAttendanceStatus onConsumeStarted(EmailAttendanceStatus current) {
     return transition(
         current,
-        EnumSet.of(EmailAttendanceStatus.PENDING, EmailAttendanceStatus.IN_PROCESS),
+        EnumSet.of(
+            EmailAttendanceStatus.PENDING,
+            EmailAttendanceStatus.IN_PROCESS,
+            EmailAttendanceStatus.AWAITING_APPROVAL),
         EmailAttendanceStatus.IN_PROCESS,
         Event.CONSUME_STARTED);
   }
@@ -28,6 +34,7 @@ public final class EmailAttendanceStateMachine {
     return switch (resolution) {
       case RESOLVED -> transitionForTriage(EmailAttendanceStatus.RESOLVED);
       case IN_PROCESS -> transitionForTriage(EmailAttendanceStatus.IN_PROCESS);
+      case AWAITING_APPROVAL -> transitionForTriage(EmailAttendanceStatus.AWAITING_APPROVAL);
       case CANCELLED -> transitionForTriage(EmailAttendanceStatus.CANCELLED);
     };
   }
@@ -56,7 +63,8 @@ public final class EmailAttendanceStateMachine {
     }
     if (target != EmailAttendanceStatus.RESOLVED
         && target != EmailAttendanceStatus.CANCELLED
-        && target != EmailAttendanceStatus.IN_PROCESS) {
+        && target != EmailAttendanceStatus.IN_PROCESS
+        && target != EmailAttendanceStatus.AWAITING_APPROVAL) {
       throw new IllegalStateException("triage_update invalid target=" + target);
     }
   }

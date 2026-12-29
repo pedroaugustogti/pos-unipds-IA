@@ -14,6 +14,7 @@ import com.acme.lab.inbox.domain.triage.TriageDocument;
 import com.acme.lab.inbox.domain.triage.TriageGuardrail;
 import com.acme.lab.inbox.domain.triage.TriageToolInvocation;
 import com.acme.lab.inbox.domain.TriageAttendanceResolution;
+import com.acme.lab.inbox.domain.TriageResolutionPolicy;
 import com.acme.lab.inbox.domain.triage.TriageOutcome;
 import com.acme.lab.inbox.domain.triage.TriageRoutePayload;
 import com.acme.lab.inbox.intake.PromptInjectionGuard;
@@ -126,7 +127,13 @@ public class InboxRouterTriageService {
             ? collectToolsCalled(loop)
             : toolInvocations.stream().map(TriageToolInvocation::name).distinct().toList();
     boolean sendEmailOk = inferSendEmailOk(toolInvocations, toolsCalled, resolved, summary);
-    boolean caseResolved = resolved || sendEmailOk;
+    // Status pelo que aconteceu: "resolved: yes" escrito pelo modelo não fecha o caso, e refund
+    // (que o router não executa) espera ação humana. Intent de refund vale se o brief OU o modelo
+    // classificou assim, para um pedido de reembolso nunca fechar por engano.
+    String resolutionIntent = TriageResolutionPolicy.isRefund(brief.intent()) ? "refund" : intent;
+    TriageAttendanceResolution resolution =
+        TriageResolutionPolicy.forRouter(resolutionIntent, sendEmailOk);
+    boolean caseResolved = resolution == TriageAttendanceResolution.RESOLVED;
     String routeModel = RouterTriageRouteBuilder.resolveRouteModel(loop);
 
     TriageGuardrail guardrail =
@@ -148,7 +155,7 @@ public class InboxRouterTriageService {
         TriageDocument.fromBrief(brief)
             .withIntent(intent)
             .withGuardrail(guardrail)
-            .withStatus(caseResolved ? "RESOLVED" : "IN_PROCESS")
+            .withStatus(resolution.toAttendanceStatus().name())
             .withRoute(route);
 
     try {
@@ -214,9 +221,7 @@ public class InboxRouterTriageService {
         loop.problems(),
         durationMs);
 
-    return TriageOutcome.of(
-        document,
-        caseResolved ? TriageAttendanceResolution.RESOLVED : TriageAttendanceResolution.IN_PROCESS);
+    return TriageOutcome.of(document, resolution);
   }
 
   private static boolean inferSendEmailOk(
@@ -230,8 +235,9 @@ public class InboxRouterTriageService {
                 t ->
                     "send_email".equals(RouterToolCall.shortTool(t.name()))
                         && Boolean.TRUE.equals(t.ok()));
-    if (sendOk) {
-      return true;
+    if (sendOk || !invocations.isEmpty()) {
+      // Com rastro real de tools, só ele vale (o texto do modelo não prova envio).
+      return sendOk;
     }
     return summary != null && summary.toLowerCase().contains("\"status\":\"sent\"");
   }

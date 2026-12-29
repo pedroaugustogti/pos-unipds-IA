@@ -34,9 +34,12 @@ public class RefundSupportTemplateEnrichment implements SupportTemplateEnrichmen
     vars.putIfBlank(RefundTemplateVar.REFUND_STATUS, RefundStatusLabel.humanize(order.payment_status()));
 
     long refundedCents = refundTotals.refundedCents(order);
-    long displayCents = refundedCents > 0 ? refundedCents : order.total_cents();
+    // Sem refund registrado, mostrar o total do pedido lê como promessa de reembolso integral.
     vars.putIfBlank(
-        RefundTemplateVar.REFUND_AMOUNT, OrderMoneyFormat.format(displayCents, context.currency()));
+        RefundTemplateVar.REFUND_AMOUNT,
+        refundedCents > 0
+            ? OrderMoneyFormat.format(refundedCents, context.currency())
+            : RefundCopy.AMOUNT_PENDING_REVIEW);
     vars.putIfBlank(RefundTemplateVar.REFUND_REASON, RefundCopy.DEFAULT_REFUND_REASON);
     vars.putIfBlank(TemplateVar.SUPPORT_MESSAGE, contextMessage.build(order));
   }
