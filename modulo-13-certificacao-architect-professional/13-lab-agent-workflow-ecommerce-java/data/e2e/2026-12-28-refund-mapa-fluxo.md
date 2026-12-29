@@ -247,3 +247,23 @@ Sem uma das opções acima, o botão aprova mas o refund continua recusado pelo 
 | R3 | "Motivo" genérico ("Consulta de suporte sobre reembolso"); o motivo do cliente (tampa com defeito, vazando) não foi registrado — o aprovador precisa dele | P2 |
 | R4 | Próximo passo vago ("em análise"): sem prazo nem o que o cliente deve fazer (fotos, devolução) | P3 |
 | R5 | Router precisou de "nudge" para chamar `send_email` (`router_missing_send_email_after_lookup`) — custo extra e risco de não responder | P3 |
+
+## 9. Validação do e-mail no módulo `email-delivery` (refluxo do 10003, 21:52)
+
+**O que o teste exercita de verdade**
+| Parte | Exercitado? | Evidência |
+|-------|-------------|-----------|
+| MCP `send_email` → `EmailDeliveryGateway` → Cloudflare (config `acme.email-delivery`, token `CLOUDFLARE_API_TOKEN`) | ✅ | 21:46 `provider=cloudflare status=sent`; e-mail recebido no Gmail, no fio original |
+| Idempotência do envio (`email_send_idempotency`) | ✅ | 21:52 mesma `idempotency_key` → replay; linha no banco não mudou (updated_at 21:46); nenhum e-mail novo |
+| Status do caso após refund respondido | ✅ | `AWAITING_APPROVAL` nas duas rodadas |
+| Fallback para arquivo `.eml` | só teste unitário | `EmailDeliveryGatewayTest` |
+| Consumer com `EmailDeliveryGateway` (bean sobe com a mesma config) | parcial | contexto do consumer inicia; **nenhum código do consumer envia ainda** |
+| Notificador de aprovação humana (outbox → fila → e-mail ao aprovador, botão, resposta com resumo) | ❌ não existe | desenho na seção 7; aguarda decisão A / A+B |
+
+**Novos achados**
+| # | Achado | Prioridade |
+|---|--------|-----------|
+| V1 | **Template escolhido pelo modelo varia**: na 2ª rodada o router pediu `support-delivery` para um caso de refund. Só não saiu errado porque a chave de idempotência era a mesma. Regra determinística: intent refund ⇒ `support-refund` (validar no consumer ou no MCP) | P1 |
+| V2 | **Replay ignora o conteúdo**: mesma chave com template diferente devolve "sent" do envio anterior sem avisar. Deveria detectar conflito (chave igual, template/assunto diferente) e falhar ou registrar | P2 |
+| V3 | **Log do MCP diz `ok=true template=support-delivery`** num replay — enganoso; incluir `replay=` (entra na revisão de qualidade) | P3 |
+| V4 | Router continua sem `verify_payment` e precisando de nudge para `send_email` (R1/R5) | P2 |
