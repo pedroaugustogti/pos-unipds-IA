@@ -276,3 +276,12 @@ Da B entra só o executor; o "retomar o lead depois do clique" deixa de ser nece
 | V2 | **Replay ignora o conteúdo**: mesma chave com template diferente devolve "sent" do envio anterior sem avisar. Deveria detectar conflito (chave igual, template/assunto diferente) e falhar ou registrar | P2 |
 | V3 | **Log do MCP diz `ok=true template=support-delivery`** num replay — enganoso; incluir `replay=` (entra na revisão de qualidade) | P3 |
 | V4 | Router continua sem `verify_payment` e precisando de nudge para `send_email` (R1/R5) | P2 |
+
+
+## 10. Decisões das pendências (2026-12-29, por voz)
+
+1. **Login na página de aprovação:** sim, login; **sem segundo fator** (é um lab).
+2. **Onde fica a página do botão:** num serviço que o lab já tem (sem subir serviço novo).
+3. **Prazo no e-mail:** não citar prazo de análise (o projeto não define um).
+4. **start-lab.ps1:** passa a incluir `-Djdk.net.unixdomain.tmpdir` apontando para `%USERPROFILE%\.acme-lab-java\run\sockets`, contornando o erro de conexão HTTP local na pasta `AppData\Local\Temp`.
+5. **Correção do router** (forçar `support-refund` em reembolso): commitada e colocada no ar no consumer.
