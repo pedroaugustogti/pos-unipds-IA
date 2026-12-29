@@ -42,9 +42,25 @@ public final class TriageResolutionPolicy {
    */
   public static TriageAttendanceResolution forLead(
       String outcome, boolean replyDrafted, String refundId) {
+    return forLead(outcome, replyDrafted, refundId, false);
+  }
+
+  /**
+   * Lead, com a intent do e-mail. Pedido de reembolso sem refund executado nunca fecha o caso:
+   * fica em {@link TriageAttendanceResolution#IN_PROCESS} (ex.: pedido sem pagamento capturado,
+   * que exige ação humana ou informação), exceto quando o gate pediu aprovação.
+   *
+   * @param refundIntent e-mail com intent de reembolso ({@link #isRefund(String)})
+   */
+  public static TriageAttendanceResolution forLead(
+      String outcome, boolean replyDrafted, String refundId, boolean refundIntent) {
     String o = outcome == null ? "" : outcome.trim().toLowerCase(Locale.ROOT);
     if (LEAD_HITL_PENDING.equals(o)) {
       return TriageAttendanceResolution.AWAITING_APPROVAL;
+    }
+    boolean refundExecuted = refundId != null && !refundId.isBlank();
+    if (refundIntent && !refundExecuted) {
+      return TriageAttendanceResolution.IN_PROCESS;
     }
     if (!replyDrafted || LEAD_NEEDS_INFO.equals(o) || o.isEmpty()) {
       return TriageAttendanceResolution.IN_PROCESS;

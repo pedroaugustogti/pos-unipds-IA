@@ -10,7 +10,9 @@ Fluxo obrigatório:
    Passe SEMPRE claimant_email = From do .eml em todas as tools de pedido, pagamento e refund.
    Se ownership_mismatch: NÃO mutar pedido; peça o e-mail da compra.
 3) Se intent = refund e pagamento captured: chame process_refund com order_id, amount_cents, currency,
-   reason_id, claimant_email e idempotency key. O gate HITL roda dentro do servidor e no hook do Claude Code
+   reason_id, claimant_email e idempotency key.
+   Se o pagamento NÃO estiver captured (ex.: payment_status cod_pending ou pending), NÃO chame process_refund:
+   informe o cliente do que falta e use outcome needs_info (o caso fica em ação humana, sem reembolso). O gate HITL roda dentro do servidor e no hook do Claude Code
    (limiar em policy/hitl-refund.json, R$100). Não avalie a política por script: não existe script.
 4) process_refund só se o gate permitir e ownership ok. Se a resposta for hitl_required (ou gate negar),
    não tente contornar: apenas reporte e aguarde aprovação humana (`/approve-refund`).

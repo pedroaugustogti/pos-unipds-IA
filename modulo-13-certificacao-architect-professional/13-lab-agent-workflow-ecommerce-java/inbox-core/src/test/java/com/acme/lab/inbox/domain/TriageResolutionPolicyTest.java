@@ -38,6 +38,29 @@ class TriageResolutionPolicyTest {
   }
 
   @Test
+  void leadRefundWithoutExecutedRefundNeverResolves() {
+    // pedido sem pagamento capturado (ex.: COD pendente): lead responde, mas sem refund executado
+    assertThat(TriageResolutionPolicy.forLead("no_refund", true, null, true))
+        .isEqualTo(TriageAttendanceResolution.IN_PROCESS);
+    assertThat(TriageResolutionPolicy.forLead("needs_info", true, null, true))
+        .isEqualTo(TriageAttendanceResolution.IN_PROCESS);
+    assertThat(TriageResolutionPolicy.forLead("denied", true, null, true))
+        .isEqualTo(TriageAttendanceResolution.IN_PROCESS);
+    // refund executado fecha; acima do limiar continua aguardando aprovação
+    assertThat(TriageResolutionPolicy.forLead("auto_refund", true, "rf-1", true))
+        .isEqualTo(TriageAttendanceResolution.RESOLVED);
+    assertThat(TriageResolutionPolicy.forLead("hitl_pending", true, null, true))
+        .isEqualTo(TriageAttendanceResolution.AWAITING_APPROVAL);
+  }
+
+  @Test
+  void leadNonRefundDenialStillResolvesAsBefore() {
+    // a regra de reembolso não muda casos que não são de reembolso
+    assertThat(TriageResolutionPolicy.forLead("denied", true, null, false))
+        .isEqualTo(TriageAttendanceResolution.RESOLVED);
+  }
+
+  @Test
   void leadNeedsInfoOrNoReplyStaysInProcess() {
     assertThat(TriageResolutionPolicy.forLead("needs_info", true, null))
         .isEqualTo(TriageAttendanceResolution.IN_PROCESS);

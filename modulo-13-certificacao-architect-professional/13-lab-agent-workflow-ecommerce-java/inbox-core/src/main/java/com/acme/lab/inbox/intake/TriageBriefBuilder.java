@@ -123,7 +123,8 @@ public final class TriageBriefBuilder {
       String fromEmail,
       String messageId) {}
 
-  private static String classifyIntent(String text) {
+  /** Intent determinística pelo texto (mesma regra do brief e do lead). */
+  public static String classifyIntent(String text) {
     String s = text != null ? text.toLowerCase() : "";
     if (s.contains("reembolso") || s.contains("refund") || s.contains("estorno")) {
       return "refund";

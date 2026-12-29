@@ -12,6 +12,7 @@ import com.acme.lab.inbox.consumer.reliability.ReliabilityTriageBriefMapper;
 import com.acme.lab.inbox.domain.triage.RouteReliabilitySnapshot;
 import com.acme.lab.inbox.domain.triage.TriageToolInvocation;
 import com.acme.lab.inbox.intake.PromptInjectionGuard;
+import com.acme.lab.inbox.intake.TriageBriefBuilder;
 import com.acme.lab.inbox.domain.triage.LeadCaseSnapshot;
 import com.acme.lab.inbox.domain.triage.TriageDocument;
 import com.acme.lab.inbox.domain.triage.TriageFocus;
@@ -52,17 +53,21 @@ public class InboxLeadTriageService {
       throw new IllegalStateException("lead JSON missing or invalid for emailId=" + emailId);
     }
 
-    TriageAttendanceResolution resolution = resolutionOf(result);
+    String emailText = email.getContentExtract() != null ? email.getContentExtract() : email.getContent();
+    boolean refundIntent =
+        TriageResolutionPolicy.isRefund(TriageBriefBuilder.classifyIntent(emailText));
+    TriageAttendanceResolution resolution = resolutionOf(result, refundIntent);
     TriageDocument document = buildLeadDocument(email, report, gate, resolution);
     return TriageOutcome.of(document, resolution);
   }
 
   /** hitl_pending → AWAITING_APPROVAL; auto_refund só fecha com refund_id ({@link TriageResolutionPolicy}). */
-  static TriageAttendanceResolution resolutionOf(LeadResult result) {
+  static TriageAttendanceResolution resolutionOf(LeadResult result, boolean refundIntent) {
     return TriageResolutionPolicy.forLead(
         result.outcome() != null ? result.outcome().name() : null,
         result.replyDrafted(),
-        result.refundId());
+        result.refundId(),
+        refundIntent);
   }
 
   private TriageDocument buildLeadDocument(
