@@ -5,7 +5,7 @@ Versão Java do lab CCAR-P. Mesmo workflow de agent do lab 11 (TypeScript): inta
 ## Stack
 
 - JDK 25 (`release 25`), Maven multi-módulo (`pom.xml` raiz), Spring Boot 4.2.1, Spring AI 2.1.1, `com.anthropic:anthropic-java` 3.18.0.
-- Módulos: `agent-core` (loop, hooks, política HITL), `caseflow` (orquestração de caso), `app` (CLI Spring Boot: `--case`, `--harness`, `--refund-gate-eval`), `mcp-ecommerce-server` (MCP HTTP em `http://localhost:8090/mcp`), `inbox-core` / `inbox-producer` / `inbox-consumer` / `inbox-obs` (pipeline JPA + Kafka).
+- Módulos: `agent-core` (loop, hooks, política HITL), `caseflow` (orquestração de caso), `app` (CLI Spring Boot: `--case`, `--harness`, `--refund-gate-eval`), `mcp-ecommerce-server` (MCP HTTP em `http://localhost:8090/mcp`), `email-delivery` (transporte de e-mail compartilhado por MCP e inbox-consumer), `inbox-core` / `inbox-producer` / `inbox-consumer` / `inbox-obs` (pipeline JPA + Kafka).
 - Política: `agent-core/src/main/resources/policy/hitl-refund.json` (`auto_max_cents` = 10000, ou seja R$100).
 - Config e segredos: `application*.yml` nos módulos; `local/application-secrets.yml` e `.env` são proibidos de ler.
 

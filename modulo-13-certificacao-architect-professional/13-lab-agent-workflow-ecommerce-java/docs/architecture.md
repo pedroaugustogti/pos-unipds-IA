@@ -29,4 +29,5 @@ Detalhes: [MIGRATION-PLAN.md](MIGRATION-PLAN.md) · infra [`infra/`](../infra/RE
 | `caseflow` | Casos, relatórios |
 | `inbox-*` | Producer/consumer Kafka + JPA |
 | `mcp-ecommerce-server` | Tools MCP |
+| `email-delivery` | Transporte de e-mail compartilhado (Cloudflare + fallback `.eml`); mesma config `acme.email-delivery` para MCP e inbox-consumer |
 | `app` | CLI, harness |

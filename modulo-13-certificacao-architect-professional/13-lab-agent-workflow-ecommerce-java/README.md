@@ -14,6 +14,7 @@ CI: GitHub Actions `lab13-maven-verify` no monorepo (`mvn verify` sem API key).
 | `caseflow/` | `caseflow` | `CaseRunner`, prompts lead, relatórios |
 | `app/` | `lab-agent-workflow-app` | CLI (`LabCommand*`) + harness + boot jar |
 | `mcp-ecommerce-server/` | `lab-ecommerce-mcp-server` | Servidor MCP ecommerce (HTTP `:8090`, JDBC EverShop) |
+| `email-delivery/` | `email-delivery` | Transporte de e-mail compartilhado (Cloudflare + fallback arquivo), usado pelo MCP e pelo inbox-consumer |
 | `inbox-core/` | `inbox-core` | JPA `emails` + `email_triage_runs` (`ecommerce_inbox`) |
 | `inbox-obs/` | `inbox-obs` | JDBC `ecommerce_obs.process_events` |
 | `inbox-producer/` | `inbox-producer` | Pool `data/inbox/*.eml` → Postgres → Kafka `emails.queue` |
