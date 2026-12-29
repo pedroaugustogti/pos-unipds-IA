@@ -60,6 +60,7 @@ public class InboxRouterTriageService {
   private final TriageBriefAssembler triageBriefAssembler;
   private final ModelReliabilityService reliabilityService;
   private final InboxPipelineEventService pipelineEvents;
+  private final InboxLeadTriageService leadTriage;
 
   public InboxRouterTriageService(
       RouterTriageEngine routerTriageEngine,
@@ -69,7 +70,8 @@ public class InboxRouterTriageService {
       ToolCallbackFactory toolCallbackFactory,
       TriageBriefAssembler triageBriefAssembler,
       ModelReliabilityService reliabilityService,
-      InboxPipelineEventService pipelineEvents) {
+      InboxPipelineEventService pipelineEvents,
+      InboxLeadTriageService leadTriage) {
     this.routerTriageEngine = routerTriageEngine;
     this.objectMapper = objectMapper;
     this.labProperties = labProperties;
@@ -78,11 +80,18 @@ public class InboxRouterTriageService {
     this.triageBriefAssembler = triageBriefAssembler;
     this.reliabilityService = reliabilityService;
     this.pipelineEvents = pipelineEvents;
+    this.leadTriage = leadTriage;
   }
 
   public TriageOutcome triage(InboxEmailEntity email, PromptInjectionGuard.ScanResult gate)
       throws Exception {
     TriageBrief brief = triageBriefAssembler.build(email);
+    // Reembolso não é decidido pelo router: vai ao lead, que passa pelo gate HITL
+    // (até R$ 100 executa; acima disso vira AWAITING_APPROVAL).
+    if (TriageResolutionPolicy.isRefund(brief.intent())) {
+      log.info("router_refund_to_lead emailId={}", email.getId());
+      return leadTriage.triage(email, gate);
+    }
     String system =
         new ClassPathResource("prompts/router-system.md").getContentAsString(StandardCharsets.UTF_8);
     String user = RouterTriagePrompts.userMessage(brief, objectMapper);
