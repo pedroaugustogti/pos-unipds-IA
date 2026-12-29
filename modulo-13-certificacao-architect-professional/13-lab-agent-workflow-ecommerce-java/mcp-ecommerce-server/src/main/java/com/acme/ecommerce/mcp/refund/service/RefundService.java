@@ -30,8 +30,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class RefundService {
 
+  /**
+   * Status brutos reembolsáveis. {@code cod_pending} fica de fora de propósito: pagamento na entrega
+   * ainda não recebido não é reembolsado (ver guarda abaixo, que não depende da transação authorize).
+   */
   private static final Set<String> REFUNDABLE_RAW =
-      Set.of("paid", "cod_pending", "processing", "partially_refunded");
+      Set.of("paid", "processing", "partially_refunded");
 
   private final SalesOrderRepository orders;
   private final PaymentTransactionRepository transactions;
@@ -88,6 +92,12 @@ public class RefundService {
     List<Map<String, Object>> txMaps = txs.stream().map(mapper::toTxMap).toList();
     String mapped = PaymentVerificationService.mapPaymentStatus(order.getPaymentStatus(), txMaps);
     String rawPay = String.valueOf(order.getPaymentStatus()).toLowerCase(Locale.ROOT);
+    // COD ainda não recebido: PaymentVerificationService marca "captured" quando há authorize offline,
+    // então a checagem pelo status mapeado não basta; bloqueia pelo status bruto.
+    if ("cod_pending".equals(rawPay)) {
+      throw new ToolFailure(
+          "Refund bloqueado: pagamento na entrega ainda não confirmado (payment_status=cod_pending)");
+    }
     if (!REFUNDABLE_RAW.contains(rawPay)
         && !"captured".equals(mapped)
         && !"partially_refunded".equals(mapped)) {
