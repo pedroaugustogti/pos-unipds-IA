@@ -220,7 +220,7 @@ Legenda: ✅ corrigido (com teste) · ⏳ pendente · ❓ depende de decisão su
 7. Busca só dentro do caso (recomendado) ou vetorial entre casos.
 8. O aprovador pode alterar o valor (parcial) ou só aprovar/recusar o valor pedido.
 
-### Como o servidor MCP passa a executar o refund aprovado (❓ decisão pendente do Pedro)
+### Como o servidor MCP passa a executar o refund aprovado (✅ decidido: A, e "se clicou, já está efetivado")
 Hoje `RefundService.java:115-118` recusa qualquer valor > `ACME_AUTO_MAX_CENTS`. Sem parâmetro de aprovação na tool, as opções são:
 
 | Opção | Como funciona | Prós | Contras |
@@ -233,6 +233,15 @@ Recomendação: **A** como regra do servidor, e opcionalmente **B** para a retom
 
 ### Pré-requisito
 Sem uma das opções acima, o botão aprova mas o refund continua recusado pelo servidor.
+
+**Decisão do Pedro (2026-12-28): opção A, e "se clicou, já está efetivado".** O clique no botão tem de executar o reembolso, sem esperar outra rodada do agente. A opção A sozinha só faz o servidor *conferir* a aprovação; quem dispara a execução depois do clique precisa ser um passo sem LLM. Por isso o desenho final usa **A + o executor da B**:
+
+1. **Clique** → endpoint de aprovação valida o token de uso único (ligado a `request_id` + `args_hash`, com expiração) e grava `APPROVED` em `refund_approval_requests`. Na mesma transação grava uma linha em `refund_execution_outbox`.
+2. **Executor determinístico** (worker Java, sem LLM, no mesmo módulo do notificador ou no MCP): lê a outbox e chama o `RefundService` do servidor com os **args gravados na aprovação** (nunca args novos).
+3. **Servidor (regra A)**: dentro da transação do refund, `SELECT … FOR UPDATE` na aprovação, recalcula o `args_hash`, confere `APPROVED`/não expirada/não consumida, executa, marca `CONSUMED` + `refund_id`. Cliente MCP nenhum contorna essa checagem.
+4. **Retorno ao humano e ao cliente**: a página do clique mostra "Reembolso efetivado (refund_id …)" ou o motivo da falha; o caso vai para `RESOLVED` e o cliente recebe o e-mail support-refund já com o valor reembolsado ("Próximos passos" muda sozinho para o texto de reembolso registrado).
+
+Da B entra só o executor; o "retomar o lead depois do clique" deixa de ser necessário. Falta decidir (Pedro): se a página do clique exige login ou segundo fator (item 1 acima) e onde ela fica (item 2).
 
 ### Reprocessamento (21:45–21:46, MCP e consumer com o módulo `email-delivery`)
 - MCP e consumer reiniciados com os jars da branch `claude/lab13-e2e-refund-hitl`; e-mail `69e8d80e-…` republicado uma vez em `emails.queue`.
