@@ -14,8 +14,8 @@ public final class InboundEmailHeaders {
       Pattern.compile(
           "From:\\s*(?:\"([^\"]+)\"|([^<\\n]+?))\\s*<[^>]+@[^>]+>",
           Pattern.CASE_INSENSITIVE);
-  private static final Pattern MESSAGE_ID =
-      Pattern.compile("Message-Id?:\\s*(.+)$", Pattern.MULTILINE | Pattern.CASE_INSENSITIVE);
+  private static final Pattern MESSAGE_ID_ANGLE = Pattern.compile("<([^<>]+)>");
+  private static final Pattern MESSAGE_ID_ADDR = Pattern.compile("[^<>@\\s]+@[^<>@\\s]+");
   private static final Pattern HEADER_LINE =
       Pattern.compile("^([A-Za-z0-9-]+):\\s*(.*)$");
   private static final Pattern MIME_WORD =
@@ -134,19 +134,25 @@ public final class InboundEmailHeaders {
     return out.toString();
   }
 
+  /**
+   * Message-ID do cabeçalho de topo. Só aceita o campo no início da linha (com dobra RFC 5322):
+   * "message-id:" dentro de listas {@code h=} de DKIM/ARC não conta.
+   */
   public static String extractMessageId(String raw) {
     if (raw == null) {
       return null;
     }
-    Matcher m = MESSAGE_ID.matcher(topLevelHeaderBlock(raw));
-    if (!m.find()) {
+    return normalizeMessageId(headerValue(topLevelHeaderBlock(raw), "Message-ID"));
+  }
+
+  static String normalizeMessageId(String value) {
+    if (value == null || value.isBlank()) {
       return null;
     }
-    String id = m.group(1).trim().replaceAll("\\s+", "");
-    if (id.startsWith("<") && id.endsWith(">")) {
-      return id;
-    }
-    return "<" + id.replaceAll("^<|>$", "") + ">";
+    String compact = value.replaceAll("\\s+", "");
+    Matcher angle = MESSAGE_ID_ANGLE.matcher(compact);
+    String id = angle.find() ? angle.group(1) : compact.replaceAll("^<|>$", "");
+    return MESSAGE_ID_ADDR.matcher(id).matches() ? "<" + id + ">" : null;
   }
 
   /** Message-ID sintético para .eml de lab sem header (reply file outbox). */

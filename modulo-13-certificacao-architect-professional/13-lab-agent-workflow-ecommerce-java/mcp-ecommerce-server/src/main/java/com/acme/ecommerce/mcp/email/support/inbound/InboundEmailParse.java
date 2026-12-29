@@ -10,8 +10,8 @@ final class InboundEmailParse {
   private static final Pattern FROM_BARE =
       Pattern.compile("From:\\s*([^\\s<]+@[^\\s>]+)", Pattern.CASE_INSENSITIVE);
   private static final Pattern SUBJECT = Pattern.compile("Subject:\\s*(.+)$", Pattern.MULTILINE);
-  private static final Pattern MESSAGE_ID =
-      Pattern.compile("Message-Id?:\\s*(.+)$", Pattern.MULTILINE | Pattern.CASE_INSENSITIVE);
+  private static final Pattern MESSAGE_ID_ANGLE = Pattern.compile("<([^<>]+)>");
+  private static final Pattern MESSAGE_ID_ADDR = Pattern.compile("[^<>@\\s]+@[^<>@\\s]+");
 
   private InboundEmailParse() {}
 
@@ -35,18 +35,43 @@ final class InboundEmailParse {
     return m.find() ? m.group(1).trim() : null;
   }
 
+  /**
+   * Message-ID do cabeçalho de topo, só no início da linha (com dobra RFC 5322). "message-id:"
+   * dentro de listas {@code h=} de DKIM/ARC não conta.
+   */
   static String extractMessageId(String raw) {
     if (raw == null) {
       return null;
     }
-    Matcher m = MESSAGE_ID.matcher(raw);
-    if (!m.find()) {
+    String value = topLevelHeader(raw, "message-id");
+    if (value == null || value.isBlank()) {
       return null;
     }
-    String id = m.group(1).trim().replaceAll("\\s+", "");
-    if (id.startsWith("<") && id.endsWith(">")) {
-      return id;
+    String compact = value.replaceAll("\\s+", "");
+    Matcher angle = MESSAGE_ID_ANGLE.matcher(compact);
+    String id = angle.find() ? angle.group(1) : compact.replaceAll("^<|>$", "");
+    return MESSAGE_ID_ADDR.matcher(id).matches() ? "<" + id + ">" : null;
+  }
+
+  private static String topLevelHeader(String raw, String lowerName) {
+    String s = raw.replace("\r\n", "\n");
+    int sep = s.indexOf("\n\n");
+    String block = sep >= 0 ? s.substring(0, sep) : s;
+    StringBuilder value = null;
+    for (String line : block.split("\n")) {
+      boolean folded = line.startsWith(" ") || line.startsWith("\t");
+      if (value != null) {
+        if (!folded) {
+          break;
+        }
+        value.append(line.strip());
+        continue;
+      }
+      int colon = line.indexOf(':');
+      if (!folded && colon > 0 && line.substring(0, colon).trim().equalsIgnoreCase(lowerName)) {
+        value = new StringBuilder(line.substring(colon + 1).strip());
+      }
     }
-    return "<" + id.replaceAll("^<|>$", "") + ">";
+    return value != null ? value.toString() : null;
   }
 }

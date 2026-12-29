@@ -39,7 +39,7 @@ public class ConsumeFailureHandler {
   public void handle(UUID emailId, int kafkaAttempt, Exception error) {
     emails.incrementRetry(emailId);
     var email = emails.findById(emailId).orElse(null);
-    int retries = email != null ? email.getRetryCount() : 0;
+    int retries = retriesSoFar(email != null ? email.getRetryCount() : null, kafkaAttempt);
     String errMsg = error.getMessage() != null ? error.getMessage() : error.getClass().getSimpleName();
 
     events.consumeError(emailId, retries, kafkaAttempt, errMsg);
@@ -57,5 +57,14 @@ public class ConsumeFailureHandler {
       events.retry(emailId, retries, nextAttempt);
       log.warn("email_retry emailId={} retries={} err={}", emailId, retries, errMsg);
     }
+  }
+
+  /**
+   * Tentativas já feitas. Sem linha no banco (ex.: "email not found") o {@code retry_count} não
+   * existe; a contagem vem da tentativa carregada na mensagem Kafka, senão o limite nunca dispara.
+   */
+  static int retriesSoFar(Integer dbRetryCount, int kafkaAttempt) {
+    int fromKafka = Math.max(kafkaAttempt, 0);
+    return dbRetryCount != null ? Math.max(dbRetryCount, 0) : fromKafka;
   }
 }
