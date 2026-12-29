@@ -1,6 +1,7 @@
 package com.acme.ecommerce.mcp.refund.dto;
 
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateParams;
+import com.acme.ecommerce.mcp.email.typed.shared.OrderSummaryParams;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -18,6 +19,7 @@ public final class SupportRefundEmailParams implements EmailTemplateParams {
   private final String storeName;
   private final String supportEmail;
   private final String supportMessage;
+  private final OrderSummaryParams orderSummary;
 
   public SupportRefundEmailParams(
       String caseId,
@@ -29,7 +31,8 @@ public final class SupportRefundEmailParams implements EmailTemplateParams {
       String refundStatus,
       String storeName,
       String supportEmail,
-      String supportMessage) {
+      String supportMessage,
+      OrderSummaryParams orderSummary) {
     this.caseId = Objects.toString(caseId, "");
     this.customerEmail = Objects.toString(customerEmail, "");
     this.customerName = Objects.toString(customerName, "");
@@ -40,6 +43,8 @@ public final class SupportRefundEmailParams implements EmailTemplateParams {
     this.storeName = Objects.toString(storeName, "");
     this.supportEmail = Objects.toString(supportEmail, "");
     this.supportMessage = Objects.toString(supportMessage, "");
+    this.orderSummary =
+        orderSummary != null ? orderSummary : new OrderSummaryParams(null, null, null, null, null);
   }
 
   @Override
@@ -55,13 +60,14 @@ public final class SupportRefundEmailParams implements EmailTemplateParams {
     m.put("store_name", storeName);
     m.put("support_email", supportEmail);
     m.put("support_message", supportMessage);
+    orderSummary.putPlaceholders(m);
     return m;
   }
 
   @Override
   public Map<String, String> rawPlaceholders() {
     Map<String, String> m = new LinkedHashMap<>();
-    // sem blocos HTML sem escape
+    orderSummary.putRawPlaceholders(m);
     return m;
   }
 }

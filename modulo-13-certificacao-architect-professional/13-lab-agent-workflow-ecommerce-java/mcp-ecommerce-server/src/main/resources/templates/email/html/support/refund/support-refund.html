@@ -3,15 +3,17 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="supported-color-schemes" content="light dark" />
   <title>Re: reembolso pedido {{order_number}}</title>
 </head>
 <body style="margin:0;padding:0;background:#f3f4f6;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#111827;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f3f4f6;padding:24px 12px;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f3f4f6" style="background:#f3f4f6;padding:24px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #e5e7eb;">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #e5e7eb;">
           <tr>
-            <td style="background:#9f1239;padding:20px 28px;color:#ffffff;">
+            <td bgcolor="#9f1239" style="background:#9f1239;padding:20px 28px;color:#ffffff;">
               <div style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;opacity:0.9;">{{store_name}} · Suporte</div>
               <div style="font-size:22px;font-weight:600;margin-top:4px;">Atualização de reembolso</div>
             </td>
@@ -24,26 +26,64 @@
                 <strong>{{order_number}}</strong>.
               </p>
 
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#fff1f2;border:1px solid #fecdd3;margin:0 0 20px;">
+              <!-- Reembolso -->
+              <div style="margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#9f1239;">Reembolso</div>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#fff1f2" style="background:#fff1f2;border:1px solid #fecdd3;margin:0 0 24px;font-size:14px;">
                 <tr>
-                  <td style="padding:14px 16px;font-size:14px;color:#4c0519;">
-                    <div><strong>Status:</strong> {{refund_status}}</div>
-                    <div style="margin-top:6px;"><strong>Valor:</strong> {{refund_amount}}</div>
-                    <div style="margin-top:6px;"><strong>Motivo:</strong> {{refund_reason}}</div>
-                  </td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #fecdd3;color:#881337;width:34%;">Status</td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #fecdd3;color:#4c0519;font-weight:600;">{{refund_status}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 14px;border-bottom:1px solid #fecdd3;color:#881337;">Valor</td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #fecdd3;color:#4c0519;font-weight:600;">{{refund_amount}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 14px;color:#881337;">Motivo</td>
+                  <td style="padding:10px 14px;color:#4c0519;">{{refund_reason}}</td>
                 </tr>
               </table>
 
-              <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#374151;">{{support_message}}</p>
+              <!-- Resumo do pedido -->
+              <div style="margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#374151;">Resumo do pedido {{order_number}}</div>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="background:#ffffff;border:1px solid #e5e7eb;margin:0 0 16px;font-size:14px;">
+                <tr>
+                  <td bgcolor="#f9fafb" style="padding:10px 12px;background:#f9fafb;border-bottom:1px solid #e5e7eb;color:#6b7280;width:34%;">Status do pedido</td>
+                  <td style="padding:10px 12px;border-bottom:1px solid #e5e7eb;color:#111827;">{{order_status}}</td>
+                </tr>
+                <tr>
+                  <td bgcolor="#f9fafb" style="padding:10px 12px;background:#f9fafb;border-bottom:1px solid #e5e7eb;color:#6b7280;">Pagamento</td>
+                  <td style="padding:10px 12px;border-bottom:1px solid #e5e7eb;color:#111827;">{{order_payment_status}}</td>
+                </tr>
+                <tr>
+                  <td bgcolor="#f9fafb" style="padding:10px 12px;background:#f9fafb;border-bottom:1px solid #e5e7eb;color:#6b7280;">Envio</td>
+                  <td style="padding:10px 12px;border-bottom:1px solid #e5e7eb;color:#111827;">{{order_shipment_status}}</td>
+                </tr>
+                <tr>
+                  <td bgcolor="#f9fafb" style="padding:10px 12px;background:#f9fafb;color:#6b7280;">Valor total</td>
+                  <td style="padding:10px 12px;color:#111827;font-weight:600;">{{order_total}}</td>
+                </tr>
+              </table>
 
-              <p style="margin:0;font-size:13px;line-height:1.5;color:#6b7280;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="background:#ffffff;border:1px solid #e5e7eb;margin:0 0 20px;font-size:14px;">
+                <tr>
+                  <th align="left" bgcolor="#f3f4f6" style="padding:10px 12px;background:#f3f4f6;border-bottom:1px solid #e5e7eb;color:#374151;font-weight:600;">Produto</th>
+                  <th bgcolor="#f3f4f6" style="padding:10px 12px;background:#f3f4f6;border-bottom:1px solid #e5e7eb;color:#374151;font-weight:600;width:48px;">Qtd</th>
+                  <th align="right" bgcolor="#f3f4f6" style="padding:10px 12px;background:#f3f4f6;border-bottom:1px solid #e5e7eb;color:#374151;font-weight:600;width:96px;">Subtotal</th>
+                </tr>
+                {{{order_items_rows}}}
+              </table>
+
+              <!-- Mensagem livre do atendimento (vazia quando o agente não escreve texto próprio) -->
+              <div style="font-size:15px;line-height:1.6;color:#374151;">{{support_message}}</div>
+
+              <p style="margin:20px 0 0;font-size:13px;line-height:1.5;color:#6b7280;">
                 Se precisar de mais detalhes, responda este fio ou escreva para
                 <a href="mailto:{{support_email}}" style="color:#9f1239;">{{support_email}}</a>.
               </p>
             </td>
           </tr>
           <tr>
-            <td style="padding:16px 28px;background:#f9fafb;border-top:1px solid #e5e7eb;font-size:12px;color:#9ca3af;">
+            <td bgcolor="#f9fafb" style="padding:16px 28px;background:#f9fafb;border-top:1px solid #e5e7eb;font-size:12px;color:#9ca3af;">
               {{store_name}} · reembolso · {{order_number}}
             </td>
           </tr>

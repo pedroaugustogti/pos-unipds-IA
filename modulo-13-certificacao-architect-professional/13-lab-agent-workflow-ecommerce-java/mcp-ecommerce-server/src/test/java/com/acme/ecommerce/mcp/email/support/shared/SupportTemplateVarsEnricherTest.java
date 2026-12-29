@@ -10,14 +10,17 @@ import com.acme.ecommerce.mcp.email.common.template.TemplateVar;
 import com.acme.ecommerce.mcp.email.support.delivery.DeliveryCopy;
 import com.acme.ecommerce.mcp.email.support.delivery.DeliverySupportTemplateEnrichment;
 import com.acme.ecommerce.mcp.email.support.delivery.DeliveryTemplateVar;
-import com.acme.ecommerce.mcp.email.support.delivery.OrderSummaryTableEnricher;
 import com.acme.ecommerce.mcp.email.support.payment.PaymentSnapshotResolver;
 import com.acme.ecommerce.mcp.email.support.payment.PaymentSupportTemplateEnrichment;
 import com.acme.ecommerce.mcp.email.support.payment.PaymentTemplateVar;
+import com.acme.ecommerce.mcp.email.support.refund.RefundCopy;
 import com.acme.ecommerce.mcp.email.support.refund.RefundSupportTemplateEnrichment;
+import com.acme.ecommerce.mcp.email.support.refund.RefundTemplateVar;
 import com.acme.ecommerce.mcp.email.support.refund.RefundTransactionTotals;
 import com.acme.ecommerce.mcp.email.support.shared.html.OrderContextMessageBuilder;
 import com.acme.ecommerce.mcp.email.support.shared.html.OrderItemsTableHtmlBuilder;
+import com.acme.ecommerce.mcp.email.support.shared.order.OrderSummaryTableEnricher;
+import com.acme.ecommerce.mcp.email.support.shared.order.OrderSummaryTemplateVar;
 import com.acme.ecommerce.mcp.email.support.shared.order.OrderOwnershipGate;
 import com.acme.ecommerce.mcp.email.support.shared.order.SharedCustomerFieldsEnricher;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
@@ -50,6 +53,7 @@ class SupportTemplateVarsEnricherTest {
   void setUp() {
     OrderItemsTableHtmlBuilder itemsTable = new OrderItemsTableHtmlBuilder();
     OrderContextMessageBuilder contextMessage = new OrderContextMessageBuilder();
+    OrderSummaryTableEnricher orderSummary = new OrderSummaryTableEnricher(itemsTable);
     enricher =
         new SupportTemplateVarsEnricher(
             orders,
@@ -57,11 +61,10 @@ class SupportTemplateVarsEnricherTest {
             new OrderOwnershipGate(),
             new SharedCustomerFieldsEnricher(),
             List.of(
-                new DeliverySupportTemplateEnrichment(new OrderSummaryTableEnricher(itemsTable)),
+                new DeliverySupportTemplateEnrichment(orderSummary),
                 new PaymentSupportTemplateEnrichment(
                     new PaymentSnapshotResolver(payments), contextMessage),
-                new RefundSupportTemplateEnrichment(
-                    new RefundTransactionTotals(), contextMessage)));
+                new RefundSupportTemplateEnrichment(new RefundTransactionTotals(), orderSummary)));
   }
 
   @Test
@@ -81,10 +84,10 @@ class SupportTemplateVarsEnricherTest {
     assertThat(out.get(DeliveryTemplateVar.SLA_DAYS)).isEqualTo("7");
     assertThat(out.get(DeliveryTemplateVar.TRACKING_CODE)).isEqualTo(DeliveryCopy.TRACKING_UNAVAILABLE);
     assertThat(out.get(DeliveryTemplateVar.ASSESSMENT)).asString().contains("SLA");
-    assertThat(out.get(DeliveryTemplateVar.ORDER_STATUS)).isEqualTo("Em processamento");
-    assertThat(out.get(DeliveryTemplateVar.ORDER_PAYMENT_STATUS)).isEqualTo("Pago / capturado");
-    assertThat(out.get(DeliveryTemplateVar.ORDER_TOTAL)).asString().contains("150");
-    assertThat(out.get(DeliveryTemplateVar.ORDER_ITEMS_ROWS)).asString().contains("Produto A");
+    assertThat(out.get(OrderSummaryTemplateVar.ORDER_STATUS)).isEqualTo("Em processamento");
+    assertThat(out.get(OrderSummaryTemplateVar.ORDER_PAYMENT_STATUS)).isEqualTo("Pago / capturado");
+    assertThat(out.get(OrderSummaryTemplateVar.ORDER_TOTAL)).asString().contains("150");
+    assertThat(out.get(OrderSummaryTemplateVar.ORDER_ITEMS_ROWS)).asString().contains("Produto A");
     verify(orders).findOrderDetail("10001");
   }
 
@@ -101,7 +104,7 @@ class SupportTemplateVarsEnricherTest {
     Map<String, Object> out =
         enricher.enrich(EmailTemplateType.SUPPORT_DELIVERY.templateId(), in, "cliente@example.com");
 
-    assertThat(out.get(DeliveryTemplateVar.ORDER_STATUS)).isEqualTo("Novo (recebido)");
+    assertThat(out.get(OrderSummaryTemplateVar.ORDER_STATUS)).isEqualTo("Novo (recebido)");
   }
 
   @Test
@@ -147,6 +150,26 @@ class SupportTemplateVarsEnricherTest {
     assertThat(out.get(PaymentTemplateVar.PAYMENT_STATUS)).isEqualTo("Pago / capturado");
     assertThat(out.get(PaymentTemplateVar.PAYMENT_AMOUNT)).asString().contains("150");
     assertThat(out.get(PaymentTemplateVar.PAYMENT_TRANSACTION_ID)).isEqualTo("TX-9");
+  }
+
+  @Test
+  void fillsRefundBoxAndOrderSummaryWithoutContextParagraph() {
+    when(orders.findOrderDetail("10001"))
+        .thenReturn(Optional.of(sampleOrder("pending", "new", "cod_pending")));
+
+    Map<String, Object> in = new LinkedHashMap<>();
+    in.put(TemplateVar.ORDER_NUMBER.key(), "10001");
+    in.put(TemplateVar.CASE_ID.key(), "c");
+
+    Map<String, Object> out =
+        enricher.enrich(EmailTemplateType.SUPPORT_REFUND.templateId(), in, "cliente@example.com");
+
+    assertThat(out.get(RefundTemplateVar.REFUND_AMOUNT)).isEqualTo(RefundCopy.AMOUNT_PENDING_REVIEW);
+    assertThat(out.get(OrderSummaryTemplateVar.ORDER_STATUS)).isEqualTo("Novo (recebido)");
+    assertThat(out.get(OrderSummaryTemplateVar.ORDER_SHIPMENT_STATUS)).isEqualTo("Aguardando despacho");
+    assertThat(out.get(OrderSummaryTemplateVar.ORDER_TOTAL)).asString().contains("150");
+    assertThat(out.get(OrderSummaryTemplateVar.ORDER_ITEMS_ROWS)).asString().contains("Produto B");
+    assertThat(out.get(TemplateVar.SUPPORT_MESSAGE.key())).isNull();
   }
 
   private static OrderDetail sampleOrder(String shipmentStatus) {

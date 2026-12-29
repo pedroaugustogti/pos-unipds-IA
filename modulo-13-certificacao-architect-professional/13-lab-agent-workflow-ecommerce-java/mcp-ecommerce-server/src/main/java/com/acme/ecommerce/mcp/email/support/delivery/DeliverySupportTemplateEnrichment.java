@@ -4,6 +4,7 @@ import com.acme.ecommerce.mcp.email.common.template.TemplateVars;
 import com.acme.ecommerce.mcp.email.support.shared.SupportEnrichmentContext;
 import com.acme.ecommerce.mcp.email.support.shared.SupportTemplateEnrichmentStrategy;
 import com.acme.ecommerce.mcp.email.support.shared.label.ShipmentStatusLabel;
+import com.acme.ecommerce.mcp.email.support.shared.order.OrderSummaryTableEnricher;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
 import org.springframework.stereotype.Component;
 

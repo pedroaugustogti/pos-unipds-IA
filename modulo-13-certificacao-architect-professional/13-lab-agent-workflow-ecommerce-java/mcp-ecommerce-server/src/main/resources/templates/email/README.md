@@ -37,7 +37,7 @@ Assuntos: `subjectTemplate()` da `<Tipo>EmailStrategy` de cada tipo (pacote `<su
 
 **purchase-confirmation:** `order_date`, `order_total`, `payment_method`, `payment_status`, `items_html`
 
-**support-refund:** `refund_status`, `refund_amount`, `refund_reason`
+**support-refund:** `refund_status`, `refund_amount`, `refund_reason`; resumo do pedido (enrich): `order_status`, `order_payment_status`, `order_shipment_status`, `order_total`, `order_items_rows` (HTML, `{{{ }}}`); `support_message` só para texto livre do agente
 
 **support-delivery:** `shipment_status`, `assessment`, `sla_days`, `tracking_code`
 
