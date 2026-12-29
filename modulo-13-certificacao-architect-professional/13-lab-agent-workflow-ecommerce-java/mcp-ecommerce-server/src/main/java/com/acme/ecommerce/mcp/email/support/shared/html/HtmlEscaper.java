@@ -1,6 +1,7 @@
 package com.acme.ecommerce.mcp.email.support.shared.html;
 
-final class HtmlEscaper {
+/** Escape mínimo de texto para dentro de HTML (blocos montados em Java). */
+public final class HtmlEscaper {
 
   private static final String AMP = "&amp;";
   private static final String LT = "&lt;";
@@ -9,7 +10,7 @@ final class HtmlEscaper {
 
   private HtmlEscaper() {}
 
-  static String escape(String value) {
+  public static String escape(String value) {
     if (value == null) {
       return "";
     }

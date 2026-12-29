@@ -49,7 +49,18 @@ public class SupportTemplateVarsEnricher {
     if (!EmailTemplateType.fromTemplateId(templateId).map(EmailTemplateType::supportReply).orElse(false)) {
       return vars;
     }
-    return buildContext(templateId, vars, recipientEmail).map(this::applyEnrichment).orElse(vars);
+    TemplateVars safeVars = withoutAgentRawHtml(templateId, vars);
+    return buildContext(templateId, safeVars, recipientEmail)
+        .map(this::applyEnrichment)
+        .orElse(safeVars);
+  }
+
+  /** HTML sem escape nunca vem do agente: mesmo sem enrich (pedido de outro cliente), sai vazio. */
+  private TemplateVars withoutAgentRawHtml(String templateId, TemplateVars vars) {
+    TemplateVars copy = vars.copy();
+    Optional.ofNullable(strategies.get(templateId))
+        .ifPresent(strategy -> copy.removeAll(strategy.rawHtmlKeys()));
+    return copy;
   }
 
   private Optional<SupportEnrichmentContext> buildContext(

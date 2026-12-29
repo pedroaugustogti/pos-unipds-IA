@@ -1,6 +1,7 @@
 package com.acme.ecommerce.mcp.email.common.template;
 
 import com.acme.ecommerce.mcp.email.common.format.TemplateText;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -60,6 +61,10 @@ public final class TemplateVars {
       return;
     }
     putIfPresentText(key, value);
+  }
+
+  public void removeAll(Collection<String> keys) {
+    keys.forEach(values::remove);
   }
 
   public Map<String, Object> toMap() {

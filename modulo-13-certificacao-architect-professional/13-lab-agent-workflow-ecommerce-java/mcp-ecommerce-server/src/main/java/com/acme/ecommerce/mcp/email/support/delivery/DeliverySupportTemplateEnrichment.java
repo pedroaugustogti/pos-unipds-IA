@@ -5,7 +5,9 @@ import com.acme.ecommerce.mcp.email.support.shared.SupportEnrichmentContext;
 import com.acme.ecommerce.mcp.email.support.shared.SupportTemplateEnrichmentStrategy;
 import com.acme.ecommerce.mcp.email.support.shared.label.ShipmentStatusLabel;
 import com.acme.ecommerce.mcp.email.support.shared.order.OrderSummaryTableEnricher;
+import com.acme.ecommerce.mcp.email.support.shared.order.OrderSummaryTemplateVar;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
+import java.util.Set;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -20,6 +22,11 @@ public class DeliverySupportTemplateEnrichment implements SupportTemplateEnrichm
   @Override
   public String templateId() {
     return EmailTemplateType.SUPPORT_DELIVERY.templateId();
+  }
+
+  @Override
+  public Set<String> rawHtmlKeys() {
+    return Set.of(OrderSummaryTemplateVar.ORDER_ITEMS_ROWS);
   }
 
   @Override

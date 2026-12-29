@@ -23,6 +23,11 @@ class SupportRefundEmailRenderTest {
         .contains("Aguardando despacho")
         .contains("R$ 124,90")
         .contains("<tr><td>Garrafa &amp; tampa</td></tr>")
+        .contains("Recebemos sua solicitação")
+        .contains("<p>Aviso</p>")
+        .contains("Próximos passos")
+        .contains("<ol><li>Revisar</li></ol>")
+        .doesNotContain("Analisamos")
         .doesNotContain("Consultamos o pedido")
         .doesNotContain("{{");
   }
@@ -46,6 +51,8 @@ class SupportRefundEmailRenderTest {
     vars.put("order_shipment_status", "Aguardando despacho");
     vars.put("order_total", "R$ 124,90");
     vars.put("order_items_rows", "<tr><td>Garrafa &amp; tampa</td></tr>");
+    vars.put("refund_notice_html", "<p>Aviso</p>");
+    vars.put("refund_next_steps_html", "<ol><li>Revisar</li></ol>");
     vars.put("support_message", supportMessage);
     vars.put("store_name", "Acme Commerce");
     vars.put("support_email", "suporte@loja.example");

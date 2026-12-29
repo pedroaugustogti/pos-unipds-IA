@@ -170,6 +170,58 @@ class SupportTemplateVarsEnricherTest {
     assertThat(out.get(OrderSummaryTemplateVar.ORDER_TOTAL)).asString().contains("150");
     assertThat(out.get(OrderSummaryTemplateVar.ORDER_ITEMS_ROWS)).asString().contains("Produto B");
     assertThat(out.get(TemplateVar.SUPPORT_MESSAGE.key())).isNull();
+    assertThat(out.get(RefundTemplateVar.REFUND_NOTICE_HTML))
+        .asString()
+        .contains("ainda não foi despachado e o pagamento ainda não foi confirmado");
+    assertThat(out.get(RefundTemplateVar.REFUND_NEXT_STEPS_HTML))
+        .asString()
+        .contains("<ol")
+        .contains("neste mesmo fio");
+  }
+
+  @Test
+  void refundOmitsNoticeWhenOrderWasDelivered() {
+    when(orders.findOrderDetail("10001"))
+        .thenReturn(Optional.of(sampleOrder("delivered", "completed", "paid")));
+
+    Map<String, Object> out =
+        enricher.enrich(
+            EmailTemplateType.SUPPORT_REFUND.templateId(), refundInput(), "cliente@example.com");
+
+    assertThat(out.get(RefundTemplateVar.REFUND_NOTICE_HTML)).isNull();
+  }
+
+  @Test
+  void keepsReasonSummarizedByAgent() {
+    when(orders.findOrderDetail("10001")).thenReturn(Optional.of(sampleOrder("delivered")));
+    Map<String, Object> in = refundInput();
+    in.put(RefundTemplateVar.REFUND_REASON, "Tampa com defeito, vazando");
+
+    Map<String, Object> out =
+        enricher.enrich(EmailTemplateType.SUPPORT_REFUND.templateId(), in, "cliente@example.com");
+
+    assertThat(out.get(RefundTemplateVar.REFUND_REASON)).isEqualTo("Tampa com defeito, vazando");
+  }
+
+  @Test
+  void dropsRawHtmlSentByAgentEvenWithoutEnrichment() {
+    when(orders.findOrderDetail("10001")).thenReturn(Optional.of(sampleOrder("pending")));
+    Map<String, Object> in = refundInput();
+    in.put(RefundTemplateVar.REFUND_NOTICE_HTML, "<a href=\"https://x\">clique</a>");
+    in.put(OrderSummaryTemplateVar.ORDER_ITEMS_ROWS, "<script>x</script>");
+
+    Map<String, Object> out =
+        enricher.enrich(EmailTemplateType.SUPPORT_REFUND.templateId(), in, "outro@example.com");
+
+    assertThat(out).doesNotContainKeys(
+        RefundTemplateVar.REFUND_NOTICE_HTML, OrderSummaryTemplateVar.ORDER_ITEMS_ROWS);
+  }
+
+  private static Map<String, Object> refundInput() {
+    Map<String, Object> in = new LinkedHashMap<>();
+    in.put(TemplateVar.ORDER_NUMBER.key(), "10001");
+    in.put(TemplateVar.CASE_ID.key(), "c");
+    return in;
   }
 
   private static OrderDetail sampleOrder(String shipmentStatus) {

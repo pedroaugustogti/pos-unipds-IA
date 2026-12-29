@@ -20,6 +20,7 @@ public final class SupportRefundEmailParams implements EmailTemplateParams {
   private final String supportEmail;
   private final String supportMessage;
   private final OrderSummaryParams orderSummary;
+  private final RefundGuidanceParams guidance;
 
   public SupportRefundEmailParams(
       String caseId,
@@ -32,7 +33,8 @@ public final class SupportRefundEmailParams implements EmailTemplateParams {
       String storeName,
       String supportEmail,
       String supportMessage,
-      OrderSummaryParams orderSummary) {
+      OrderSummaryParams orderSummary,
+      RefundGuidanceParams guidance) {
     this.caseId = Objects.toString(caseId, "");
     this.customerEmail = Objects.toString(customerEmail, "");
     this.customerName = Objects.toString(customerName, "");
@@ -45,6 +47,7 @@ public final class SupportRefundEmailParams implements EmailTemplateParams {
     this.supportMessage = Objects.toString(supportMessage, "");
     this.orderSummary =
         orderSummary != null ? orderSummary : new OrderSummaryParams(null, null, null, null, null);
+    this.guidance = guidance != null ? guidance : new RefundGuidanceParams(null, null);
   }
 
   @Override
@@ -68,6 +71,7 @@ public final class SupportRefundEmailParams implements EmailTemplateParams {
   public Map<String, String> rawPlaceholders() {
     Map<String, String> m = new LinkedHashMap<>();
     orderSummary.putRawPlaceholders(m);
+    guidance.putRawPlaceholders(m);
     return m;
   }
 }

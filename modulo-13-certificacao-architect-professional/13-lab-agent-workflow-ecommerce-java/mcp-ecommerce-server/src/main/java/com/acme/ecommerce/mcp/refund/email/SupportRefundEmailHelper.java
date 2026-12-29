@@ -5,6 +5,7 @@ import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateLoader;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateType;
 import com.acme.ecommerce.mcp.email.typed.shared.EmailTemplateUtil;
 import com.acme.ecommerce.mcp.email.typed.shared.OrderSummaryParams;
+import com.acme.ecommerce.mcp.refund.dto.RefundGuidanceParams;
 import com.acme.ecommerce.mcp.refund.dto.SupportRefundEmailParams;
 import java.util.Map;
 import org.springframework.stereotype.Component;
@@ -25,7 +26,8 @@ public class SupportRefundEmailHelper {
         EmailTemplateUtil.text(data, "store_name"),
         EmailTemplateUtil.text(data, "support_email"),
         EmailTemplateUtil.text(data, "support_message"),
-        OrderSummaryParams.from(data));
+        OrderSummaryParams.from(data),
+        RefundGuidanceParams.from(data));
   }
 
   public SupportRefundEmailStrategy strategy(SupportRefundEmailParams params) {
