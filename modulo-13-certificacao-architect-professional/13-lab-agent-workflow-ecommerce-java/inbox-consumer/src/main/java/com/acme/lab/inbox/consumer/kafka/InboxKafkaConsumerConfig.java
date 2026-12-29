@@ -1,28 +1,27 @@
 package com.acme.lab.inbox.consumer.kafka;
 
+import com.acme.lab.inbox.consumer.ConsumeFailureHandler;
+import com.acme.lab.inbox.consumer.reliability.InboxRateLimitProperties;
+import com.acme.lab.inbox.consumer.reliability.TransientAwareErrorHandlerFactory;
 import com.acme.lab.inbox.kafka.InboxQueueMessage;
 import java.util.HashMap;
 import java.util.Map;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.boot.kafka.autoconfigure.KafkaConfigBuilder;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.kafka.autoconfigure.KafkaProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
 import org.springframework.kafka.listener.ContainerProperties;
-import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
-import org.springframework.util.backoff.FixedBackOff;
 
 @Configuration
+@EnableConfigurationProperties(InboxRateLimitProperties.class)
 public class InboxKafkaConsumerConfig {
-
-  private static final Logger log = LoggerFactory.getLogger(InboxKafkaConsumerConfig.class);
 
   @Bean
   ConsumerFactory<String, InboxQueueMessage> inboxConsumerFactory(KafkaProperties kafkaProperties) {
@@ -37,20 +36,15 @@ public class InboxKafkaConsumerConfig {
   @Bean
   ConcurrentKafkaListenerContainerFactory<String, InboxQueueMessage>
       inboxKafkaListenerContainerFactory(
-          ConsumerFactory<String, InboxQueueMessage> inboxConsumerFactory) {
+          ConsumerFactory<String, InboxQueueMessage> inboxConsumerFactory,
+          InboxRateLimitProperties rateLimitProperties,
+          ConsumeFailureHandler failureHandler) {
     var factory = new ConcurrentKafkaListenerContainerFactory<String, InboxQueueMessage>();
     factory.setConsumerFactory(inboxConsumerFactory);
     factory.getContainerProperties().setAckMode(ContainerProperties.AckMode.RECORD);
+    // Falha temporária (429/529/timeout): espera exponencial no lugar; demais: só log.
     factory.setCommonErrorHandler(
-        new DefaultErrorHandler(
-            (record, ex) ->
-                log.error(
-                    "kafka_listener_failed topic={} partition={} offset={} err={}",
-                    record.topic(),
-                    record.partition(),
-                    record.offset(),
-                    ex.getMessage()),
-            new FixedBackOff(0L, 0L)));
+        TransientAwareErrorHandlerFactory.create(rateLimitProperties, failureHandler));
     return factory;
   }
 }
