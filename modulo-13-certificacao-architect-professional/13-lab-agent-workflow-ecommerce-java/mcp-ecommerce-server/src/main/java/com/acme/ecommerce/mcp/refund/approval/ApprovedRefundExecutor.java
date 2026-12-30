@@ -19,9 +19,10 @@ import org.springframework.stereotype.Component;
  *
  * <ul>
  *   <li>Sucesso: EXECUTED, com o refund_id.
- *   <li>Pagamento ainda não capturado: WAITING_PAYMENT, e tenta de novo no próximo ciclo.
+ *   <li>Pagamento ainda não capturado: WAITING_PAYMENT, envia o aviso padrão ao cliente (uma vez) e tenta de novo
+ *       no próximo ciclo.
  *   <li>Outro erro de negócio: FAILED, sem repetir sozinho.
- *   <li>Erro transitório (banco): sem mudar o estado, tenta de novo no próximo ciclo.
+ *   <li>Erro transitório (banco ou envio): sem mudar o estado; tenta de novo no próximo ciclo.
  * </ul>
  */
 @Component
@@ -41,10 +42,13 @@ public class ApprovedRefundExecutor {
 
   private final RefundApprovalRepository repository;
   private final RefundService refunds;
+  private final PaymentNotConfirmedNotifier notifier;
 
-  public ApprovedRefundExecutor(RefundApprovalRepository repository, RefundService refunds) {
+  public ApprovedRefundExecutor(
+      RefundApprovalRepository repository, RefundService refunds, PaymentNotConfirmedNotifier notifier) {
     this.repository = repository;
     this.refunds = refunds;
+    this.notifier = notifier;
   }
 
   @Scheduled(fixedDelayString = "${acme.refund-approval.execution-interval-ms:30000}")
@@ -72,6 +76,7 @@ public class ApprovedRefundExecutor {
       String message = e.getMessage() == null ? "erro" : e.getMessage();
       if (message.startsWith(WAITING_PREFIX)) {
         repository.markWaitingPayment(row.id(), message);
+        noticeOnce(row);
         log.info("aprovacao {} aguarda pagamento capturado", row.id());
         return Result.WAITING_PAYMENT;
       }
@@ -81,6 +86,20 @@ public class ApprovedRefundExecutor {
     } catch (RuntimeException e) {
       log.warn("aprovacao {} com erro transitório (tenta de novo): {}", row.id(), e.getClass().getSimpleName());
       return Result.TRANSIENT;
+    }
+  }
+
+  /** Aviso padrão uma única vez por solicitação. Falha de envio fica para o próximo ciclo. */
+  private void noticeOnce(ReadyToExecute row) {
+    if (row.noticeSent()) {
+      return;
+    }
+    try {
+      notifier.send(row.claimantEmail(), row.id(), row.orderRef(), row.amountCents(), row.currency());
+      repository.markPaymentNoticeSent(row.id());
+      log.info("aprovacao {}: aviso de pagamento não confirmado enviado", row.id());
+    } catch (Exception e) {
+      log.warn("aprovacao {}: aviso de pagamento não enviado (tenta de novo): {}", row.id(), e.getClass().getSimpleName());
     }
   }
 }

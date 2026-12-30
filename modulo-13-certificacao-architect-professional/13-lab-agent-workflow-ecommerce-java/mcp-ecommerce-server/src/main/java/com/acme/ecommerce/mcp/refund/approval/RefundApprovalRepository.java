@@ -25,7 +25,8 @@ public class RefundApprovalRepository {
 
   /** Aprovação já dada e ainda não executada, com os dados para reexecutar o process_refund. */
   public record ReadyToExecute(
-      UUID id, String orderRef, String claimantEmail, long amountCents, String currency, String reasonId) {}
+      UUID id, String orderRef, String claimantEmail, long amountCents, String currency, String reasonId,
+      boolean noticeSent) {}
 
   /** Solicitação ainda aberta (PENDING ou NOTIFIED) para estes argumentos. */
   public Optional<Active> findOpen(String argsHash) {
@@ -125,7 +126,8 @@ public class RefundApprovalRepository {
   public List<ReadyToExecute> findReadyToExecute(int limit) {
     return jdbc.query(
         """
-        SELECT id, order_ref, claimant_email, amount_cents, currency, reason_id
+        SELECT id, order_ref, claimant_email, amount_cents, currency, reason_id,
+               payment_notice_sent_at IS NOT NULL AS notice_sent
           FROM refund_approval_requests
          WHERE status = 'APPROVED'
            AND execution_status IN ('NOT_EXECUTED', 'WAITING_PAYMENT')
@@ -140,8 +142,13 @@ public class RefundApprovalRepository {
                 rs.getString("claimant_email"),
                 rs.getLong("amount_cents"),
                 rs.getString("currency").trim(),
-                rs.getString("reason_id")),
+                rs.getString("reason_id"),
+                rs.getBoolean("notice_sent")),
         limit);
+  }
+
+  public void markPaymentNoticeSent(UUID requestId) {
+    jdbc.update("UPDATE refund_approval_requests SET payment_notice_sent_at = now() WHERE id = ?", requestId);
   }
 
   public void markExecuted(UUID requestId, String refundId) {
