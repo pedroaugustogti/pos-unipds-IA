@@ -159,6 +159,20 @@ class ApprovalSecurityWebTest {
   }
 
   @Test
+  void openingALinkWithRealSizedTokensSendsTheCode() throws Exception {
+    String token = "A".repeat(300) + "." + "B".repeat(43);
+    String next = "/approvals/" + ID + "?a=" + token + "&r=" + token.replace("A", "C");
+    when(approvals.linkOpen(eq(UUID.fromString(ID)), eq(token), eq(token.replace("A", "C")))).thenReturn(true);
+    when(codes.hasActiveCode(any())).thenReturn(false);
+    when(codes.sendCode(any())).thenReturn(SendOutcome.SENT);
+
+    mvc.perform(get("/login").param("next", next))
+        .andExpect(status().isOk())
+        .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"code\"")));
+    verify(codes, times(1)).sendCode(any());
+  }
+
+  @Test
   void loginWithoutAnApprovalLinkNeverSendsACode() throws Exception {
     mvc.perform(get("/login")).andExpect(status().isOk());
     mvc.perform(get("/login").param("next", "https://evil.example/approvals/" + ID)).andExpect(status().isOk());

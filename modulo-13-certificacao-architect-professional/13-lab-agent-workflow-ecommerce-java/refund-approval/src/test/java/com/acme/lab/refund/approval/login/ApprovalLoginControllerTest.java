@@ -14,6 +14,21 @@ class ApprovalLoginControllerTest {
     assertThat(ApprovalLoginController.safeNext(next)).contains(next);
   }
 
+  // Tokens reais do e-mail: base64url de ~300 caracteres cada, então a query passa de 600.
+  @Test
+  void acceptsAnApprovalLinkWithRealSizedTokens() {
+    String token = "A".repeat(300) + "." + "B".repeat(43);
+    String next = "/approvals/" + ID + "?a=" + token + "&r=" + token.replace("A", "C");
+    assertThat(next.length()).isGreaterThan(600);
+    assertThat(ApprovalLoginController.safeNext(next)).contains(next);
+  }
+
+  @Test
+  void stillRejectsAbsurdlyLongDestinations() {
+    String next = "/approvals/" + ID + "?a=" + "A".repeat(2100);
+    assertThat(ApprovalLoginController.safeNext(next)).isEmpty();
+  }
+
   @Test
   void rejectsAnythingThatIsNotAnApprovalPage() {
     assertThat(ApprovalLoginController.safeNext(null)).isEmpty();

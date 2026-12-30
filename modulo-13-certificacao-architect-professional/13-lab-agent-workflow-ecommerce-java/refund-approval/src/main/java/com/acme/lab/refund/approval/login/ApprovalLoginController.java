@@ -39,7 +39,7 @@ public class ApprovalLoginController {
 
   /** Destino depois do login: só a página de uma aprovação, sem redirecionar para outro site. */
   private static final Pattern SAFE_NEXT =
-      Pattern.compile("^/approvals/[0-9a-fA-F-]{36}(\\?[A-Za-z0-9._~%=&+-]{0,512})?$");
+      Pattern.compile("^/approvals/[0-9a-fA-F-]{36}(\\?[A-Za-z0-9._~%=&+-]{0,2048})?$");
 
   /** Link de aprovação exato, como o e-mail o monta: {@code /approvals/{id}?a=...&r=...}. */
   private static final Pattern LINK =
