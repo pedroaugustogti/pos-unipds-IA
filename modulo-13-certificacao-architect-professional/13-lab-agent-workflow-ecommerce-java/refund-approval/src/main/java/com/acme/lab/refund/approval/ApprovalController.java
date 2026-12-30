@@ -67,9 +67,10 @@ public class ApprovalController {
   public ResponseEntity<String> reject(
       @PathVariable UUID id,
       @RequestParam(value = "t", required = false) String token,
+      @RequestParam(value = "motivo", required = false) String motivo,
       HttpServletRequest request,
       Authentication auth) {
-    return decision(service.reject(id, token, client(request, auth)));
+    return decision(service.reject(id, token, motivo, client(request, auth)));
   }
 
   private ResponseEntity<String> decision(Outcome outcome) {

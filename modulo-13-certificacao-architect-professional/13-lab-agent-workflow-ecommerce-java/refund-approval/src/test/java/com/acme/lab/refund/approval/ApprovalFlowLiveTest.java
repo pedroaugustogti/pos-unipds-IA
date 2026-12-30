@@ -180,11 +180,19 @@ class ApprovalFlowLiveTest {
   @Test
   void rejectionViaFormEndsTheRequestAndAnyLaterApprovalFails() throws Exception {
     mvc.perform(post("/approvals/" + requestId + "/reject").with(httpBasic(USER, PASSWORD))
-            .contentType(MediaType.APPLICATION_FORM_URLENCODED).param("t", rejectToken))
+            .contentType(MediaType.APPLICATION_FORM_URLENCODED).param("t", rejectToken)
+            .param("motivo", "Produto fora da política de troca"))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Reembolso recusado")));
 
     assertThat(dbStatus()).isEqualTo("REJECTED");
+    String note = jdbc.queryForObject(
+        "SELECT decision_note FROM refund_approval_requests WHERE id = ?", String.class, requestId);
+    assertThat(note).isEqualTo("Produto fora da política de troca");
+    String eventDetail = jdbc.queryForObject(
+        "SELECT detail FROM refund_approval_events WHERE request_id = ? AND action = 'reject' AND outcome = 'REJECTED'",
+        String.class, requestId);
+    assertThat(eventDetail).isEqualTo("Produto fora da política de troca");
     assertThat(used(rejectTokenId)).isTrue();
 
     mvc.perform(post("/approvals/" + requestId + "/approve").with(httpBasic(USER, PASSWORD))

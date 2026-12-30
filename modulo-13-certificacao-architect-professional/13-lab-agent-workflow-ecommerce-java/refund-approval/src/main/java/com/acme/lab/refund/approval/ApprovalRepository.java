@@ -71,14 +71,15 @@ class ApprovalRepository {
         requestId);
   }
 
-  int markRejected(UUID requestId, String decidedBy) {
+  int markRejected(UUID requestId, String decidedBy, String note) {
     return jdbc.update(
         """
         UPDATE refund_approval_requests
-           SET status = 'REJECTED', decided_by = ?, decided_at = now()
+           SET status = 'REJECTED', decided_by = ?, decided_at = now(), decision_note = ?
          WHERE id = ? AND status IN ('PENDING','NOTIFIED')
         """,
         decidedBy,
+        note,
         requestId);
   }
 
@@ -104,7 +105,7 @@ class ApprovalRepository {
         clientIp,
         forwardedFor,
         truncate(userAgent, 300),
-        truncate(detail, 300));
+        truncate(detail, 500));
   }
 
   private static String truncate(String s, int max) {

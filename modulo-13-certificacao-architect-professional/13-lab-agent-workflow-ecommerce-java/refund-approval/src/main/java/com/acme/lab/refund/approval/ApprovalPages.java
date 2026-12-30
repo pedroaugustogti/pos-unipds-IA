@@ -54,8 +54,7 @@ final class ApprovalPages {
           "Aprovar o reembolso de " + valor + " do pedido " + pedido + "? A aprovação só vale para uma execução do reembolso."));
     }
     if (review.canReject()) {
-      actions.append(form(id, "reject", rejectToken, "Recusar reembolso", "btn-reject",
-          "Recusar o reembolso de " + valor + " do pedido " + pedido + "? A recusa encerra esta solicitação."));
+      actions.append(rejectForm(id, rejectToken, pedido, valor));
     }
     if (actions.length() > 0) {
       body.append("<div class=\"actions\">").append(actions).append("</div>");
@@ -103,6 +102,16 @@ final class ApprovalPages {
       return message(Outcome.PAYMENT_NOT_CAPTURED);
     }
     return message(review.approve());
+  }
+
+  /** Recusa com campo de motivo opcional. O alerta de confirmação continua no botão. */
+  private static String rejectForm(UUID id, String token, String pedido, String valor) {
+    return "<form method=\"post\" action=\"/approvals/" + id + "/reject\" "
+        + "onsubmit=\"" + esc("return confirm('" + jsEscape("Recusar o reembolso de " + valor + " do pedido " + pedido + "? A recusa encerra esta solicitação.") + "');") + "\">"
+        + "<input type=\"hidden\" name=\"t\" value=\"" + esc(token) + "\">"
+        + "<label style=\"display:block;font-size:13px;color:#374151;margin-bottom:4px\">Motivo da recusa (opcional)</label>"
+        + "<textarea name=\"motivo\" maxlength=\"500\" rows=\"3\" style=\"width:100%;box-sizing:border-box;font:inherit;padding:8px\"></textarea>"
+        + "<button type=\"submit\" class=\"btn-reject\">Recusar reembolso</button></form>";
   }
 
   private static String form(UUID id, String action, String token, String label, String cssClass, String confirmText) {

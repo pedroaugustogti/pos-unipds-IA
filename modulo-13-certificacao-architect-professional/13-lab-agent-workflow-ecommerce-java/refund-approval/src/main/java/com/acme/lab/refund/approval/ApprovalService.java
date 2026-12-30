@@ -118,25 +118,35 @@ public class ApprovalService {
       log(requestId, "approve", Outcome.PAYMENT_NOT_CAPTURED.name(), client, "payment_status=" + paymentStatus);
       return Outcome.PAYMENT_NOT_CAPTURED;
     }
-    Outcome result = decide(c, requestId, client, Outcome.APPROVED, true);
+    Outcome result = decide(c, requestId, client, Outcome.APPROVED, true, null);
     log(requestId, "approve", result.name(), client, null);
     return result;
   }
 
   /** Recusa (POST): mesmas regras de token e de solicitação aberta; não exige pagamento capturado. */
-  public Outcome reject(UUID requestId, String token, Client client) {
+  public Outcome reject(UUID requestId, String token, String motivo, Client client) {
     Checked c = check(requestId, token, Action.REJECT);
+    String note = normalizeNote(motivo);
     if (c.outcome() != Outcome.OK) {
-      log(requestId, "reject", c.outcome().name(), client, null);
+      log(requestId, "reject", c.outcome().name(), client, note);
       return c.outcome();
     }
-    Outcome result = decide(c, requestId, client, Outcome.REJECTED, false);
-    log(requestId, "reject", result.name(), client, null);
+    Outcome result = decide(c, requestId, client, Outcome.REJECTED, false, note);
+    log(requestId, "reject", result.name(), client, note);
     return result;
   }
 
+  /** Motivo opcional da recusa: vazio vira null; limite de 500 caracteres. */
+  static String normalizeNote(String motivo) {
+    if (motivo == null || motivo.isBlank()) {
+      return null;
+    }
+    String t = motivo.trim();
+    return t.length() > 500 ? t.substring(0, 500) : t;
+  }
+
   /** Grava a decisão e marca o token como usado, na mesma transação. Reverte se algo já mudou. */
-  private Outcome decide(Checked c, UUID requestId, Client client, Outcome target, boolean approve) {
+  private Outcome decide(Checked c, UUID requestId, Client client, Outcome target, boolean approve, String note) {
     return tx.execute(
         status -> {
           if (repository.markTokenUsed(c.token().id()) != 1) {
@@ -146,7 +156,7 @@ public class ApprovalService {
           int changed =
               approve
                   ? repository.markApproved(requestId, client.actor())
-                  : repository.markRejected(requestId, client.actor());
+                  : repository.markRejected(requestId, client.actor(), note);
           if (changed != 1) {
             status.setRollbackOnly();
             return Outcome.NOT_PENDING;
