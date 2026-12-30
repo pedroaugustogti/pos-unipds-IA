@@ -31,8 +31,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 /**
- * Reembolso parcial sobre um pedido pago no Stripe: valor enviado ao Stripe, chave por refund, status do pedido
- * e limite do total. Razão em memória: cada refund gravado vira linha que os próximos cálculos leem.
+ * Reembolso parcial sobre um pedido pago no Stripe: valor enviado ao Stripe, chave por refund, status do pedido,
+ * limite do total e regra de aprovação pelo total do pedido. Razão em memória: cada refund gravado vira linha que
+ * os próximos cálculos leem.
  */
 class RefundServicePartialRefundTest {
 
@@ -42,6 +43,7 @@ class RefundServicePartialRefundTest {
   private final List<PaymentTransactionEntity> ledger = new ArrayList<>();
   private final StripeRefundClient stripe = mock(StripeRefundClient.class);
   private final SalesOrderRepository orders = mock(SalesOrderRepository.class);
+  private final RefundApprovalService approvals = mock(RefundApprovalService.class);
   private final SalesOrderEntity order = new SalesOrderEntity();
   private RefundService service;
 
@@ -64,10 +66,16 @@ class RefundServicePartialRefundTest {
     capture.setAmount(new BigDecimal("124.90"));
     ledger.add(capture);
 
+    when(orders.resolveForUpdate(any())).thenReturn(Optional.of(order));
+    when(stripe.refund(eq(PAYMENT_INTENT), anyLong(), anyString()))
+        .thenAnswer(inv -> new StripeRefundClient.Refund("re_" + ledger.size(), "succeeded"));
+    build(100_000L);
+  }
+
+  /** Monta o serviço com o limite automático dado; o razão e o Stripe são os mesmos entre montagens. */
+  private void build(long autoMaxCents) {
     AcmeMcpProperties props = mock(AcmeMcpProperties.class);
-    // Limite automático alto só para isolar a mecânica do parcial; o limite de R$ 100 e a aprovação são
-    // cobertos em RefundServiceApprovalTest.
-    when(props.autoMaxCents()).thenReturn(1_000_000L);
+    when(props.autoMaxCents()).thenReturn(autoMaxCents);
     PaymentTransactionRepository txs = mock(PaymentTransactionRepository.class);
     when(txs.findByOrderIdOrderByIdAsc(any())).thenAnswer(inv -> List.copyOf(ledger));
     when(txs.save(any()))
@@ -79,13 +87,7 @@ class RefundServicePartialRefundTest {
             });
     OrderMcpMapper mapper = mock(OrderMcpMapper.class);
     when(mapper.toTxMap(any())).thenReturn(Map.of());
-    when(orders.resolveForUpdate(any())).thenReturn(Optional.of(order));
-    when(stripe.refund(eq(PAYMENT_INTENT), anyLong(), anyString()))
-        .thenAnswer(inv -> new StripeRefundClient.Refund("re_" + ledger.size(), "succeeded"));
-
-    service =
-        new RefundService(
-            orders, txs, mapper, props, mock(RefundApprovalService.class), stripe);
+    service = new RefundService(orders, txs, mapper, props, approvals, stripe);
   }
 
   private void partial(long cents) {
@@ -140,5 +142,33 @@ class RefundServicePartialRefundTest {
         .isInstanceOf(ToolFailure.class)
         .hasMessageContaining("maior que zero");
     verify(stripe, times(0)).refund(anyString(), anyLong(), anyString());
+  }
+
+  @Test
+  void partialOnOrderAboveLimitNeedsApprovalEvenIfTheRefundIsSmall() {
+    build(10_000L);
+    when(approvals.consumeApproval(anyString(), anyString(), anyLong(), anyString(), anyString()))
+        .thenReturn(false);
+    when(approvals.requestApproval(any(), any(), anyString(), anyString(), anyLong(), anyString(), anyString(), any(), any()))
+        .thenReturn(new RefundApprovalService.Outcome(UUID.randomUUID(), true, "e-mail enviado"));
+
+    assertThatThrownBy(() -> partial(3500L))
+        .isInstanceOf(ToolFailure.class)
+        .hasMessageContaining("hitl_required");
+    verify(stripe, times(0)).refund(anyString(), anyLong(), anyString());
+  }
+
+  @Test
+  void partialOnOrderUpToLimitIsAutomatic() {
+    order.setGrandTotal(new BigDecimal("100.00"));
+    order.setPaymentStatus("stripe_captured");
+    ledger.get(0).setAmount(new BigDecimal("100.00"));
+    build(10_000L);
+
+    partial(3500L);
+
+    verify(stripe).refund(eq(PAYMENT_INTENT), eq(3500L), anyString());
+    verify(approvals, times(0))
+        .requestApproval(any(), any(), anyString(), anyString(), anyLong(), anyString(), anyString(), any(), any());
   }
 }

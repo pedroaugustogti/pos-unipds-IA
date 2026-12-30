@@ -164,7 +164,8 @@ public class RefundService {
               + " solicitado="
               + amountCents);
     }
-    if (refundedBefore + amountCents > properties.autoMaxCents()) {
+    // Regra do lab: pedido com total acima do limite automático exige aprovação humana, mesmo se o refund for parcial.
+    if (totalCents > properties.autoMaxCents()) {
       // Aprovação humana: consome uma aprovação válida (uso único) ou abre pedido e envia e-mail.
       // Consumo antes da gravação: se a gravação falhar, o rollback não devolve a aprovação (fail-closed).
       if (!approvals.consumeApproval(orderId, claimantEmail, amountCents, currency, reasonId)) {
