@@ -19,7 +19,8 @@ public enum EmailTemplateType {
   PAYMENT_REFUNDED("payment-refunded", "html/outbound/refunded/payment-refunded.html", false),
   SUPPORT_REFUND("support-refund", "html/support/refund/support-refund.html", true),
   SUPPORT_DELIVERY("support-delivery", "html/support/delivery/support-delivery.html", true),
-  SUPPORT_PAYMENT("support-payment", "html/support/payment/support-payment.html", true);
+  SUPPORT_PAYMENT("support-payment", "html/support/payment/support-payment.html", true),
+  SUPPORT_MISSING_ORDER("support-missing-order", "html/support/missing-order/support-missing-order.html", true);
 
   private final String templateId;
   private final String relativePath;

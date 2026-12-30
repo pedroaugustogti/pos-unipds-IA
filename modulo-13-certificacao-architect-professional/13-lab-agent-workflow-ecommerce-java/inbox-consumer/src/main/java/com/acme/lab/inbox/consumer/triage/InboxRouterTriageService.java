@@ -83,18 +83,97 @@ public class InboxRouterTriageService {
     this.leadTriage = leadTriage;
   }
 
+  /**
+   * {@code lookup_order} determinístico antes da triagem (pelas tools do router, com os hooks). O
+   * número do pedido vem do brief (extração já existente). Sem pedido identificado devolve null.
+   */
+  String preLookupOrder(InboxEmailEntity email, TriageBrief brief, ToolCallback[] tools)
+      throws Exception {
+    RouterTriagePrompts.RouterCaseJson caseJson = RouterTriagePrompts.RouterCaseJson.from(brief);
+    String orderId = caseJson.orderId();
+    String from = caseJson.fromEmail();
+    if (orderId == null || orderId.isBlank() || from == null || from.isBlank()) {
+      log.info("pre_lookup_skipped emailId={} reason=order_or_sender_missing", email.getId());
+      return null;
+    }
+    ToolCallback lookup =
+        java.util.Arrays.stream(tools)
+            .filter(t -> "lookup_order".equals(t.getToolDefinition().name()))
+            .findFirst()
+            .orElse(null);
+    if (lookup == null) {
+      log.warn("pre_lookup_no_lookup_order_tool emailId={}", email.getId());
+      return null;
+    }
+    String args = objectMapper.writeValueAsString(java.util.Map.of("order_id", orderId, "claimant_email", from));
+    String result = lookup.call(args);
+    log.info("pre_lookup_order emailId={} orderId={}", email.getId(), orderId);
+    return result;
+  }
+
+  /**
+   * E-mail padrão pedindo o número do pedido (template support-missing-order, texto fixo). Envio pela
+   * tool send_email do MCP, sem LLM. Caso fica em IN_PROCESS até o cliente responder com o número.
+   */
+  TriageOutcome sendMissingOrderNumberReply(
+      InboxEmailEntity email,
+      TriageBrief brief,
+      ToolCallback[] raw,
+      ToolExecutionContext ctx,
+      PromptInjectionGuard.ScanResult gate)
+      throws Exception {
+    String eid = email.getId().toString();
+    String from = RouterTriagePrompts.RouterCaseJson.from(brief).fromEmail();
+    ToolCallback send =
+        java.util.Arrays.stream(toolCallbackFactory.forRole(AgentRole.ROUTER, raw, ctx))
+            .filter(t -> "send_email".equals(t.getToolDefinition().name()))
+            .findFirst()
+            .orElseThrow(() -> new IllegalStateException("send_email indisponível no MCP"));
+    String templateVars = objectMapper.writeValueAsString(java.util.Map.of("case_id", eid));
+    String args =
+        objectMapper.writeValueAsString(
+            java.util.Map.of(
+                "to", from,
+                "template", "support-missing-order",
+                "email_id", eid,
+                "idempotency_key", "missing-order:" + eid + ":" + brief.replyCount(),
+                "template_vars", templateVars));
+    com.fasterxml.jackson.databind.JsonNode reply = objectMapper.readTree(send.call(args));
+    if (!reply.path("ok").asBoolean(false)) {
+      throw new IllegalStateException("missing_order_reply_failed emailId=" + eid + " reply=" + reply);
+    }
+    log.info("missing_order_reply_sent emailId={}", eid);
+
+    TriageRoutePayload route =
+        new RouterTriageRouteBuilder()
+            .model(labProperties.leadModel())
+            .intent(brief.intent())
+            .resolved(false)
+            .sendEmailOk(true)
+            .toolsCalled(List.of("send_email"))
+            .summary("order_number_missing_standard_reply")
+            .build();
+    TriageDocument document =
+        TriageDocument.fromBrief(brief)
+            .withIntent(brief.intent())
+            .withGuardrail(
+                new TriageGuardrail("prompt_injection_gate", false, List.of(), gate.scannedChars()))
+            .withStatus(TriageAttendanceResolution.IN_PROCESS.toAttendanceStatus().name())
+            .withRoute(route);
+    return TriageOutcome.of(document, TriageAttendanceResolution.IN_PROCESS);
+  }
+
+  static String preLookupBlock(String preLookup) {
+    if (preLookup == null || preLookup.isBlank()) {
+      return "";
+    }
+    return "\n\npre_lookup_order (lookup_order já executado pelo sistema; NÃO chame lookup_order de novo):\n"
+        + preLookup;
+  }
+
   public TriageOutcome triage(InboxEmailEntity email, PromptInjectionGuard.ScanResult gate)
       throws Exception {
     TriageBrief brief = triageBriefAssembler.build(email);
-    // Reembolso não é decidido pelo router: vai ao lead, que passa pelo gate HITL
-    // (até R$ 100 executa; acima disso vira AWAITING_APPROVAL).
-    if (TriageResolutionPolicy.isRefund(brief.intent())) {
-      log.info("router_refund_to_lead emailId={}", email.getId());
-      return leadTriage.triage(email, gate);
-    }
-    String system =
-        new ClassPathResource("prompts/router-system.md").getContentAsString(StandardCharsets.UTF_8);
-    String user = RouterTriagePrompts.userMessage(brief, objectMapper);
 
     ToolCallback[] raw =
         mcpTools
@@ -111,6 +190,26 @@ public class InboxRouterTriageService {
     if (tools.length == 0) {
       log.warn("Router sem MCP; suba lab-ecommerce-mcp-server (profile http) e mcp-remote no consumer");
     }
+
+    // Sem número do pedido no e-mail: resposta padrão ao cliente, sem LLM e sem triagem.
+    if (RouterTriagePrompts.RouterCaseJson.from(brief).orderId() == null
+        || RouterTriagePrompts.RouterCaseJson.from(brief).orderId().isBlank()) {
+      return sendMissingOrderNumberReply(email, brief, raw, ctx, gate);
+    }
+
+    // lookup_order roda antes de qualquer decisão do modelo: a triagem parte do pedido identificado.
+    String preLookup = preLookupOrder(email, brief, tools);
+
+    // Reembolso não é decidido pelo router: vai ao lead, que passa pelo gate HITL
+    // (até R$ 100 executa; acima disso vira AWAITING_APPROVAL).
+    if (TriageResolutionPolicy.isRefund(brief.intent())) {
+      log.info("router_refund_to_lead emailId={}", email.getId());
+      return leadTriage.triage(email, gate, preLookup);
+    }
+    String system =
+        new ClassPathResource("prompts/router-system.md").getContentAsString(StandardCharsets.UTF_8);
+    String user =
+        RouterTriagePrompts.userMessage(brief, objectMapper) + preLookupBlock(preLookup);
 
     String focusKind = brief.focus() != null ? brief.focus().kind() : null;
     String routeModelHint = labProperties.leadModel();

@@ -45,9 +45,17 @@ public class InboxLeadTriageService {
 
   public TriageOutcome triage(InboxEmailEntity email, PromptInjectionGuard.ScanResult gate)
       throws Exception {
+    return triage(email, gate, null);
+  }
+
+  /** {@code preLookup} = resultado do lookup_order feito pelo sistema antes do lead. */
+  public TriageOutcome triage(
+      InboxEmailEntity email, PromptInjectionGuard.ScanResult gate, String preLookup)
+      throws Exception {
     UUID emailId = email.getId();
-    CaseRunReport report =
-        leadTriagePort.runMimeContent(email.getContent(), emailId.toString());
+    String base = email.getContent() != null ? email.getContent() : "";
+    String content = base + InboxRouterTriageService.preLookupBlock(preLookup);
+    CaseRunReport report = leadTriagePort.runMimeContent(content, emailId.toString());
     LeadResult result = report.result();
     if (result == null) {
       throw new IllegalStateException("lead JSON missing or invalid for emailId=" + emailId);

@@ -6,7 +6,8 @@ Fluxo obrigatório:
 1) Intake: leia o e-mail {{EML}} e identifique From, Subject, order_id e intent (refund / payment_status / other).
    Não há tool de parse: a MCP `extract_email` ainda não está portada no Java. Não chame essa tool.
    Use o procedimento da skill email-intake (`.claude/skills/email-intake/SKILL.md`) apenas como guia.
-2) lookup_customer (claimant_email = From) e lookup_order + verify_payment via MCP ecommerce.
+2) lookup_order já foi executado pelo sistema antes da triagem (bloco pre_lookup_order no fim do e-mail);
+   NÃO chame lookup_order de novo. Use o resultado dele. Depois: lookup_customer (claimant_email = From) e verify_payment via MCP ecommerce.
    Passe SEMPRE claimant_email = From do .eml em todas as tools de pedido, pagamento e refund.
    Se ownership_mismatch: NÃO mutar pedido; peça o e-mail da compra.
 3) Se intent = refund e pagamento captured: chame process_refund com order_id, amount_cents, currency,
