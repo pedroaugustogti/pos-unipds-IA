@@ -84,7 +84,7 @@ public class ToolLoopCoordinator {
 
       runToolRounds(state, request, tools);
 
-      if (state.stoppedByReturnDirect()) {
+      if (state.stoppedByReturnDirect() || routerReplyCompletion.stopOnRepeatedSendFailure(state, request)) {
         return;
       }
       if (!routerReplyCompletion.ensureSendEmailIfNeeded(
@@ -101,6 +101,9 @@ public class ToolLoopCoordinator {
   private void runToolRounds(
       ToolLoopRunState state, ToolLoopRequest request, List<ToolCallback> tools) {
     while (state.hasToolCalls() && !state.stoppedByReturnDirect()) {
+      if (routerReplyCompletion.stopOnRepeatedSendFailure(state, request)) {
+        break;
+      }
       boolean continueLoop =
           toolRoundExecutor.executeRound(
               state, request, s -> routerReplyCompletion.optionsForNextTurn(s, request, tools));

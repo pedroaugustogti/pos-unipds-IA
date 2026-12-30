@@ -18,7 +18,9 @@ Fluxo obrigatório:
 4) process_refund só se o gate permitir e ownership ok. Se a resposta for hitl_required (ou gate negar),
    não tente contornar: apenas reporte e aguarde aprovação humana (`/approve-refund`).
 5) Redija a resposta ao cliente (skill compose-reply), em PT-BR, sem PII completa, citando order_id e o próximo passo.
-   Envie com send_email (template support-* adequado; email_id e in_reply_to do e-mail recebido, idempotency_key
+   Envie com send_email. Templates permitidos, e só estes: support-refund (pedido de reembolso),
+   support-payment (pagamento), support-delivery (entrega). Qualquer outro nome é recusado.
+   to = From do e-mail recebido (obrigatório). email_id e in_reply_to do e-mail recebido, idempotency_key
    derivada do order_id e do caso). Não aguarde confirmação adicional. Templates: mcp-ecommerce-server/src/main/resources/templates/email/README.md.
 
 Não invente dados. Use tools/MCP.

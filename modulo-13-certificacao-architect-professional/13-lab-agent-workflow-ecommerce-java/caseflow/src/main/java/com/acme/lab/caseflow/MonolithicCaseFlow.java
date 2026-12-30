@@ -36,9 +36,12 @@ public class MonolithicCaseFlow {
     log.info("case_flow mode=monolithic eml={}", emlPath.getFileName());
     String prompt = promptBuilder.monolithicLeadPrompt(emlPath.toString());
     ToolInvocationTrace trace = ToolInvocationTrace.enabled();
+    String claimant = ClaimantEmail.fromMime(java.nio.file.Files.readString(emlPath));
     ToolCallback[] tools =
         toolCallbackFactory.forRole(
-            AgentRole.LEAD, rawTools, ToolExecutionContext.forLead(gateEvents, trace));
+            AgentRole.LEAD,
+            rawTools,
+            ToolExecutionContext.forLead(gateEvents, trace).withClaimantEmail(claimant));
     return leadToolLoop.run(prompt, tools).withToolInvocations(trace.snapshot());
   }
 }

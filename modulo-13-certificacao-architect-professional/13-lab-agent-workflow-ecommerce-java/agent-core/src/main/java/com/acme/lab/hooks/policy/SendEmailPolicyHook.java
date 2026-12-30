@@ -37,6 +37,13 @@ public class SendEmailPolicyHook implements ToolHook {
     if (template != null && !SUPPORT_TEMPLATES.contains(template) && !template.isBlank()) {
       return deny("template não permitido: " + template);
     }
+    String claimant = context.claimantEmail();
+    if (claimant != null && !claimant.isBlank()) {
+      String to = str(input.get("to"));
+      if (to == null || !to.equalsIgnoreCase(claimant.trim())) {
+        return deny("send_email só pode responder ao remetente do caso");
+      }
+    }
     String emailId = str(input.get("email_id"));
     if ((emailId == null || emailId.isBlank()) && context.emailId() != null) {
       emailId = context.emailId();

@@ -35,6 +35,7 @@ import org.springframework.stereotype.Component;
 public class ToolLoopRouterReplyCompletion {
 
   private static final Logger log = LoggerFactory.getLogger(ToolLoopRouterReplyCompletion.class);
+  private static final long MAX_SEND_EMAIL_FAILURES = 3;
 
   static final String NUDGE =
       "lookup_order já rodou. OBRIGATÓRIO: send_email via tool_use nativo (sem <invoke>/XML/texto): "
@@ -64,6 +65,28 @@ public class ToolLoopRouterReplyCompletion {
             ? ToolLoopToolUsePolicy.FORCE_ANY
             : ToolLoopToolUsePolicy.AUTO;
     return chatOptionsFactory.create(tools, request, policy);
+  }
+
+  /**
+   * Três falhas de {@code send_email} no caso: encerra o fluxo com erro, em vez de girar com
+   * {@code toolChoice=ANY} até o limite de turnos.
+   *
+   * @return {@code true} se o fluxo deve parar agora
+   */
+  public boolean stopOnRepeatedSendFailure(ToolLoopRunState state, ToolLoopRequest request) {
+    if (!isTriageChannel(request)) {
+      return false;
+    }
+    long fails = state.flow().stream().filter(l -> l.contains("send_email=fail")).count();
+    if (fails < MAX_SEND_EMAIL_FAILURES) {
+      return false;
+    }
+    if (state.flow().stream().noneMatch("abort_repeated_send_email_failure"::equals)) {
+      state.problems().add(ToolLoopProblemKind.ROUTER_SEND_EMAIL_FAILED.message());
+      state.flow().add("abort_repeated_send_email_failure");
+      log.warn("{}_workflow_cut send_email_failures={}", state.channel(), fails);
+    }
+    return true;
   }
 
   /**

@@ -15,11 +15,15 @@ public class CasePromptBuilder {
     this.promptLoader = promptLoader;
   }
 
+  /**
+   * Prompt do lead com o conteúdo do e-mail inline. O lead não tem ferramenta para abrir arquivo:
+   * passar só o caminho faz o modelo inventar remetente e pedido.
+   */
   public String monolithicLeadPrompt(String emlPath) throws IOException {
-    String normalized = emlPath.replace("\\", "/");
+    String mime = java.nio.file.Files.readString(java.nio.file.Path.of(emlPath), StandardCharsets.UTF_8);
     String template =
         new ClassPathResource("prompts/lead.md").getContentAsString(StandardCharsets.UTF_8);
-    return template.replace("{{EML}}", normalized);
+    return template.replace("{{EML}}", "\n<email>\n" + mime + "\n</email>\n");
   }
 
   public String orchestratedLeadPrompt(
