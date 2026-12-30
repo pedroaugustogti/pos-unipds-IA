@@ -25,12 +25,36 @@ public class PaymentNotConfirmedNotifier {
   private final EmailDeliveryGateway gateway;
   private final RefundApprovalProperties properties;
   private final AcmeMcpProperties mcp;
+  private final PaymentNoticeRepository notices;
 
   public PaymentNotConfirmedNotifier(
-      EmailDeliveryGateway gateway, RefundApprovalProperties properties, AcmeMcpProperties mcp) {
+      EmailDeliveryGateway gateway,
+      RefundApprovalProperties properties,
+      AcmeMcpProperties mcp,
+      PaymentNoticeRepository notices) {
     this.gateway = gateway;
     this.properties = properties;
     this.mcp = mcp;
+    this.notices = notices;
+  }
+
+  /**
+   * Envia o aviso uma única vez por caso (email_id), mesmo com reinício ou processamento duplicado. A reserva é
+   * gravada antes do envio; se o envio falhar, a reserva é liberada para nova tentativa. Retorna false se o caso já
+   * tinha reserva (aviso já enviado ou em andamento).
+   */
+  public boolean sendOnce(String claimantEmail, UUID emailId, String orderNumber, long amountCents, String currency)
+      throws Exception {
+    if (emailId == null || !notices.claim(emailId, orderNumber)) {
+      return false;
+    }
+    try {
+      send(claimantEmail, emailId, orderNumber, amountCents, currency);
+      return true;
+    } catch (Exception e) {
+      notices.release(emailId);
+      throw e;
+    }
   }
 
   /** Envia ao cliente. Retorna o message id do Cloudflare. */

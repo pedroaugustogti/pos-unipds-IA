@@ -22,7 +22,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,8 +56,6 @@ public class RefundService {
   private final RefundApprovalService approvals;
   private final StripeRefundClient stripe;
   private final PaymentNotConfirmedNotifier paymentNotConfirmed;
-  /** Casos (email_id) que já receberam o aviso de pagamento não confirmado. Uma vez por caso. */
-  private final Set<UUID> paymentNoticeCases = ConcurrentHashMap.newKeySet();
 
   public RefundService(
       SalesOrderRepository orders,
@@ -79,18 +76,18 @@ public class RefundService {
 
   /**
    * Pedido de reembolso sem pagamento capturado: envia o aviso padrão ao cliente (texto fixo, sem LLM), uma vez
-   * por caso. Não cria aprovação nem refund; quem chama continua recebendo o bloqueio.
+   * por caso e de forma persistente (ver {@link PaymentNotConfirmedNotifier#sendOnce}). Não cria aprovação nem
+   * refund; quem chama continua recebendo o bloqueio.
    */
   private void noticePaymentNotConfirmed(
       SalesOrderEntity order, String claimantEmail, long amountCents, String currency, UUID emailId) {
-    if (emailId == null || !paymentNoticeCases.add(emailId)) {
+    if (emailId == null) {
       return;
     }
     try {
-      paymentNotConfirmed.send(claimantEmail, emailId, order.getOrderNumber(), amountCents, currency);
+      paymentNotConfirmed.sendOnce(claimantEmail, emailId, order.getOrderNumber(), amountCents, currency);
     } catch (Exception e) {
-      // Falha de envio libera o caso para nova tentativa no próximo pedido de reembolso.
-      paymentNoticeCases.remove(emailId);
+      // Falha de envio: a reserva já foi liberada pelo notificador; o próximo pedido do caso tenta de novo.
     }
   }
 

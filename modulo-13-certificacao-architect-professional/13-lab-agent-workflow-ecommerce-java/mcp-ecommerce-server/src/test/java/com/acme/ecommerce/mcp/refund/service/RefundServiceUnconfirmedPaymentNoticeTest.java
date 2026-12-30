@@ -76,7 +76,7 @@ class RefundServiceUnconfirmedPaymentNoticeTest {
 
     request(email);
 
-    verify(notifier).send(eq(CLAIMANT), eq(email), eq("10006"), eq(3790L), eq("BRL"));
+    verify(notifier).sendOnce(eq(CLAIMANT), eq(email), eq("10006"), eq(3790L), eq("BRL"));
     verify(approvals, never()).requestApproval(any(), any(), anyString(), anyString(), anyLong(), anyString(),
         anyString(), any(), any());
     verify(stripe, never()).refund(anyString(), anyLong(), anyString());
@@ -89,13 +89,13 @@ class RefundServiceUnconfirmedPaymentNoticeTest {
     request(email);
     request(email);
 
-    verify(notifier, times(1)).send(any(), any(), any(), anyLong(), any());
+    verify(notifier, times(2)).sendOnce(any(), any(), any(), anyLong(), any());
   }
 
   @Test
   void requestWithoutCaseIdentifierSendsNothing() throws Exception {
     request(null);
 
-    verify(notifier, never()).send(any(), any(), any(), anyLong(), any());
+    verify(notifier, never()).sendOnce(any(), any(), any(), anyLong(), any());
   }
 }
