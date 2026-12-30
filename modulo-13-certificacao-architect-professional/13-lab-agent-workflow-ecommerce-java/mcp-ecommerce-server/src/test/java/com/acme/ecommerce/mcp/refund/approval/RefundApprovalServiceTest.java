@@ -51,9 +51,9 @@ class RefundApprovalServiceTest {
         new RefundApprovalProperties(recipients, BASE, "Acme Commerce", secret);
     when(repo.findOpen(anyString())).thenReturn(Optional.empty());
     when(items.findByOrderIdOrderByIdAsc(any())).thenReturn(List.of());
-    when(builder.build(any(), any(), any(), any(), anyLong(), anyString(), anyString(), anyString(), any()))
-        .thenReturn(new RefundApprovalSummary("10005", "R$ 200,00", "new", "paid", "pending",
-            "R$ 150,00", "BRL", "defect", "c***@example.com", "30/12/2026 10:00",
+    when(builder.build(any(), any(), any(), any(), anyLong(), anyString(), anyString(), any(), anyString(), any()))
+        .thenReturn(new RefundApprovalSummary("10005", "R$ 200,00", "Novo", "Pago", "Aguardando envio",
+            "R$ 150,00", "BRL", "defect", null, "c***@example.com", "30/12/2026 10:00",
             List.of(), List.of(), List.of()));
     when(notifier.confirmationUrl(any(), anyString(), anyString())).thenReturn(BASE + "/approvals/x?a=y&r=z");
     when(notifier.send(any(), any(), anyString(), anyString())).thenReturn("cf-1");
@@ -75,7 +75,7 @@ class RefundApprovalServiceTest {
 
     assertThat(out.notified()).isFalse();
     assertThat(out.detail()).contains("ACME_APPROVAL_TOKEN_SECRET");
-    verify(f.repo(), never()).insertRequest(any(), anyString(), anyString(), anyString(), anyLong(), anyString(), anyString(), anyString(), anyString());
+    verify(f.repo(), never()).insertRequest(any(), anyString(), anyString(), anyString(), anyLong(), anyString(), anyString(), any(), any(), anyString(), anyString());
     verify(f.notifier(), never()).send(any(), any(), anyString(), anyString());
   }
 
@@ -127,7 +127,7 @@ class RefundApprovalServiceTest {
 
     assertThat(out.notified()).isFalse();
     assertThat(out.detail()).contains("localhost");
-    verify(repo, never()).insertRequest(any(), anyString(), anyString(), anyString(), anyLong(), anyString(), anyString(), anyString(), anyString());
+    verify(repo, never()).insertRequest(any(), anyString(), anyString(), anyString(), anyLong(), anyString(), anyString(), any(), any(), anyString(), anyString());
   }
 
   @Test

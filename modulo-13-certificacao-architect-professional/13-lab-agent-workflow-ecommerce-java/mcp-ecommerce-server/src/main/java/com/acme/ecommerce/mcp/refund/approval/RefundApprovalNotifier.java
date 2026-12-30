@@ -79,7 +79,7 @@ public class RefundApprovalNotifier {
     escaped.put("store_name", properties.storeName());
     escaped.put("order_number", s.orderNumber());
     escaped.put("amount", s.requestedAmount());
-    escaped.put("reason", s.reasonId());
+    escaped.put("reason", RefundApprovalLabels.reasonText(s.reasonSummary(), s.reasonId()));
     escaped.put("claimant_masked", s.claimantMasked());
     escaped.put("requested_at", s.requestedAt());
     escaped.put("order_status", s.orderStatus());
@@ -160,7 +160,7 @@ public class RefundApprovalNotifier {
         .formatted(
             s.orderNumber(),
             s.requestedAmount(),
-            s.reasonId(),
+            RefundApprovalLabels.reasonText(s.reasonSummary(), s.reasonId()),
             s.claimantMasked(),
             s.requestedAt(),
             s.orderStatus(),

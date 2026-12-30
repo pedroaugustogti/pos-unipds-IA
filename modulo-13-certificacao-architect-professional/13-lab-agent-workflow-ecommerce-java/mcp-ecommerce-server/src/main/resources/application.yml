@@ -57,6 +57,9 @@ acme:
       username: ${acme.lab.inbox-jdbc.username}
       password: ${acme.lab.inbox-jdbc.password}
       driver-class-name: ${acme.lab.inbox-jdbc.driver-class-name}
+  # Chave secreta Stripe da loja EverShop. Valor em ACME_STRIPE_SECRET_KEY (local/.env); nunca logar.
+  stripe:
+    secret-key: ${ACME_STRIPE_SECRET_KEY:}
 
 logging:
   level:

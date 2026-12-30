@@ -16,6 +16,7 @@ public record RefundApprovalSummary(
     String requestedAmount,
     String currency,
     String reasonId,
+    String reasonSummary,
     String claimantMasked,
     String requestedAt,
     List<Item> items,

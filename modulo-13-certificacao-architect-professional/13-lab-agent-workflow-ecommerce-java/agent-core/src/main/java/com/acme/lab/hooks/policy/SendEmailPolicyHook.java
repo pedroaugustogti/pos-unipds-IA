@@ -15,7 +15,12 @@ import org.springframework.stereotype.Component;
 public class SendEmailPolicyHook implements ToolHook {
 
   private static final Set<String> SUPPORT_TEMPLATES =
-      Set.of("support-delivery", "support-refund", "support-payment", "support-missing-order");
+      Set.of(
+          "support-delivery",
+          "support-refund",
+          "support-payment",
+          "support-missing-order",
+          "support-missing-reason");
 
   private final ObjectMapper objectMapper;
 

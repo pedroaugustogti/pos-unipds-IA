@@ -45,7 +45,13 @@ class RefundServiceApprovalTest {
     when(props.autoMaxCents()).thenReturn(10000L);
     PaymentTransactionRepository txs = mock(PaymentTransactionRepository.class);
     when(txs.findByOrderIdOrderByIdAsc(any())).thenReturn(List.of());
-    return new RefundService(orders, txs, mock(OrderMcpMapper.class), props, approvals);
+    return new RefundService(
+        orders,
+        txs,
+        mock(OrderMcpMapper.class),
+        props,
+        approvals,
+        mock(com.acme.ecommerce.mcp.refund.stripe.StripeRefundClient.class));
   }
 
   @Test
@@ -56,7 +62,7 @@ class RefundServiceApprovalTest {
     UUID requestId = UUID.fromString("22222222-2222-2222-2222-222222222222");
     when(approvals.consumeApproval(anyString(), anyString(), anyLong(), anyString(), anyString()))
         .thenReturn(false);
-    when(approvals.requestApproval(any(), any(), anyString(), anyString(), anyLong(), anyString(), anyString()))
+    when(approvals.requestApproval(any(), any(), anyString(), anyString(), anyLong(), anyString(), anyString(), any(), any()))
         .thenReturn(new RefundApprovalService.Outcome(requestId, true, "e-mail de aprovação enviado"));
 
     assertThatThrownBy(
@@ -65,7 +71,7 @@ class RefundServiceApprovalTest {
         .hasMessageContaining("hitl_required")
         .hasMessageContaining("approval_request_id=" + requestId);
 
-    verify(approvals).requestApproval(any(), any(), eq("10005"), eq(CLAIMANT), eq(15000L), eq("BRL"), eq("defect"));
+    verify(approvals).requestApproval(any(), any(), eq("10005"), eq(CLAIMANT), eq(15000L), eq("BRL"), eq("defect"), any(), any());
   }
 
   @Test

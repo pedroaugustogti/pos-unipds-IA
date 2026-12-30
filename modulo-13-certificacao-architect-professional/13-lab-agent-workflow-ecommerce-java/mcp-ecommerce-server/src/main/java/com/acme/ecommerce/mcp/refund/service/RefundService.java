@@ -2,6 +2,7 @@ package com.acme.ecommerce.mcp.refund.service;
 
 import com.acme.ecommerce.mcp.config.AcmeMcpProperties;
 import com.acme.ecommerce.mcp.refund.approval.RefundApprovalService;
+import com.acme.ecommerce.mcp.refund.stripe.StripeRefundClient;
 import com.acme.ecommerce.mcp.payments.entity.PaymentTransactionEntity;
 import com.acme.ecommerce.mcp.payments.repository.PaymentTransactionRepository;
 import com.acme.ecommerce.mcp.payments.service.PaymentVerificationService;
@@ -43,18 +44,21 @@ public class RefundService {
   private final OrderMcpMapper mapper;
   private final AcmeMcpProperties properties;
   private final RefundApprovalService approvals;
+  private final StripeRefundClient stripe;
 
   public RefundService(
       SalesOrderRepository orders,
       PaymentTransactionRepository transactions,
       OrderMcpMapper mapper,
       AcmeMcpProperties properties,
-      RefundApprovalService approvals) {
+      RefundApprovalService approvals,
+      StripeRefundClient stripe) {
     this.orders = orders;
     this.transactions = transactions;
     this.mapper = mapper;
     this.properties = properties;
     this.approvals = approvals;
+    this.stripe = stripe;
   }
 
   @Transactional
@@ -64,6 +68,34 @@ public class RefundService {
       long amountCents,
       String currency,
       String reasonId,
+      String idempotencyKey) {
+    return processRefund(orderId, claimantEmail, amountCents, currency, reasonId, null, null, idempotencyKey);
+  }
+
+  /** Com o resumo do motivo do cliente; sem o e-mail de origem. */
+  @Transactional
+  public Map<String, Object> processRefund(
+      String orderId,
+      String claimantEmail,
+      long amountCents,
+      String currency,
+      String reasonId,
+      String reasonSummary,
+      String idempotencyKey) {
+    return processRefund(
+        orderId, claimantEmail, amountCents, currency, reasonId, reasonSummary, null, idempotencyKey);
+  }
+
+  /** Com o resumo do motivo do cliente (do e-mail), mostrado ao aprovador quando o gate pedir aprovação. */
+  @Transactional
+  public Map<String, Object> processRefund(
+      String orderId,
+      String claimantEmail,
+      long amountCents,
+      String currency,
+      String reasonId,
+      String reasonSummary,
+      UUID emailId,
       String idempotencyKey) {
     SalesOrderEntity order =
         orders
@@ -83,11 +115,17 @@ public class RefundService {
     if (amountCents > totalCents) {
       throw new ToolFailure("amount_cents maior que total do pedido");
     }
+    if (amountCents <= 0) {
+      throw new ToolFailure("amount_cents deve ser maior que zero");
+    }
     List<PaymentTransactionEntity> txs = transactions.findByOrderIdOrderByIdAsc(order.getId());
+    // Sem idempotency_key explícita, a chave inclui quantos refunds o pedido já tem: um segundo reembolso parcial
+    // de mesmo valor e motivo não reaproveita o primeiro. Retry antes da gravação gera a mesma chave.
+    long refundCount = txs.stream().filter(t -> "refund".equalsIgnoreCase(t.getPaymentAction())).count();
     String key =
         idempotencyKey != null && !idempotencyKey.isBlank()
             ? idempotencyKey
-            : defaultRefundKey(orderId, reasonId, amountCents);
+            : defaultRefundKey(orderId, reasonId, amountCents, refundCount);
     Optional<PaymentTransactionEntity> existing =
         txs.stream().filter(t -> key.equals(t.getTransactionId())).findFirst();
     if (existing.isPresent()) {
@@ -132,7 +170,15 @@ public class RefundService {
       if (!approvals.consumeApproval(orderId, claimantEmail, amountCents, currency, reasonId)) {
         RefundApprovalService.Outcome pending =
             approvals.requestApproval(
-                order, txs, orderId, claimantEmail, amountCents, currency, reasonId);
+                order,
+                txs,
+                orderId,
+                claimantEmail,
+                amountCents,
+                currency,
+                reasonId,
+                reasonSummary,
+                emailId);
         throw new ToolFailure(
             "hitl_required: amount_cents acima de auto_max_cents ("
                 + properties.autoMaxCents()
@@ -142,11 +188,19 @@ public class RefundService {
                 + pending.detail());
       }
     }
+    // Pedido pago no Stripe (tem payment intent pi_...): o reembolso tem de existir no Stripe, não só no banco.
+    // Sem pi_ o pedido é offline (ex.: COD) e o registro fica só na loja, como antes.
+    String paymentIntent = findPaymentIntent(txs);
+    String stripeRefundId = null;
+    if (paymentIntent != null) {
+      StripeRefundClient.Refund stripeRefund = stripe.refund(paymentIntent, amountCents, key);
+      stripeRefundId = stripeRefund.id();
+    }
     PaymentTransactionEntity refundTx = new PaymentTransactionEntity();
     refundTx.setOrderId(order.getId());
     refundTx.setUuid(UUID.randomUUID());
     refundTx.setTransactionId(key);
-    refundTx.setTransactionType("offline");
+    refundTx.setTransactionType(paymentIntent != null ? "online" : "offline");
     refundTx.setAmount(MoneyUtils.fromCents(amountCents));
     refundTx.setPaymentAction("refund");
     refundTx.setAdditionalInformation(
@@ -154,6 +208,7 @@ public class RefundService {
             + reasonId
             + "\",\"amount_cents\":"
             + amountCents
+            + (stripeRefundId != null ? ",\"stripe_refund_id\":\"" + stripeRefundId + "\"" : "")
             + "}");
     refundTx.setCreatedAt(Instant.now());
     refundTx = transactions.save(refundTx);
@@ -180,6 +235,15 @@ public class RefundService {
     return result;
   }
 
+  /** Payment intent do Stripe (pi_...) registrado na captura do pedido; null se o pedido não passou pelo Stripe. */
+  private static String findPaymentIntent(List<PaymentTransactionEntity> txs) {
+    return txs.stream()
+        .map(PaymentTransactionEntity::getTransactionId)
+        .filter(id -> id != null && id.startsWith("pi_"))
+        .findFirst()
+        .orElse(null);
+  }
+
   private Map<String, Object> replayRefund(
       SalesOrderEntity order, PaymentTransactionEntity tx, String reasonId, String key) {
     Map<String, Object> result = new LinkedHashMap<>();
@@ -199,7 +263,7 @@ public class RefundService {
     return result;
   }
 
-  private String defaultRefundKey(String orderId, String reasonId, long amountCents) {
-    return "lab-refund:" + orderId + ":" + reasonId + ":" + amountCents;
+  private String defaultRefundKey(String orderId, String reasonId, long amountCents, long refundCount) {
+    return "lab-refund:" + orderId + ":" + reasonId + ":" + amountCents + ":" + refundCount;
   }
 }

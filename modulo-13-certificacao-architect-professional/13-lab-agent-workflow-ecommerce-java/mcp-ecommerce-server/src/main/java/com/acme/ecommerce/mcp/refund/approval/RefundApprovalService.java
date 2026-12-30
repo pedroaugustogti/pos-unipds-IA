@@ -61,6 +61,37 @@ public class RefundApprovalService {
       long amountCents,
       String currency,
       String reasonId) {
+    return requestApproval(order, txs, orderId, claimantEmail, amountCents, currency, reasonId, null, null);
+  }
+
+  /** Com o resumo do motivo; sem o e-mail de origem (ver a versão com emailId). */
+  public Outcome requestApproval(
+      SalesOrderEntity order,
+      List<PaymentTransactionEntity> txs,
+      String orderId,
+      String claimantEmail,
+      long amountCents,
+      String currency,
+      String reasonId,
+      String reasonSummary) {
+    return requestApproval(
+        order, txs, orderId, claimantEmail, amountCents, currency, reasonId, reasonSummary, null);
+  }
+
+  /**
+   * Como acima, com o resumo do motivo do cliente (do e-mail). O resumo não entra no hash dos
+   * argumentos: a aprovação continua presa a pedido, cliente, valor, moeda e código do motivo.
+   */
+  public Outcome requestApproval(
+      SalesOrderEntity order,
+      List<PaymentTransactionEntity> txs,
+      String orderId,
+      String claimantEmail,
+      long amountCents,
+      String currency,
+      String reasonId,
+      String reasonSummary,
+      UUID emailId) {
     String secret = properties.tokenSecret();
     if (secret == null || secret.isBlank()) {
       return new Outcome(null, false, "segredo de token ausente: defina ACME_APPROVAL_TOKEN_SECRET no PC");
@@ -88,6 +119,7 @@ public class RefundApprovalService {
             amountCents,
             currency,
             reasonId,
+            reasonSummary,
             claimantEmail,
             Instant.now());
     UUID requestId;
@@ -103,6 +135,8 @@ public class RefundApprovalService {
           amountCents,
           currency.toUpperCase(Locale.ROOT),
           reasonId,
+          reasonSummary,
+          emailId,
           argsHash,
           json.writeValueAsString(summary));
     }

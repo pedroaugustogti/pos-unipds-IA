@@ -27,7 +27,7 @@ final class ApprovalPages {
         .append(table(
             row("Pedido", text(s, "orderNumber")),
             row("Valor solicitado", text(s, "requestedAmount")),
-            row("Motivo", text(s, "reasonId")),
+            row("Motivo", reasonText(s)),
             row("Cliente", text(s, "claimantMasked")),
             row("Recebido em", text(s, "requestedAt"))));
     body.append(section("Resumo do pedido"))
@@ -205,6 +205,13 @@ final class ApprovalPages {
 
   private static String text(JsonNode node, String field) {
     return node.path(field).asText("—");
+  }
+
+  /** Resumo do motivo do cliente (do e-mail) com o código entre parênteses; sem resumo, só o código. */
+  private static String reasonText(JsonNode node) {
+    String summary = node.path("reasonSummary").asText("");
+    String code = text(node, "reasonId");
+    return summary.isBlank() ? code : summary.strip() + " (" + code + ")";
   }
 
   private static String esc(String s) {

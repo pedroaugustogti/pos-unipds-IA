@@ -21,8 +21,8 @@ class RefundApprovalNotifierTest {
 
   private static RefundApprovalSummary summary() {
     return new RefundApprovalSummary(
-        "10005", "R$ 200,00", "new", "paid", "pending", "R$ 150,00", "BRL", "defect",
-        "c***@example.com", "30/12/2026 10:00",
+        "10005", "R$ 200,00", "Novo", "Pago", "Aguardando envio", "R$ 150,00", "BRL", "defect",
+        "Vaso chegou trincado na entrega", "c***@example.com", "30/12/2026 10:00",
         List.of(new RefundApprovalSummary.Item("Vaso <azul>", 1, "R$ 200,00")),
         List.of(),
         List.of());

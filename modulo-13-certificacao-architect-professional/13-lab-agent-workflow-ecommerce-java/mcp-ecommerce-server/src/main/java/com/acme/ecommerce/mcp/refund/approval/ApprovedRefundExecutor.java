@@ -43,12 +43,17 @@ public class ApprovedRefundExecutor {
   private final RefundApprovalRepository repository;
   private final RefundService refunds;
   private final PaymentNotConfirmedNotifier notifier;
+  private final RefundExecutedNotifier executedNotifier;
 
   public ApprovedRefundExecutor(
-      RefundApprovalRepository repository, RefundService refunds, PaymentNotConfirmedNotifier notifier) {
+      RefundApprovalRepository repository,
+      RefundService refunds,
+      PaymentNotConfirmedNotifier notifier,
+      RefundExecutedNotifier executedNotifier) {
     this.repository = repository;
     this.refunds = refunds;
     this.notifier = notifier;
+    this.executedNotifier = executedNotifier;
   }
 
   @Scheduled(fixedDelayString = "${acme.refund-approval.execution-interval-ms:30000}")
@@ -71,6 +76,8 @@ public class ApprovedRefundExecutor {
       String refundId = String.valueOf(out.get("refund_id"));
       repository.markExecuted(row.id(), refundId);
       log.info("aprovacao {} executada, refund {}", row.id(), refundId);
+      closeEmail(row);
+      noticeExecuted(row);
       return Result.EXECUTED;
     } catch (ToolFailure e) {
       String message = e.getMessage() == null ? "erro" : e.getMessage();
@@ -86,6 +93,29 @@ public class ApprovedRefundExecutor {
     } catch (RuntimeException e) {
       log.warn("aprovacao {} com erro transitório (tenta de novo): {}", row.id(), e.getClass().getSimpleName());
       return Result.TRANSIENT;
+    }
+  }
+
+  /** Fecha o e-mail de entrada do caso (AWAITING_APPROVAL → RESOLVED). Falha só vai para o log. */
+  private void closeEmail(ReadyToExecute row) {
+    try {
+      int closed = repository.resolveEmailForRequest(row.id());
+      log.info("aprovacao {}: e-mail de entrada fechado ({} linha)", row.id(), closed);
+    } catch (RuntimeException e) {
+      log.warn("aprovacao {}: e-mail de entrada não fechado: {}", row.id(), e.getClass().getSimpleName());
+    }
+  }
+
+  /**
+   * Aviso ao cliente de que o reembolso foi realizado. Uma tentativa, logo após a execução: a solicitação já está
+   * EXECUTED, então falha de envio é registrada no log e não reexecuta o reembolso.
+   */
+  private void noticeExecuted(ReadyToExecute row) {
+    try {
+      executedNotifier.send(row.claimantEmail(), row.id(), row.orderRef(), row.amountCents(), row.currency());
+      log.info("aprovacao {}: aviso de reembolso realizado enviado", row.id());
+    } catch (Exception e) {
+      log.warn("aprovacao {}: aviso de reembolso realizado não enviado: {}", row.id(), e.getClass().getSimpleName());
     }
   }
 

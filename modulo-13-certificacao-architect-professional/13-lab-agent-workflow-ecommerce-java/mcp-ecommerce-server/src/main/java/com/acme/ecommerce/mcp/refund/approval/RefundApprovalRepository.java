@@ -51,14 +51,16 @@ public class RefundApprovalRepository {
       long amountCents,
       String currency,
       String reasonId,
+      String reasonSummary,
+      UUID emailId,
       String argsHash,
       String summaryJson) {
     jdbc.update(
         """
         INSERT INTO refund_approval_requests
-          (id, order_number, order_ref, claimant_email, amount_cents, currency, reason_id, args_hash,
-           status, summary_json)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?)
+          (id, order_number, order_ref, claimant_email, amount_cents, currency, reason_id, reason_summary,
+           email_id, args_hash, status, summary_json)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?)
         """,
         id,
         orderNumber,
@@ -67,6 +69,8 @@ public class RefundApprovalRepository {
         amountCents,
         currency,
         reasonId,
+        reasonSummary,
+        emailId,
         argsHash,
         summaryJson);
   }
@@ -159,6 +163,21 @@ public class RefundApprovalRepository {
          WHERE id = ?
         """,
         refundId,
+        requestId);
+  }
+
+  /**
+   * Fecha o e-mail de entrada que originou a solicitação (AWAITING_APPROVAL → RESOLVED) depois que o reembolso
+   * executa. Só age se o e-mail ainda estiver aguardando aprovação e se a solicitação tiver email_id.
+   */
+  public int resolveEmailForRequest(UUID requestId) {
+    return jdbc.update(
+        """
+        UPDATE emails
+           SET status = 'RESOLVED', updated_at = now()
+         WHERE status = 'AWAITING_APPROVAL'
+           AND id = (SELECT email_id FROM refund_approval_requests WHERE id = ?)
+        """,
         requestId);
   }
 

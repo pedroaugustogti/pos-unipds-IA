@@ -86,9 +86,38 @@ public class EcommerceMcpTools {
       @McpToolParam(description = "Motivo padronizado (reason_id)", required = true)
           String reason_id,
       @McpToolParam(description = "Chave de idempotência", required = true)
-          String idempotency_key) {
+          String idempotency_key,
+      @McpToolParam(
+              description =
+                  "Resumo em 1 frase, PT-BR, do motivo do cliente com base no histórico de e-mails do caso. Sem dados pessoais completos. Mostrado ao aprovador.",
+              required = false)
+          String reason_summary,
+      @McpToolParam(
+              description =
+                  "email_id do e-mail de suporte que originou o caso (EMAIL_ID do contexto). Liga a aprovação ao e-mail para fechar o caso depois do reembolso.",
+              required = false)
+          String email_id) {
     return refunds.processRefund(
-        order_id, claimant_email, amount_cents, currency, reason_id, idempotency_key);
+        order_id,
+        claimant_email,
+        amount_cents,
+        currency,
+        reason_id,
+        reason_summary,
+        parseEmailId(email_id),
+        idempotency_key);
+  }
+
+  /** email_id vazio vira null; formato inválido é erro (não ignora o vínculo com o e-mail). */
+  static java.util.UUID parseEmailId(String raw) {
+    if (raw == null || raw.isBlank()) {
+      return null;
+    }
+    try {
+      return java.util.UUID.fromString(raw.strip());
+    } catch (IllegalArgumentException e) {
+      throw new com.acme.ecommerce.mcp.support.ToolFailure("email_id inválido: " + raw);
+    }
   }
 
   @McpTool(

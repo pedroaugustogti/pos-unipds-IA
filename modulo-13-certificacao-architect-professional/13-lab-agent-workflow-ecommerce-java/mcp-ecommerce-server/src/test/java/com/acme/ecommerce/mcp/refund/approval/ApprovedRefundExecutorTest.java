@@ -33,14 +33,22 @@ class ApprovedRefundExecutorTest {
       ApprovedRefundExecutor executor,
       RefundApprovalRepository repo,
       RefundService refunds,
-      PaymentNotConfirmedNotifier notifier) {}
+      PaymentNotConfirmedNotifier notifier,
+      RefundExecutedNotifier executedNotifier) {}
 
   private static Fixture fixture() throws Exception {
     RefundApprovalRepository repo = mock(RefundApprovalRepository.class);
     RefundService refunds = mock(RefundService.class);
     PaymentNotConfirmedNotifier notifier = mock(PaymentNotConfirmedNotifier.class);
+    RefundExecutedNotifier executedNotifier = mock(RefundExecutedNotifier.class);
     when(notifier.send(anyString(), any(), anyString(), anyLong(), anyString())).thenReturn("cf-1");
-    return new Fixture(new ApprovedRefundExecutor(repo, refunds, notifier), repo, refunds, notifier);
+    when(executedNotifier.send(anyString(), any(), anyString(), anyLong(), anyString())).thenReturn("cf-2");
+    return new Fixture(
+        new ApprovedRefundExecutor(repo, refunds, notifier, executedNotifier),
+        repo,
+        refunds,
+        notifier,
+        executedNotifier);
   }
 
   @Test
@@ -52,6 +60,20 @@ class ApprovedRefundExecutorTest {
     assertThat(f.executor().execute(row(false))).isEqualTo(ApprovedRefundExecutor.Result.EXECUTED);
     verify(f.repo()).markExecuted(ID, "r-123");
     verify(f.notifier(), never()).send(any(), any(), any(), anyLong(), any());
+    verify(f.executedNotifier()).send("cliente@example.com", ID, "10005", 15000L, "BRL");
+  }
+
+  @Test
+  void executedNoticeFailureKeepsExecutedAndDoesNotRefundAgain() throws Exception {
+    Fixture f = fixture();
+    when(f.refunds().processRefund(any(), any(), anyLong(), any(), any(), isNull()))
+        .thenReturn(Map.of("refund_id", "r-123"));
+    when(f.executedNotifier().send(anyString(), any(), anyString(), anyLong(), anyString()))
+        .thenThrow(new IllegalStateException("cloudflare fora"));
+
+    assertThat(f.executor().execute(row(false))).isEqualTo(ApprovedRefundExecutor.Result.EXECUTED);
+    verify(f.repo()).markExecuted(ID, "r-123");
+    verify(f.refunds(), times(1)).processRefund(any(), any(), anyLong(), any(), any(), isNull());
   }
 
   @Test

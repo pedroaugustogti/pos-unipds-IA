@@ -9,11 +9,15 @@ import com.acme.ecommerce.mcp.support.PiiUtils;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.stereotype.Component;
 
-/** Monta o {@link RefundApprovalSummary} a partir do pedido e do histórico já lidos. */
+/**
+ * Monta o {@link RefundApprovalSummary} a partir do pedido e do histórico já lido. Status e motivo
+ * saem em PT-BR (ver {@link RefundApprovalLabels}); o histórico começa pela solicitação atual.
+ */
 @Component
 public class RefundApprovalSummaryBuilder {
 
@@ -25,22 +29,40 @@ public class RefundApprovalSummaryBuilder {
       SalesOrderEntity order,
       List<OrderItemEntity> items,
       List<PaymentTransactionEntity> txs,
-      List<RefundApprovalRepository.HistoryRow> history,
+      List<RefundApprovalRepository.HistoryRow> priorRequests,
       long amountCents,
       String currency,
       String reasonId,
+      String reasonSummary,
       String claimantEmail,
       Instant requestedAt) {
     String cur = currency.toUpperCase(Locale.ROOT);
+    String amount = OrderMoneyFormat.format(amountCents, cur);
+    List<RefundApprovalSummary.History> history = new ArrayList<>();
+    history.add(
+        new RefundApprovalSummary.History(
+            FMT.format(requestedAt),
+            RefundApprovalLabels.approvalStatus("PENDING"),
+            amount,
+            RefundApprovalLabels.EMPTY));
+    for (RefundApprovalRepository.HistoryRow h : priorRequests) {
+      history.add(
+          new RefundApprovalSummary.History(
+              FMT.format(h.requestedAt()),
+              RefundApprovalLabels.approvalStatus(h.status()),
+              OrderMoneyFormat.format(h.amountCents(), h.currency()),
+              h.decidedBy() == null ? RefundApprovalLabels.EMPTY : h.decidedBy()));
+    }
     return new RefundApprovalSummary(
         order.getOrderNumber(),
         OrderMoneyFormat.format(MoneyUtils.toCents(order.getGrandTotal()), order.getCurrency()),
-        order.getStatus(),
-        order.getPaymentStatus(),
-        order.getShipmentStatus(),
-        OrderMoneyFormat.format(amountCents, cur),
+        RefundApprovalLabels.orderStatus(order.getStatus()),
+        RefundApprovalLabels.paymentStatus(order.getPaymentStatus()),
+        RefundApprovalLabels.shipmentStatus(order.getShipmentStatus()),
+        amount,
         cur,
         reasonId,
+        reasonSummary == null || reasonSummary.isBlank() ? null : reasonSummary.strip(),
         PiiUtils.maskEmail(claimantEmail),
         FMT.format(requestedAt),
         items.stream()
@@ -56,17 +78,9 @@ public class RefundApprovalSummaryBuilder {
             .map(
                 t ->
                     new RefundApprovalSummary.Refund(
-                        t.getCreatedAt() == null ? "—" : FMT.format(t.getCreatedAt()),
+                        t.getCreatedAt() == null ? RefundApprovalLabels.EMPTY : FMT.format(t.getCreatedAt()),
                         OrderMoneyFormat.format(MoneyUtils.toCents(t.getAmount()), order.getCurrency())))
             .toList(),
-        history.stream()
-            .map(
-                h ->
-                    new RefundApprovalSummary.History(
-                        FMT.format(h.requestedAt()),
-                        h.status(),
-                        OrderMoneyFormat.format(h.amountCents(), h.currency()),
-                        h.decidedBy() == null ? "—" : h.decidedBy()))
-            .toList());
+        history);
   }
 }
