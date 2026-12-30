@@ -49,6 +49,14 @@ public record ToolExecutionContext(
     return new ToolExecutionContext(null, List.of(), ToolInvocationTrace.disabled(), null);
   }
 
+  /**
+   * Caso da inbox de e-mail: a aprovação de reembolso acima do limite é feita por e-mail (link
+   * assinado) e aplicada pelo MCP, não pelo gate de arquivo da CLI.
+   */
+  public boolean emailApprovalMode() {
+    return emailId != null && !emailId.isBlank();
+  }
+
   /** Mesmo contexto, com o id do e-mail na inbox (email_id dos send_email do caso). */
   public ToolExecutionContext withEmailId(String id) {
     return new ToolExecutionContext(id, gateEvents, toolTraces, claimantEmail);

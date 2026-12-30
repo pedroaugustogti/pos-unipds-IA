@@ -50,6 +50,11 @@ public class RefundPreToolHook implements ToolHook {
     if (!gate.isRefundTool(toolName)) {
       return Optional.empty();
     }
+    if (context.emailApprovalMode()) {
+      // Caso de e-mail: o MCP aplica o limite, a aprovação por e-mail e o consumo do uso único.
+      log.info("refund_gate_delegated_to_mcp tool={} emailId={}", toolName, context.emailId());
+      return Optional.empty();
+    }
     RefundGateService.GateDecision decision = gate.evaluateFromToolJson(toolInputJson);
     parseRequest(toolInputJson)
         .ifPresent(
@@ -73,7 +78,7 @@ public class RefundPreToolHook implements ToolHook {
   @Override
   public String afterCall(
       String toolName, String toolInputJson, String result, ToolExecutionContext context) {
-    if (!gate.isRefundTool(toolName)) {
+    if (!gate.isRefundTool(toolName) || context.emailApprovalMode()) {
       return result;
     }
     Optional<String> refundId = executedRefundId(result);
