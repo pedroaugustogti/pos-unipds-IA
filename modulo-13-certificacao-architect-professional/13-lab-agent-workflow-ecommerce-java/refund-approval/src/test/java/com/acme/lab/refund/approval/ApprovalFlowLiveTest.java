@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -137,7 +137,7 @@ class ApprovalFlowLiveTest {
   @Test
   void openingTheLinkShowsBothButtonsWithConfirmationAndDoesNotDecide() throws Exception {
     mvc.perform(get("/approvals/" + requestId).param("a", approveToken).param("r", rejectToken)
-            .with(httpBasic(USER, PASSWORD)))
+            .with(user(USER).roles("APPROVER")))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Aprovar reembolso")))
         .andExpect(content().string(containsString("Recusar reembolso")))
@@ -152,17 +152,17 @@ class ApprovalFlowLiveTest {
   void forgedOrCrossActionTokensAreNotFound() throws Exception {
     // Tokens trocados de posição: nenhum confere com a ação da sua posição, então a página não existe.
     mvc.perform(get("/approvals/" + requestId).param("a", rejectToken).param("r", approveToken)
-            .with(httpBasic(USER, PASSWORD)))
+            .with(user(USER).roles("APPROVER")))
         .andExpect(status().isNotFound());
     mvc.perform(get("/approvals/" + requestId).param("a", approveToken + "x").param("r", "x")
-            .with(httpBasic(USER, PASSWORD)))
+            .with(user(USER).roles("APPROVER")))
         .andExpect(status().isNotFound());
     assertThat(dbStatus()).isEqualTo("NOTIFIED");
   }
 
   @Test
   void approvalViaFormIsSingleUseAndRecorded() throws Exception {
-    mvc.perform(post("/approvals/" + requestId + "/approve").with(httpBasic(USER, PASSWORD))
+    mvc.perform(post("/approvals/" + requestId + "/approve").with(user(USER).roles("APPROVER"))
             .contentType(MediaType.APPLICATION_FORM_URLENCODED).param("t", approveToken))
         .andExpect(status().isOk());
 
@@ -172,14 +172,14 @@ class ApprovalFlowLiveTest {
         "SELECT decided_by FROM refund_approval_requests WHERE id = ?", String.class, requestId);
     assertThat(decidedBy).isEqualTo(USER);
 
-    mvc.perform(post("/approvals/" + requestId + "/approve").with(httpBasic(USER, PASSWORD))
+    mvc.perform(post("/approvals/" + requestId + "/approve").with(user(USER).roles("APPROVER"))
             .contentType(MediaType.APPLICATION_FORM_URLENCODED).param("t", approveToken))
         .andExpect(status().isConflict());
   }
 
   @Test
   void rejectionViaFormEndsTheRequestAndAnyLaterApprovalFails() throws Exception {
-    mvc.perform(post("/approvals/" + requestId + "/reject").with(httpBasic(USER, PASSWORD))
+    mvc.perform(post("/approvals/" + requestId + "/reject").with(user(USER).roles("APPROVER"))
             .contentType(MediaType.APPLICATION_FORM_URLENCODED).param("t", rejectToken)
             .param("motivo", "Produto fora da política de troca"))
         .andExpect(status().isOk())
@@ -195,7 +195,7 @@ class ApprovalFlowLiveTest {
     assertThat(eventDetail).isEqualTo("Produto fora da política de troca");
     assertThat(used(rejectTokenId)).isTrue();
 
-    mvc.perform(post("/approvals/" + requestId + "/approve").with(httpBasic(USER, PASSWORD))
+    mvc.perform(post("/approvals/" + requestId + "/approve").with(user(USER).roles("APPROVER"))
             .contentType(MediaType.APPLICATION_FORM_URLENCODED).param("t", approveToken))
         .andExpect(status().isConflict());
     assertThat(dbStatus()).isEqualTo("REJECTED");
@@ -205,7 +205,7 @@ class ApprovalFlowLiveTest {
   void rejectionDoesNotNeedCapturedPayment() throws Exception {
     when(payments.paymentStatus(any())).thenReturn(Optional.of("cod_pending"));
 
-    mvc.perform(post("/approvals/" + requestId + "/reject").with(httpBasic(USER, PASSWORD))
+    mvc.perform(post("/approvals/" + requestId + "/reject").with(user(USER).roles("APPROVER"))
             .contentType(MediaType.APPLICATION_FORM_URLENCODED).param("t", rejectToken))
         .andExpect(status().isOk());
     assertThat(dbStatus()).isEqualTo("REJECTED");
@@ -215,7 +215,7 @@ class ApprovalFlowLiveTest {
   void approvalWithoutCapturedPaymentIsRefused() throws Exception {
     when(payments.paymentStatus(any())).thenReturn(Optional.of("cod_pending"));
 
-    mvc.perform(post("/approvals/" + requestId + "/approve").with(httpBasic(USER, PASSWORD))
+    mvc.perform(post("/approvals/" + requestId + "/approve").with(user(USER).roles("APPROVER"))
             .contentType(MediaType.APPLICATION_FORM_URLENCODED).param("t", approveToken))
         .andExpect(status().isConflict());
 
@@ -224,7 +224,7 @@ class ApprovalFlowLiveTest {
 
   @Test
   void jsonDecisionIsRejected() throws Exception {
-    mvc.perform(post("/approvals/" + requestId + "/reject").with(httpBasic(USER, PASSWORD))
+    mvc.perform(post("/approvals/" + requestId + "/reject").with(user(USER).roles("APPROVER"))
             .contentType(MediaType.APPLICATION_JSON).content("{\"t\":\"" + rejectToken + "\"}"))
         .andExpect(status().isUnsupportedMediaType());
     assertThat(dbStatus()).isEqualTo("NOTIFIED");

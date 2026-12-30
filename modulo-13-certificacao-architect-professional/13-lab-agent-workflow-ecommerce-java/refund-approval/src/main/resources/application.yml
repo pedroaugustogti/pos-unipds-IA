@@ -3,6 +3,7 @@ spring:
     import:
       - optional:classpath:acme-lab-infra-defaults.yml
       - optional:classpath:acme-lab-secrets-import.yml
+      - optional:classpath:acme-email-delivery-defaults.yml
   main:
     banner-mode: off
     log-startup-info: false
@@ -10,13 +11,21 @@ spring:
 server:
   # Porta local do módulo. O endereço público (domínio do túnel) fica no MCP, em ACME_APPROVAL_PUBLIC_BASE_URL.
   port: ${ACME_APPROVAL_PORT:8095}
+  servlet:
+    session:
+      # Sessão do aprovador depois do código: expira em 15 min sem uso.
+      timeout: 15m
 
 acme:
   approval:
-    # Definidos pelo dono do PC. Não têm default de senha nem de segredo; sem eles o módulo não sobe.
+    # Definidos pelo dono do PC. Segredo de token é obrigatório (HMAC do código de login e dos tokens). A senha
+    # não é mais usada pelo login (ver acme.approval.login); fica só por compatibilidade.
     username: ${ACME_APPROVAL_USER:aprovador}
     password: ${ACME_APPROVAL_PASSWORD:}
     token-secret: ${ACME_APPROVAL_TOKEN_SECRET:}
+    # Login por código: e-mail que recebe o código de 6 dígitos (ACME_APPROVAL_LOGIN_EMAIL). Vazio = login fechado.
+    login:
+      recipient: ${ACME_APPROVAL_LOGIN_EMAIL:}
     # Banco do inbox: refund_approval_requests / _tokens / _events.
     inbox:
       url: jdbc:postgresql://${INBOX_PG_HOST:localhost}:${INBOX_PG_PORT:${acme.lab.inbox-pg-port-default:5440}}/${INBOX_PG_DATABASE:ecommerce_inbox}

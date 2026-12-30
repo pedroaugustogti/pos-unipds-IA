@@ -20,6 +20,12 @@
       <artifactId>inbox-core</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <!-- Envio do código de login pelo mesmo transporte de e-mail do MCP (Cloudflare, com arquivo de fallback). -->
+    <dependency>
+      <groupId>com.acme.lab</groupId>
+      <artifactId>email-delivery</artifactId>
+      <version>${project.version}</version>
+    </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-webmvc</artifactId>
