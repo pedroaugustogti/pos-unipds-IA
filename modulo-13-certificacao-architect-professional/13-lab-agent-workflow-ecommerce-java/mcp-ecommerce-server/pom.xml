@@ -83,6 +83,16 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
       </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <!-- Windows recusa sockets de loopback em AppData\Local\Temp; sockets ficam em target/ -->
+          <systemPropertyVariables>
+            <jdk.net.unixdomain.tmpdir>${project.build.directory}/unix-sockets</jdk.net.unixdomain.tmpdir>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
     </plugins>
   </build>
 </project>

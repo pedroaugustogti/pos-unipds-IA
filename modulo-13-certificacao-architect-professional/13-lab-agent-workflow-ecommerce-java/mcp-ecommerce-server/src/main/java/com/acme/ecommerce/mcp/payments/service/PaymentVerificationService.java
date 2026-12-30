@@ -69,10 +69,9 @@ public class PaymentVerificationService {
       return "captured";
     }
     if ("cod_pending".equals(raw)) {
-      boolean hasAuth =
-          txs.stream()
-              .anyMatch(t -> "authorize".equalsIgnoreCase(String.valueOf(t.get("action"))));
-      return hasAuth ? "captured" : "pending";
+      // COD só vira pago quando o dinheiro é recebido. A transação authorize offline (criada na
+      // compra) não conta como captura.
+      return "pending";
     }
     if ("processing".equals(raw) || "pending".equals(raw)) {
       return "pending";
