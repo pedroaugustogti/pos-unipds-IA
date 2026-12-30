@@ -65,7 +65,8 @@ public class PaymentVerificationService {
     if ("failed".equals(raw) || "canceled".equals(raw) || "cancelled".equals(raw)) {
       return "failed";
     }
-    if ("paid".equals(raw)) {
+    // "stripe_captured" = pagamento Stripe aprovado e capturado: conclusão do pagamento.
+    if ("paid".equals(raw) || "stripe_captured".equals(raw)) {
       return "captured";
     }
     if ("cod_pending".equals(raw)) {

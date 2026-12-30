@@ -36,7 +36,7 @@ public class RefundService {
    * ainda não recebido não é reembolsado (ver guarda abaixo, que não depende da transação authorize).
    */
   private static final Set<String> REFUNDABLE_RAW =
-      Set.of("paid", "processing", "partially_refunded");
+      Set.of("paid", "stripe_captured", "processing", "partially_refunded");
 
   private final SalesOrderRepository orders;
   private final PaymentTransactionRepository transactions;

@@ -29,7 +29,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class ApprovalService {
 
   /** payment_status que conta como pagamento capturado (mesmo critério do reembolso no MCP). */
-  static final Set<String> CAPTURED_PAYMENT = Set.of("paid", "processing", "partially_refunded");
+  static final Set<String> CAPTURED_PAYMENT =
+      Set.of("paid", "stripe_captured", "processing", "partially_refunded");
 
   public enum Outcome {
     /** Válido para a ação pedida. */
