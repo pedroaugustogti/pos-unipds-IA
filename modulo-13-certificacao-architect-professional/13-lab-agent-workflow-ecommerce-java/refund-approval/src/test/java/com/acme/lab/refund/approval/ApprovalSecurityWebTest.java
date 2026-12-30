@@ -4,6 +4,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -18,6 +21,7 @@ import com.acme.lab.refund.approval.login.LoginCodeService;
 import com.acme.lab.refund.approval.login.LoginCodeService.SendOutcome;
 import com.acme.lab.refund.approval.login.LoginCodeService.VerifyOutcome;
 import java.time.Duration;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -119,14 +123,56 @@ class ApprovalSecurityWebTest {
   }
 
   @Test
-  void sendingTheCodeShowsTheEntryForm() throws Exception {
+  void openingAValidLinkSendsTheCodeAndShowsTheEntryForm() throws Exception {
+    when(approvals.linkOpen(eq(UUID.fromString(ID)), eq("tokA"), eq("tokR"))).thenReturn(true);
+    when(codes.hasActiveCode(any())).thenReturn(false);
     when(codes.sendCode(any())).thenReturn(SendOutcome.SENT);
 
+    mvc.perform(get("/login").param("next", APPROVAL_PAGE))
+        .andExpect(status().isOk())
+        .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"code\"")));
+    verify(codes, times(1)).sendCode(any());
+  }
+
+  @Test
+  void reloadingWhileACodeIsStillValidDoesNotResend() throws Exception {
+    when(approvals.linkOpen(eq(UUID.fromString(ID)), eq("tokA"), eq("tokR"))).thenReturn(true);
+    when(codes.hasActiveCode(any())).thenReturn(true);
+
+    mvc.perform(get("/login").param("next", APPROVAL_PAGE))
+        .andExpect(status().isOk())
+        .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"code\"")));
+    verify(codes, never()).sendCode(any());
+  }
+
+  @Test
+  void closedLinkNeverSendsACode() throws Exception {
+    when(approvals.linkOpen(any(), anyString(), anyString())).thenReturn(false);
+
+    mvc.perform(get("/login").param("next", APPROVAL_PAGE)).andExpect(status().isNotFound());
     mvc.perform(
             post("/login/code")
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .param("next", APPROVAL_PAGE))
-        .andExpect(status().isOk())
-        .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"code\"")));
+        .andExpect(status().isNotFound());
+    verify(codes, never()).sendCode(any());
+  }
+
+  @Test
+  void loginWithoutAnApprovalLinkNeverSendsACode() throws Exception {
+    mvc.perform(get("/login")).andExpect(status().isOk());
+    mvc.perform(get("/login").param("next", "https://evil.example/approvals/" + ID)).andExpect(status().isOk());
+    verify(codes, never()).sendCode(any());
+  }
+
+  @Test
+  void missingEmailConfigurationShowsAnErrorPageNotAServerError() throws Exception {
+    when(approvals.linkOpen(eq(UUID.fromString(ID)), eq("tokA"), eq("tokR"))).thenReturn(true);
+    when(codes.hasActiveCode(any())).thenReturn(false);
+    when(codes.sendCode(any())).thenThrow(new IllegalStateException("ACME_APPROVAL_LOGIN_EMAIL vazio"));
+
+    mvc.perform(get("/login").param("next", APPROVAL_PAGE))
+        .andExpect(status().isServiceUnavailable())
+        .andExpect(content().string(org.hamcrest.Matchers.containsString("configurado no servidor")));
   }
 }

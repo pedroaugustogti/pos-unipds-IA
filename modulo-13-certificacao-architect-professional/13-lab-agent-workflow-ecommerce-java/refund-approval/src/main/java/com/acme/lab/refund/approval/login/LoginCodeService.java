@@ -76,6 +76,11 @@ public final class LoginCodeService {
     }
   }
 
+  /** Há um código ainda válido? Usado para não reenviar ao recarregar a página do link. */
+  public boolean hasActiveCode(Instant now) {
+    return repository.findLatestActive(now).isPresent();
+  }
+
   /** Confere o código digitado. Um código aceito ou bloqueado não serve mais. */
   public VerifyOutcome verify(String typed, Instant now) {
     if (typed == null || !typed.matches("\\d{6}")) {

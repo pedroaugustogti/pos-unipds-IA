@@ -107,6 +107,15 @@ public class ApprovalService {
     return review;
   }
 
+  /**
+   * Link de aprovação ainda utilizável: ao menos um dos dois tokens válido e não usado, com solicitação aberta.
+   * Só leitura: não grava evento, para o login poder checar o link antes de enviar o código.
+   */
+  public boolean linkOpen(UUID requestId, String approveToken, String rejectToken) {
+    return check(requestId, approveToken, Action.APPROVE).outcome() == Outcome.OK
+        || check(requestId, rejectToken, Action.REJECT).outcome() == Outcome.OK;
+  }
+
   /** Aprovação (POST): só com token válido, não usado, solicitação aberta e pagamento capturado. */
   public Outcome approve(UUID requestId, String token, Client client) {
     Checked c = check(requestId, token, Action.APPROVE);
