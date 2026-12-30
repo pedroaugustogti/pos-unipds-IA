@@ -4,11 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 
 import com.acme.lab.agent.ToolLoopRequest;
 import com.acme.lab.agent.toolloop.ToolLoopRunState;
+import com.acme.lab.agent.toolloop.enums.ToolLoopToolUsePolicy;
 import com.acme.lab.agent.toolloop.llm.ToolLoopLlmCaller;
 import com.acme.lab.agent.toolloop.observe.NarratedToolPlanDetector;
 import com.acme.lab.agent.toolloop.prompt.ToolLoopChatOptionsFactory;
@@ -22,55 +21,65 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tool.ToolCallback;
 
-/** Triagem (lead e router) não pode terminar em plano narrado sem tool_use. */
+/** Triagem: tool_use obrigatório até o send_email; texto narrado corta o fluxo. */
 class ToolLoopNarratedPlanRecoveryTest {
 
   private final ToolLoopChatOptionsFactory factory = new ToolLoopChatOptionsFactory();
-  private final ToolLoopLlmCaller llmCaller = mock(ToolLoopLlmCaller.class);
   private final ToolLoopRouterReplyCompletion completion =
-      new ToolLoopRouterReplyCompletion(factory, llmCaller, new NarratedToolPlanDetector());
+      new ToolLoopRouterReplyCompletion(
+          factory, mock(ToolLoopLlmCaller.class), new NarratedToolPlanDetector());
   private final ToolCallback tool = mock(ToolCallback.class);
+  private final ToolLoopRequest lead =
+      ToolLoopRequest.lead("caso", new ToolCallback[] {tool}, 4, 800, false);
 
   @Test
-  void leadFirstTurnIsForcedToUseToolWhenToolsExist() {
-    ToolLoopRequest request = ToolLoopRequest.lead("caso", new ToolCallback[] {tool}, 4, 800, false);
-
+  void firstTurnOfLeadIsForcedToUseTool() {
     ToolCallingChatOptions options =
-        factory.create(List.of(tool), request, com.acme.lab.agent.toolloop.enums.ToolLoopToolUsePolicy.FORCE_ANY);
+        factory.create(List.of(tool), lead, ToolLoopToolUsePolicy.FORCE_ANY);
 
     AnthropicChatOptions anthropic = assertInstanceOf(AnthropicChatOptions.class, options);
     assertTrue(anthropic.getToolChoice() != null && anthropic.getToolChoice().isAny());
   }
 
   @Test
-  void narratedTextAfterToolsTriggersForcedRetryForLead() {
-    ToolLoopRunState state = stateAfterToolRound("lead", "Chamada 1: lookup_order\n```json\n{}\n```");
-    ToolLoopRequest request = ToolLoopRequest.lead("caso", new ToolCallback[] {tool}, 4, 800, false);
+  void optionsStayForcedUntilSendEmailSucceeds() {
+    ToolLoopRunState state = stateAfterToolRound("lead", "");
+    state.flow().add("lookup_order=ok");
 
-    boolean retried = completion.recoverNarratedPlanAfterTools(state, request, List.of(tool));
+    AnthropicChatOptions forced =
+        assertInstanceOf(
+            AnthropicChatOptions.class,
+            completion.optionsForNextTurn(state, lead, List.of(tool)));
+    assertTrue(forced.getToolChoice().isAny());
 
-    assertTrue(retried);
-    assertTrue(state.flow().contains("recovery_narrated_nudge#1"));
+    state.flow().add("send_email=ok");
+    ToolCallingChatOptions free = completion.optionsForNextTurn(state, lead, List.of(tool));
+    assertFalse(free instanceof AnthropicChatOptions a && a.getToolChoice() != null);
   }
 
   @Test
-  void finalPlainTextAfterToolsIsNotRetried() {
+  void textWithoutToolUseBeforeResolutionCutsFlow() {
+    ToolLoopRunState state = stateAfterToolRound("lead", "Vou chamar verify_payment agora.");
+
+    assertTrue(completion.stopOnNarratedOrMissingToolUse(state, lead, List.of(tool)));
+    assertTrue(state.flow().contains("abort_narrated_or_missing_tool_use"));
+  }
+
+  @Test
+  void plainFinalTextAfterSendEmailIsAccepted() {
     ToolLoopRunState state =
         stateAfterToolRound("lead", "intent: refund\norder_id: 10005\nresolved: no");
-    ToolLoopRequest request = ToolLoopRequest.lead("caso", new ToolCallback[] {tool}, 4, 800, false);
+    state.flow().add("send_email=ok");
 
-    assertFalse(completion.recoverNarratedPlanAfterTools(state, request, List.of(tool)));
-    verify(llmCaller, never()).callAndAudit(state);
+    assertFalse(completion.stopOnNarratedOrMissingToolUse(state, lead, List.of(tool)));
   }
 
   @Test
-  void narratedRecoveryIsCappedAtTwoAttempts() {
-    ToolLoopRunState state = stateAfterToolRound("lead", "Chamada 1: send_email\n```");
-    state.flow().add("recovery_narrated_nudge#1");
-    state.flow().add("recovery_narrated_nudge#2");
-    ToolLoopRequest request = ToolLoopRequest.lead("caso", new ToolCallback[] {tool}, 4, 800, false);
+  void narratedFinalTextCutsFlowEvenAfterSendEmail() {
+    ToolLoopRunState state = stateAfterToolRound("lead", "Chamada 1: send_email\n```json\n{}\n```");
+    state.flow().add("send_email=ok");
 
-    assertFalse(completion.recoverNarratedPlanAfterTools(state, request, List.of(tool)));
+    assertTrue(completion.stopOnNarratedOrMissingToolUse(state, lead, List.of(tool)));
   }
 
   private static ToolLoopRunState stateAfterToolRound(String channel, String text) {

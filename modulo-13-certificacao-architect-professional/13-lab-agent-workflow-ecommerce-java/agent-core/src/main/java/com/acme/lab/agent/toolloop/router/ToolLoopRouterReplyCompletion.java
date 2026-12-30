@@ -20,18 +20,21 @@ import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.stereotype.Component;
 
-
-/** Correções pós-LLM só no canal router (tool_use nativo + {@code send_email} após lookup). */
+/**
+ * Política de triagem do canal router e lead.
+ *
+ * <ul>
+ *   <li>Enquanto não houver {@code send_email} com sucesso, cada turno usa {@code tool_use}
+ *       obrigatório ({@code toolChoice=ANY}): o modelo escolhe a tool pelo contexto do e-mail.
+ *   <li>Depois do {@code send_email} com sucesso, o turno é livre para a resposta final.
+ *   <li>Texto narrado (sem {@code tool_use}) antes da resolução, ou narração no texto final, corta
+ *       o fluxo: não há nova chamada ao modelo.
+ * </ul>
+ */
 @Component
 public class ToolLoopRouterReplyCompletion {
 
   private static final Logger log = LoggerFactory.getLogger(ToolLoopRouterReplyCompletion.class);
-  private static final long MAX_NARRATED_NUDGES = 2;
-
-  static final String NARRATION_NUDGE =
-      "STOP: texto/markdown NÃO executa MCP. Use SOMENTE tool calling nativo (tool_use). "
-          + "Sem \"Chamada 1\", sem ```, sem plano em texto. Execute agora a próxima tool do fluxo "
-          + "com os argumentos do JSON; a resposta final em texto só vem depois que as tools rodarem.";
 
   static final String NUDGE =
       "lookup_order já rodou. OBRIGATÓRIO: send_email via tool_use nativo (sem <invoke>/XML/texto): "
@@ -53,61 +56,41 @@ public class ToolLoopRouterReplyCompletion {
     this.narratedToolPlanDetector = narratedToolPlanDetector;
   }
 
-  /**
-   * Turno posterior às tools que volta só com plano narrado (markdown, "Chamada N", XML) e sem
-   * {@code tool_use}: re-chama o LLM com {@code toolChoice=ANY}. Limite de 2 correções por caso.
-   *
-   * @return {@code true} se um novo turno LLM foi disparado
-   */
-  public boolean recoverNarratedPlanAfterTools(
+  /** Opções do próximo turno: {@code tool_use} obrigatório até o caso ser resolvido por tool. */
+  public ToolCallingChatOptions optionsForNextTurn(
       ToolLoopRunState state, ToolLoopRequest request, List<ToolCallback> tools) {
-    if (!isTriageChannel(request) || tools.isEmpty() || state.hasToolCalls() || state.toolRounds() == 0) {
-      return false;
-    }
-    String text = ChatResponseTexts.assistantText(state.response());
-    if (narratedToolPlanDetector.analyze(text).patterns().isEmpty()) {
-      return false;
-    }
-    long nudges =
-        state.flow().stream().filter(line -> line.startsWith("recovery_narrated_nudge")).count();
-    if (nudges >= MAX_NARRATED_NUDGES) {
-      return false;
-    }
-    state.problems().add(ToolLoopProblemKind.ROUTER_NARRATED_TOOLS.message());
-    state.flow().add("recovery_narrated_nudge#" + (nudges + 1));
-    log.warn(
-        "{}_narrated_plan_after_tools llmTurn={} retrying_with toolChoice=ANY",
-        state.channel(),
-        state.llmTurnCount());
-    nudgeLlm(state, request, tools, NARRATION_NUDGE);
-    return true;
+    ToolLoopToolUsePolicy policy =
+        isTriageChannel(request) && !isResolvedBySendEmail(state)
+            ? ToolLoopToolUsePolicy.FORCE_ANY
+            : ToolLoopToolUsePolicy.AUTO;
+    return chatOptionsFactory.create(tools, request, policy);
   }
 
   /**
-   * 1º turno sem {@code tool_use} nativo (só prosa) — re-chama LLM com {@code toolChoice=ANY}.
-   * Vale para router e lead.
+   * Corta o fluxo quando o turno veio sem {@code tool_use} e não é uma resposta final válida: antes
+   * da resolução (contrato violado) ou com plano narrado no texto.
    *
-   * @return {@code true} se um novo turno LLM foi disparado
+   * @return {@code true} se o fluxo deve parar agora
    */
-  public boolean recoverMissingNativeToolUse(
+  public boolean stopOnNarratedOrMissingToolUse(
       ToolLoopRunState state, ToolLoopRequest request, List<ToolCallback> tools) {
-    if (!isTriageChannel(request) || tools.isEmpty() || state.hasToolCalls() || state.toolRounds() > 0) {
+    if (!isTriageChannel(request) || tools.isEmpty() || state.hasToolCalls()) {
       return false;
     }
-    if (state.flow().stream().anyMatch("recovery_nudge_force_any"::equals)) {
-      return false;
-    }
-    if (state.problems().stream().anyMatch(ToolLoopProblemKind.ROUTER_NARRATED_TOOLS::matches)) {
+    boolean unresolved = !isResolvedBySendEmail(state);
+    String text = ChatResponseTexts.assistantText(state.response());
+    boolean narrated = !narratedToolPlanDetector.analyze(text).patterns().isEmpty();
+    if (!unresolved && !narrated) {
       return false;
     }
     state.problems().add(ToolLoopProblemKind.ROUTER_NARRATED_TOOLS.message());
-    state.flow().add("recovery_nudge_force_any");
+    state.flow().add("abort_narrated_or_missing_tool_use");
     log.warn(
-        "{}_tool_calls_missing_narration_detected llmTurn={} retrying_with toolChoice=ANY",
+        "{}_workflow_cut llmTurn={} unresolved={} narrated={}",
         state.channel(),
-        state.llmTurnCount());
-
-    nudgeLlm(state, request, tools, NARRATION_NUDGE);
+        state.llmTurnCount(),
+        unresolved,
+        narrated);
     return true;
   }
 
@@ -160,16 +143,21 @@ public class ToolLoopRouterReplyCompletion {
     llmCaller.callAndAudit(state);
   }
 
-  private static boolean isRouter(ToolLoopRequest request) {
-    return ToolLoopChannel.ROUTER.logName().equals(request.channel());
+  /** Resolvido por tool: {@code send_email} com sucesso no fluxo do caso. */
+  static boolean isResolvedBySendEmail(ToolLoopRunState state) {
+    return state.flow().stream().anyMatch(line -> line.contains("send_email=ok"));
   }
 
   private static boolean isTriageChannel(ToolLoopRequest request) {
     return ToolLoopChatOptionsFactory.isTriageChannel(request.channel());
   }
 
+  private static boolean isRouter(ToolLoopRequest request) {
+    return ToolLoopChannel.ROUTER.logName().equals(request.channel());
+  }
+
   private static boolean flowHasSuccessfulSendEmail(ToolLoopRunState state) {
-    return state.flow().stream().anyMatch(line -> line.contains("send_email=ok"));
+    return isResolvedBySendEmail(state);
   }
 
   private static boolean flowHasFailedSendEmail(ToolLoopRunState state) {

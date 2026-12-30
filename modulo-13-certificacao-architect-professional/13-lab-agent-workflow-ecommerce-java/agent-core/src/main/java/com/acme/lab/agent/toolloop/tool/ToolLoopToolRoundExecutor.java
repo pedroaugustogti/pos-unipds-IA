@@ -7,6 +7,7 @@ import com.acme.lab.agent.toolloop.ToolLoopRunState;
 import com.acme.lab.agent.ToolLoopRequest;
 import com.acme.lab.observability.llm.LlmTurnUsage;
 import java.util.List;
+import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.messages.Message;
@@ -49,7 +50,9 @@ public class ToolLoopToolRoundExecutor {
    * @return {@code false} se o loop deve parar (max turns, returnDirect)
    */
   public boolean executeRound(
-      ToolLoopRunState state, ToolLoopRequest request, ToolCallingChatOptions chatOptions) {
+      ToolLoopRunState state,
+      ToolLoopRequest request,
+      Function<ToolLoopRunState, ToolCallingChatOptions> optionsForNextTurn) {
     int round = state.incrementToolRound();
     if (round > state.maxToolRounds()) {
       state.problems().add(ToolLoopProblemKind.MAX_TOOL_TURNS.maxTurnsExceeded(state.maxToolRounds()));
@@ -72,7 +75,8 @@ public class ToolLoopToolRoundExecutor {
     List<Message> history =
         historyProcessor.afterToolExecution(
             execution.conversationHistory(), state.problems(), round, request);
-    state.prompt(new Prompt(history, chatOptions));
+    // Decidido depois da execução da rodada: o próximo turno vê o resultado das tools.
+    state.prompt(new Prompt(history, optionsForNextTurn.apply(state)));
 
     LlmTurnUsage row = llmCaller.callAndAudit(state);
     log.info(

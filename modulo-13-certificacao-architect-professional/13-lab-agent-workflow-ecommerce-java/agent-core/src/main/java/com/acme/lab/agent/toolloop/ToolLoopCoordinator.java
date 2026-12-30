@@ -49,19 +49,18 @@ public class ToolLoopCoordinator {
   }
 
   public ToolLoopResult run(ToolLoopRequest request) {
-	  
     String channel = ToolLoopChannel.resolve(request.channel());
     int maxTurns = Math.max(1, request.maxTurns());
 
     List<ToolCallback> tools = promptFactory.toolList(request);
-    ToolCallingChatOptions autoOptions = chatOptionsFactory.create(tools, request);
-    ToolCallingChatOptions firstTurnOptions = chatOptionsFactory.create(tools, request, ToolLoopToolUsePolicy.FORCE_ANY);
+    ToolCallingChatOptions firstTurnOptions =
+        chatOptionsFactory.create(tools, request, ToolLoopToolUsePolicy.FORCE_ANY);
     Prompt initial = promptFactory.initialPrompt(request, firstTurnOptions);
 
     ToolLoopRunState state = new ToolLoopRunState(channel, maxTurns, initial);
 
     llmCaller.callAndAudit(state);
-    runToolPipelineUntilIdle(state, request, tools, autoOptions);
+    runToolPipelineUntilIdle(state, request, tools);
 
     ToolLoopResult result =
         resultAssembler.assemble(
@@ -75,48 +74,36 @@ public class ToolLoopCoordinator {
   }
 
   private void runToolPipelineUntilIdle(
-      ToolLoopRunState state,
-      ToolLoopRequest request,
-      List<ToolCallback> tools,
-      ToolCallingChatOptions autoOptions) {
-    int routerCorrections = 0;
+      ToolLoopRunState state, ToolLoopRequest request, List<ToolCallback> tools) {
+    int corrections = 0;
 
     while (true) {
-      if (routerReplyCompletion.recoverMissingNativeToolUse(state, request, tools)) {
-        if (++routerCorrections > MAX_ROUTER_CORRECTION_PASSES) {
-          return;
-        }
-        continue;
+      if (routerReplyCompletion.stopOnNarratedOrMissingToolUse(state, request, tools)) {
+        return;
       }
 
-      runToolRounds(state, request, autoOptions);
+      runToolRounds(state, request, tools);
 
       if (state.stoppedByReturnDirect()) {
         return;
       }
-      if (routerReplyCompletion.recoverNarratedPlanAfterTools(state, request, tools)) {
-        if (++routerCorrections > MAX_ROUTER_CORRECTION_PASSES) {
-          return;
-        }
-        runToolRounds(state, request, autoOptions);
-        if (state.stoppedByReturnDirect()) {
-          return;
-        }
-      }
-      if (!routerReplyCompletion.ensureSendEmailIfNeeded(state, request, tools, autoOptions)) {
+      if (!routerReplyCompletion.ensureSendEmailIfNeeded(
+          state, request, tools, routerReplyCompletion.optionsForNextTurn(state, request, tools))) {
         return;
       }
 
-      if (++routerCorrections > MAX_ROUTER_CORRECTION_PASSES) {
+      if (++corrections > MAX_ROUTER_CORRECTION_PASSES) {
         return;
       }
     }
   }
 
   private void runToolRounds(
-      ToolLoopRunState state, ToolLoopRequest request, ToolCallingChatOptions autoOptions) {
+      ToolLoopRunState state, ToolLoopRequest request, List<ToolCallback> tools) {
     while (state.hasToolCalls() && !state.stoppedByReturnDirect()) {
-      boolean continueLoop = toolRoundExecutor.executeRound(state, request, autoOptions);
+      boolean continueLoop =
+          toolRoundExecutor.executeRound(
+              state, request, s -> routerReplyCompletion.optionsForNextTurn(s, request, tools));
       if (!continueLoop) {
         break;
       }
