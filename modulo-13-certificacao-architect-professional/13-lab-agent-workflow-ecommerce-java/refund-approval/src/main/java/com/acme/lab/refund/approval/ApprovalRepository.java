@@ -71,6 +71,17 @@ class ApprovalRepository {
         requestId);
   }
 
+  int markRejected(UUID requestId, String decidedBy) {
+    return jdbc.update(
+        """
+        UPDATE refund_approval_requests
+           SET status = 'REJECTED', decided_by = ?, decided_at = now()
+         WHERE id = ? AND status IN ('PENDING','NOTIFIED')
+        """,
+        decidedBy,
+        requestId);
+  }
+
   void event(
       UUID requestId,
       String action,

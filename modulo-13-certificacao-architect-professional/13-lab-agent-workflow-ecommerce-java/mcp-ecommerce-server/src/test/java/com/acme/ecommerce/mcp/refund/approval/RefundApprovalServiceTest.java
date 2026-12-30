@@ -55,7 +55,7 @@ class RefundApprovalServiceTest {
         .thenReturn(new RefundApprovalSummary("10005", "R$ 200,00", "new", "paid", "pending",
             "R$ 150,00", "BRL", "defect", "c***@example.com", "30/12/2026 10:00",
             List.of(), List.of(), List.of()));
-    when(notifier.approvalUrl(any(), anyString())).thenReturn(BASE + "/approvals/x?t=y");
+    when(notifier.confirmationUrl(any(), anyString(), anyString())).thenReturn(BASE + "/approvals/x?a=y&r=z");
     when(notifier.send(any(), any(), anyString(), anyString())).thenReturn("cf-1");
     RefundApprovalService service =
         new RefundApprovalService(repo, notifier, props, builder, items, JsonMapper.builder().build());
@@ -87,14 +87,14 @@ class RefundApprovalServiceTest {
         f.service().requestApproval(order(), List.of(), "10005", "cliente@example.com", 15000, "BRL", "defect");
 
     assertThat(out.notified()).isTrue();
-    verify(f.repo(), org.mockito.Mockito.times(2))
+    verify(f.repo(), org.mockito.Mockito.times(4))
         .insertToken(any(), any(), anyString(), anyString(), anyString());
     verify(f.repo()).markNotified(any());
     // Hash do token gravado: o token em texto nunca vai ao banco.
     org.mockito.ArgumentCaptor<String> hashes = org.mockito.ArgumentCaptor.forClass(String.class);
-    verify(f.repo(), org.mockito.Mockito.times(2))
+    verify(f.repo(), org.mockito.Mockito.times(4))
         .insertToken(any(), any(), anyString(), anyString(), hashes.capture());
-    assertThat(hashes.getAllValues()).hasSize(2).allMatch(h -> h.length() == 64);
+    assertThat(hashes.getAllValues()).hasSize(4).allMatch(h -> h.length() == 64);
   }
 
   @Test

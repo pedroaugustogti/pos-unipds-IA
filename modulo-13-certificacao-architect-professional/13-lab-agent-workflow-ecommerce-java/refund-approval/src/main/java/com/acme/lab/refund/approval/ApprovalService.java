@@ -13,17 +13,17 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Decisão de aprovação de reembolso. Regras, nesta ordem, para revisar e para aprovar:
+ * Decisão sobre o reembolso acima do limite: aprovar ou recusar. Para cada ação, nesta ordem:
  *
  * <ol>
- *   <li>token com assinatura válida (HMAC com o segredo do PC), da mesma solicitação e ação APPROVE;
- *   <li>token existente no banco, com o mesmo hash dos argumentos e ainda não usado;
- *   <li>solicitação ainda pendente (PENDING ou NOTIFIED);
- *   <li>pagamento do pedido capturado no evershop.
+ *   <li>token com assinatura válida (HMAC com o segredo do PC), da mesma solicitação, com a ação esperada;
+ *   <li>token existente no banco, com o mesmo hash, ainda não usado, e argumentos iguais aos da solicitação;
+ *   <li>solicitação ainda aberta (PENDING ou NOTIFIED);
+ *   <li>para aprovar, além disso, pagamento do pedido capturado no evershop. Recusar não exige pagamento.
  * </ol>
  *
- * <p>Revisar (GET) nunca muda estado. Aprovar (POST) grava APPROVED e marca o token como usado na mesma
- * transação. Cada tentativa, inclusive recusada, vira linha em refund_approval_events.
+ * <p>Revisar (GET) nunca muda estado. Aprovar ou recusar (POST) grava a decisão e marca o token como usado
+ * na mesma transação. Cada tentativa, inclusive recusada, vira linha em refund_approval_events.
  */
 @Service
 public class ApprovalService {
@@ -32,32 +32,37 @@ public class ApprovalService {
   static final Set<String> CAPTURED_PAYMENT = Set.of("paid", "processing", "partially_refunded");
 
   public enum Outcome {
-    /** Válido para revisar ou aprovar. */
+    /** Válido para a ação pedida. */
     OK,
-    /** Token ausente, adulterado, de outra solicitação/ação ou não emitido. */
+    /** Token ausente, adulterado, de outra solicitação ou de outra ação. */
     INVALID,
     /** Token já usado. */
     ALREADY_USED,
     /** Solicitação já decidida, consumida ou inexistente no estado aberto. */
     NOT_PENDING,
-    /** Pagamento do pedido não capturado no evershop. */
+    /** Pagamento do pedido não capturado no evershop (só afeta aprovar). */
     PAYMENT_NOT_CAPTURED,
     /** Aprovado agora. */
-    APPROVED
+    APPROVED,
+    /** Recusado agora. */
+    REJECTED
   }
 
   /** Quem fez a tentativa: login e dados da requisição, para a trilha. */
   public record Client(String actor, String ip, String forwardedFor, String userAgent) {}
 
-  /** Resultado da revisão: o que a página precisa para mostrar o resumo e o botão. */
-  public record Review(Outcome outcome, RequestRow request, String paymentStatus) {
+  /**
+   * Resultado da revisão: o request (vazio se nenhum token confere), o resultado de cada ação e o status do
+   * pagamento para a página.
+   */
+  public record Review(RequestRow request, Outcome approve, Outcome reject, String paymentStatus) {
     public boolean canApprove() {
-      return outcome == Outcome.OK && isCaptured(paymentStatus);
+      return approve == Outcome.OK && isCaptured(paymentStatus);
     }
-  }
 
-  static boolean isCaptured(String paymentStatus) {
-    return paymentStatus != null && CAPTURED_PAYMENT.contains(paymentStatus);
+    public boolean canReject() {
+      return reject == Outcome.OK;
+    }
   }
 
   private record Checked(Outcome outcome, RequestRow request, TokenRow token) {}
@@ -82,59 +87,86 @@ public class ApprovalService {
     }
   }
 
-  /** Revisão (GET): confere o token e mostra o estado. Não grava decisão. */
-  public Review review(UUID requestId, String token, Client client) {
-    Checked c = check(requestId, token);
-    if (c.outcome() != Outcome.OK) {
-      log(requestId, "review", c.outcome(), client, null);
-      return new Review(c.outcome(), c.request(), null);
-    }
-    String paymentStatus = payments.paymentStatus(c.request().orderNumber()).orElse(null);
-    Outcome shown = isCaptured(paymentStatus) ? Outcome.OK : Outcome.PAYMENT_NOT_CAPTURED;
-    log(requestId, "review", shown, client, "payment_status=" + paymentStatus);
-    return new Review(shown, c.request(), paymentStatus);
+  static boolean isCaptured(String paymentStatus) {
+    return paymentStatus != null && CAPTURED_PAYMENT.contains(paymentStatus);
   }
 
-  /** Aprovação (POST): só aprova com token válido, não usado, solicitação aberta e pagamento capturado. */
+  /** Revisão (GET): confere os dois tokens e mostra o estado. Não grava decisão. */
+  public Review review(UUID requestId, String approveToken, String rejectToken, Client client) {
+    Checked ap = check(requestId, approveToken, Action.APPROVE);
+    Checked rj = check(requestId, rejectToken, Action.REJECT);
+    RequestRow request = firstNonNull(ap.request(), rj.request());
+    String paymentStatus =
+        request == null ? null : payments.paymentStatus(request.orderNumber()).orElse(null);
+    Review review = new Review(request, ap.outcome(), rj.outcome(), paymentStatus);
+    if (request != null) {
+      log(requestId, "review", "approve=" + ap.outcome() + ",reject=" + rj.outcome(), client,
+          "payment_status=" + paymentStatus);
+    }
+    return review;
+  }
+
+  /** Aprovação (POST): só com token válido, não usado, solicitação aberta e pagamento capturado. */
   public Outcome approve(UUID requestId, String token, Client client) {
-    Checked c = check(requestId, token);
+    Checked c = check(requestId, token, Action.APPROVE);
     if (c.outcome() != Outcome.OK) {
-      log(requestId, "approve", c.outcome(), client, null);
+      log(requestId, "approve", c.outcome().name(), client, null);
       return c.outcome();
     }
     String paymentStatus = payments.paymentStatus(c.request().orderNumber()).orElse(null);
     if (!isCaptured(paymentStatus)) {
-      log(requestId, "approve", Outcome.PAYMENT_NOT_CAPTURED, client, "payment_status=" + paymentStatus);
+      log(requestId, "approve", Outcome.PAYMENT_NOT_CAPTURED.name(), client, "payment_status=" + paymentStatus);
       return Outcome.PAYMENT_NOT_CAPTURED;
     }
-    Outcome result =
-        tx.execute(
-            status -> {
-              if (repository.markTokenUsed(c.token().id()) != 1) {
-                status.setRollbackOnly();
-                return Outcome.ALREADY_USED;
-              }
-              if (repository.markApproved(requestId, client.actor()) != 1) {
-                status.setRollbackOnly();
-                return Outcome.NOT_PENDING;
-              }
-              return Outcome.APPROVED;
-            });
-    log(requestId, "approve", result, client, null);
+    Outcome result = decide(c, requestId, client, Outcome.APPROVED, true);
+    log(requestId, "approve", result.name(), client, null);
     return result;
   }
 
-  private Checked check(UUID requestId, String token) {
+  /** Recusa (POST): mesmas regras de token e de solicitação aberta; não exige pagamento capturado. */
+  public Outcome reject(UUID requestId, String token, Client client) {
+    Checked c = check(requestId, token, Action.REJECT);
+    if (c.outcome() != Outcome.OK) {
+      log(requestId, "reject", c.outcome().name(), client, null);
+      return c.outcome();
+    }
+    Outcome result = decide(c, requestId, client, Outcome.REJECTED, false);
+    log(requestId, "reject", result.name(), client, null);
+    return result;
+  }
+
+  /** Grava a decisão e marca o token como usado, na mesma transação. Reverte se algo já mudou. */
+  private Outcome decide(Checked c, UUID requestId, Client client, Outcome target, boolean approve) {
+    return tx.execute(
+        status -> {
+          if (repository.markTokenUsed(c.token().id()) != 1) {
+            status.setRollbackOnly();
+            return Outcome.ALREADY_USED;
+          }
+          int changed =
+              approve
+                  ? repository.markApproved(requestId, client.actor())
+                  : repository.markRejected(requestId, client.actor());
+          if (changed != 1) {
+            status.setRollbackOnly();
+            return Outcome.NOT_PENDING;
+          }
+          return target;
+        });
+  }
+
+  private Checked check(UUID requestId, String token, Action expected) {
     Optional<Claims> claims = ApprovalTokens.verify(props.tokenSecret(), token);
     if (claims.isEmpty()) {
       return new Checked(Outcome.INVALID, null, null);
     }
     Claims cl = claims.get();
-    if (!requestId.equals(cl.requestId()) || cl.action() != Action.APPROVE) {
+    if (!requestId.equals(cl.requestId()) || cl.action() != expected) {
       return new Checked(Outcome.INVALID, null, null);
     }
     Optional<TokenRow> stored = repository.findTokenByHash(ApprovalTokens.sha256Hex(token));
-    if (stored.isEmpty() || !requestId.equals(stored.get().requestId())) {
+    if (stored.isEmpty() || !requestId.equals(stored.get().requestId())
+        || !expected.name().equals(stored.get().action())) {
       return new Checked(Outcome.INVALID, null, null);
     }
     Optional<RequestRow> request = repository.findRequest(requestId);
@@ -151,12 +183,16 @@ public class ApprovalService {
     return new Checked(Outcome.OK, request.get(), stored.get());
   }
 
-  private void log(UUID requestId, String action, Outcome outcome, Client client, String detail) {
+  private static RequestRow firstNonNull(RequestRow a, RequestRow b) {
+    return a != null ? a : b;
+  }
+
+  private void log(UUID requestId, String action, String outcome, Client client, String detail) {
     UUID known = repository.findRequest(requestId).isPresent() ? requestId : null;
     repository.event(
         known,
         action,
-        outcome.name(),
+        outcome,
         client.actor(),
         client.ip(),
         client.forwardedFor(),

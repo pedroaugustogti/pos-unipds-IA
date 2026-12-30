@@ -38,7 +38,7 @@ class RefundApprovalNotifierTest {
 
   @Test
   void localhostIsRefusedForApprovalLink() {
-    assertThatThrownBy(() -> notifier("http://localhost:8095", mock(EmailDeliveryGateway.class)).approvalUrl(ID, "t"))
+    assertThatThrownBy(() -> notifier("http://localhost:8095", mock(EmailDeliveryGateway.class)).confirmationUrl(ID, "t", "r"))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("localhost");
   }
@@ -46,9 +46,9 @@ class RefundApprovalNotifierTest {
   @Test
   void approvalLinkUsesPublicDomainAndRequestId() {
     String url = notifier("https://aprovacao.guardiaofamilia.com.br/", mock(EmailDeliveryGateway.class))
-        .approvalUrl(ID, "tok123");
+        .confirmationUrl(ID, "tok123", "rej456");
 
-    assertThat(url).isEqualTo("https://aprovacao.guardiaofamilia.com.br/approvals/" + ID + "?t=tok123");
+    assertThat(url).isEqualTo("https://aprovacao.guardiaofamilia.com.br/approvals/" + ID + "?a=tok123&r=rej456");
   }
 
   @Test
@@ -57,7 +57,7 @@ class RefundApprovalNotifierTest {
         .render(summary(), "https://aprovacao.guardiaofamilia.com.br/approvals/x?t=y");
 
     assertThat(html).contains("Reembolso acima do limite automático").contains("R$ 150,00");
-    assertThat(html).contains("Revisar e aprovar reembolso");
+    assertThat(html).contains("Aprovar reembolso").contains("Recusar reembolso");
     assertThat(html).contains("Vaso &lt;azul&gt;").doesNotContain("Vaso <azul>");
     assertThat(html).doesNotContain("{{");
   }

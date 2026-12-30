@@ -1,13 +1,14 @@
 package com.acme.ecommerce.mcp.refund.approval;
 
 import com.acme.ecommerce.mcp.payments.entity.PaymentTransactionEntity;
-import com.acme.ecommerce.mcp.purchase.entity.OrderItemEntity;
-import com.acme.ecommerce.mcp.purchase.entity.SalesOrderEntity;
 import com.acme.ecommerce.mcp.purchase.repository.OrderItemRepository;
+import com.acme.ecommerce.mcp.purchase.entity.SalesOrderEntity;
 import com.acme.lab.inbox.approval.ApprovalTokens;
 import com.acme.lab.inbox.approval.ApprovalTokens.Action;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.json.JsonMapper;
@@ -15,9 +16,9 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Pedido de aprovação humana de reembolso acima do limite.
  *
- * <p>Cria a solicitação (sem prazo), emite um token assinado por destinatário e envia o e-mail com o
- * resumo. Não aprova nada: a aprovação é feita no módulo refund-approval, por página de confirmação e
- * POST. Aqui só se consome uma aprovação já dada, no momento do reembolso.
+ * <p>Cria a solicitação (sem prazo), emite um token assinado de aprovar e um de recusar por destinatário e
+ * envia o e-mail com o resumo. Não decide nada: aprovar ou recusar é feito no módulo refund-approval, por
+ * página de confirmação e POST. Aqui só se consome uma aprovação já dada, no momento do reembolso.
  *
  * <p>Fechado por padrão: sem segredo de token, sem destinatário ou com endereço local, nada é criado.
  */
@@ -49,8 +50,8 @@ public class RefundApprovalService {
   }
 
   /**
-   * Garante uma solicitação aberta para estes argumentos e envia o pedido aos destinatários. Não reenvia se
-   * já foi notificada; se a tentativa anterior falhou, emite tokens novos e tenta de novo.
+   * Garante uma solicitação aberta para estes argumentos e envia o pedido aos destinatários. Não reenvia se já foi
+   * notificada; se a tentativa anterior falhou, emite tokens novos e tenta de novo.
    */
   public Outcome requestApproval(
       SalesOrderEntity order,
@@ -72,7 +73,7 @@ public class RefundApprovalService {
     }
 
     String argsHash = ApprovalTokens.argsHash(orderId, claimantEmail, amountCents, currency, reasonId);
-    var open = repository.findOpen(argsHash);
+    Optional<RefundApprovalRepository.Active> open = repository.findOpen(argsHash);
     if (open.isPresent() && "NOTIFIED".equals(open.get().status())) {
       return new Outcome(open.get().id(), true, "já notificada; nenhum e-mail novo enviado");
     }
@@ -98,7 +99,7 @@ public class RefundApprovalService {
           requestId,
           order.getOrderNumber(),
           amountCents,
-          currency.toUpperCase(java.util.Locale.ROOT),
+          currency.toUpperCase(Locale.ROOT),
           reasonId,
           argsHash,
           json.writeValueAsString(summary));
@@ -108,24 +109,11 @@ public class RefundApprovalService {
     int sent = 0;
     for (String recipient : properties.recipients()) {
       try {
-        String token =
-            ApprovalTokens.issue(
-                secret,
-                new ApprovalTokens.Claims(
-                    requestId,
-                    ApprovalTokens.recipientHash(recipient),
-                    argsHash,
-                    Action.APPROVE,
-                    ApprovalTokens.newNonce()));
-        UUID tokenId = UUID.randomUUID();
-        repository.insertToken(
-            tokenId,
-            requestId,
-            Action.APPROVE.name(),
-            ApprovalTokens.recipientHash(recipient),
-            ApprovalTokens.sha256Hex(token));
-        String messageId = notifier.send(summary, requestId, recipient, notifier.approvalUrl(requestId, token));
-        repository.markTokenSent(tokenId, messageId);
+        String recipientHash = ApprovalTokens.recipientHash(recipient);
+        String approveToken = issueAndStore(secret, requestId, recipientHash, argsHash, Action.APPROVE);
+        String rejectToken = issueAndStore(secret, requestId, recipientHash, argsHash, Action.REJECT);
+        String pageUrl = notifier.confirmationUrl(requestId, approveToken, rejectToken);
+        notifier.send(summary, requestId, recipient, pageUrl);
         sent++;
       } catch (Exception e) {
         failures.append(e.getClass().getSimpleName()).append(": ").append(e.getMessage()).append("; ");
@@ -146,4 +134,15 @@ public class RefundApprovalService {
         ApprovalTokens.argsHash(orderId, claimantEmail, amountCents, currency, reasonId));
   }
 
+  /** Emite um token assinado e grava só o hash dele (e do destinatário). */
+  private String issueAndStore(
+      String secret, UUID requestId, String recipientHash, String argsHash, Action action) {
+    String token =
+        ApprovalTokens.issue(
+            secret,
+            new ApprovalTokens.Claims(requestId, recipientHash, argsHash, action, ApprovalTokens.newNonce()));
+    repository.insertToken(
+        UUID.randomUUID(), requestId, action.name(), recipientHash, ApprovalTokens.sha256Hex(token));
+    return token;
+  }
 }

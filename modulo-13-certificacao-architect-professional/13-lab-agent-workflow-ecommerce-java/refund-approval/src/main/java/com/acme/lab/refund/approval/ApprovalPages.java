@@ -2,14 +2,16 @@ package com.acme.lab.refund.approval;
 
 import com.acme.lab.refund.approval.ApprovalRepository.RequestRow;
 import com.acme.lab.refund.approval.ApprovalService.Outcome;
+import com.acme.lab.refund.approval.ApprovalService.Review;
 import java.util.UUID;
 import org.springframework.web.util.HtmlUtils;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Páginas HTML da aprovação. A confirmação mostra o resumo (o mesmo gravado na solicitação e enviado no
- * e-mail) e um formulário POST com o token. Todo valor vindo do banco é escapado.
+ * Páginas HTML da decisão. A confirmação mostra o resumo (o mesmo gravado na solicitação e enviado no e-mail)
+ * e dois formulários POST, aprovar e recusar, cada um com alerta de confirmação do navegador. Consultar a página
+ * não muda estado. Todo valor vindo do banco é escapado.
  */
 final class ApprovalPages {
 
@@ -17,7 +19,7 @@ final class ApprovalPages {
 
   private ApprovalPages() {}
 
-  static String confirm(UUID id, String token, ApprovalService.Review review, String storeName) {
+  static String confirm(UUID id, String approveToken, String rejectToken, Review review, String storeName) {
     RequestRow req = review.request();
     JsonNode s = JSON.readTree(req.summaryJson());
     StringBuilder body = new StringBuilder();
@@ -44,23 +46,39 @@ final class ApprovalPages {
     body.append(section("Situação agora"))
         .append("<p>Pagamento no sistema agora: <strong>").append(esc(paymentNow)).append("</strong></p>");
 
+    String pedido = text(s, "orderNumber");
+    String valor = text(s, "requestedAmount");
+    StringBuilder actions = new StringBuilder();
     if (review.canApprove()) {
-      body.append("<form method=\"post\" action=\"/approvals/").append(id).append("/approve\">")
-          .append("<input type=\"hidden\" name=\"t\" value=\"").append(esc(token)).append("\">")
-          .append("<p>Ao confirmar, você aprova este reembolso de <strong>")
-          .append(esc(text(s, "requestedAmount"))).append("</strong> do pedido <strong>")
-          .append(esc(text(s, "orderNumber"))).append("</strong>.</p>")
-          .append("<button type=\"submit\">Confirmar aprovação</button></form>");
-    } else {
-      body.append("<p class=\"warn\">").append(message(review.outcome())).append("</p>");
+      actions.append(form(id, "approve", approveToken, "Aprovar reembolso", "btn-approve",
+          "Aprovar o reembolso de " + valor + " do pedido " + pedido + "? A aprovação só vale para uma execução do reembolso."));
     }
-    return page(storeName, "Aprovar reembolso", body.toString());
+    if (review.canReject()) {
+      actions.append(form(id, "reject", rejectToken, "Recusar reembolso", "btn-reject",
+          "Recusar o reembolso de " + valor + " do pedido " + pedido + "? A recusa encerra esta solicitação."));
+    }
+    if (actions.length() > 0) {
+      body.append("<div class=\"actions\">").append(actions).append("</div>");
+    }
+    // Mensagens do que não pode ser feito agora (token usado, solicitação decidida, pagamento não capturado, etc.).
+    if (!review.canApprove()) {
+      body.append("<p class=\"warn\">").append(approveNote(review)).append("</p>");
+    }
+    if (!review.canReject() && review.reject() != Outcome.OK) {
+      body.append("<p class=\"warn\">").append(message(review.reject())).append("</p>");
+    }
+    return page(storeName, "Decidir reembolso", body.toString());
   }
 
   static String result(Outcome outcome, String storeName) {
-    String title = outcome == Outcome.APPROVED ? "Reembolso aprovado" : "Não foi possível aprovar";
-    return page(storeName, title, "<p class=\"" + (outcome == Outcome.APPROVED ? "ok" : "warn") + "\">"
-        + message(outcome) + "</p>");
+    boolean good = outcome == Outcome.APPROVED || outcome == Outcome.REJECTED;
+    String title =
+        switch (outcome) {
+          case APPROVED -> "Reembolso aprovado";
+          case REJECTED -> "Reembolso recusado";
+          default -> "Não foi possível registrar a decisão";
+        };
+    return page(storeName, title, "<p class=\"" + (good ? "ok" : "warn") + "\">" + message(outcome) + "</p>");
   }
 
   static String notFound(String storeName) {
@@ -71,11 +89,27 @@ final class ApprovalPages {
     return switch (outcome) {
       case OK -> "Solicitação aberta.";
       case APPROVED -> "Aprovado. A aprovação fica registrada e vale para uma única execução do reembolso.";
+      case REJECTED -> "Recusado. A solicitação fica encerrada e o reembolso não é executado.";
       case INVALID -> "Link inválido. Peça um novo e-mail de aprovação.";
       case ALREADY_USED -> "Este link já foi usado.";
-      case NOT_PENDING -> "Esta solicitação não está mais pendente de aprovação.";
+      case NOT_PENDING -> "Esta solicitação não está mais pendente de decisão.";
       case PAYMENT_NOT_CAPTURED -> "Não é possível aprovar: o pagamento do pedido não está capturado no sistema.";
     };
+  }
+
+  private static String approveNote(Review review) {
+    if (review.approve() == Outcome.OK) {
+      // Token de aprovar válido, mas o pagamento não está capturado.
+      return message(Outcome.PAYMENT_NOT_CAPTURED);
+    }
+    return message(review.approve());
+  }
+
+  private static String form(UUID id, String action, String token, String label, String cssClass, String confirmText) {
+    return "<form method=\"post\" action=\"/approvals/" + id + "/" + action + "\" "
+        + "onsubmit=\"" + esc("return confirm('" + jsEscape(confirmText) + "');") + "\">"
+        + "<input type=\"hidden\" name=\"t\" value=\"" + esc(token) + "\">"
+        + "<button type=\"submit\" class=\"" + cssClass + "\">" + esc(label) + "</button></form>";
   }
 
   private static String page(String storeName, String title, String body) {
@@ -93,7 +127,10 @@ final class ApprovalPages {
           td,th{padding:8px 10px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
           td.k{color:#6b7280;width:40%%}
           .ok{color:#166534}.warn{color:#9f1239}
-          button{margin-top:16px;padding:14px 22px;background:#9f1239;color:#fff;border:0;border-radius:6px;font-size:16px;cursor:pointer}
+          .actions{display:flex;gap:12px;margin-top:20px}
+          .actions form{margin:0}
+          button{padding:14px 22px;color:#fff;border:0;border-radius:6px;font-size:16px;cursor:pointer}
+          .btn-approve{background:#166534}.btn-reject{background:#b3261e}
         </style></head>
         <body><main>
         <div style="font-size:12px;color:#6b7280">%s · aprovação interna</div>
@@ -163,5 +200,10 @@ final class ApprovalPages {
 
   private static String esc(String s) {
     return HtmlUtils.htmlEscape(s == null ? "" : s);
+  }
+
+  /** Texto dentro de aspas simples de um atributo JS: escapa aspas e barras. */
+  private static String jsEscape(String s) {
+    return s.replace("\\", "\\\\").replace("'", "\\'").replace("\"", "\\\"").replace("\n", " ");
   }
 }

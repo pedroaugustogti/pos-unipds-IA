@@ -10,6 +10,7 @@ import com.acme.lab.email.delivery.MimeHeaders;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -17,9 +18,9 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 /**
- * Envia o pedido de aprovação a um destinatário, com o template HTML padrão ({@code support/refund-approval})
- * e um botão que leva à página de confirmação do módulo refund-approval. Só considera enviado com
- * confirmação do Cloudflare (fallback para arquivo não conta) e nunca com link para localhost.
+ * Envia o pedido de aprovação a um destinatário, com o template HTML padrão ({@code support/refund-approval}).
+ * Os dois botões (aprovar e recusar) levam à mesma página de confirmação, que traz um token de cada ação.
+ * Só considera enviado com confirmação do Cloudflare e nunca com link para localhost.
  */
 @Component
 public class RefundApprovalNotifier {
@@ -38,21 +39,20 @@ public class RefundApprovalNotifier {
     this.mcp = mcp;
   }
 
-  /** Link de confirmação para um token. Lança se o endereço público for localhost. */
-  public String approvalUrl(UUID requestId, String token) {
+  /** Página de confirmação com os tokens de aprovar e de recusar. Lança se o endereço público for localhost. */
+  public String confirmationUrl(UUID requestId, String approveToken, String rejectToken) {
     String base = stripTrailingSlash(properties.publicBaseUrl());
     if (base == null || base.isBlank() || isLocal(base)) {
       throw new IllegalStateException(
           "endereço público da aprovação vazio ou localhost: defina ACME_APPROVAL_PUBLIC_BASE_URL com o domínio do túnel");
     }
-    return base + "/approvals/" + requestId + "?t=" + token;
+    return base + "/approvals/" + requestId + "?a=" + approveToken + "&r=" + rejectToken;
   }
 
   /** Envia para um destinatário. Retorna o message id do Cloudflare. */
-  public String send(
-      RefundApprovalSummary s, UUID requestId, String recipient, String approveUrl) throws Exception {
-    String html = render(s, approveUrl);
-    String text = plainText(s, approveUrl);
+  public String send(RefundApprovalSummary s, UUID requestId, String recipient, String pageUrl) throws Exception {
+    String html = render(s, pageUrl);
+    String text = plainText(s, pageUrl);
     String subject = "Aprovação de reembolso — pedido " + s.orderNumber();
     EmailDeliveryResult result =
         gateway.deliver(
@@ -73,9 +73,8 @@ public class RefundApprovalNotifier {
     return result.messageId();
   }
 
-  String render(RefundApprovalSummary s, String approveUrl) throws IOException {
-    String template =
-        new ClassPathResource(TEMPLATE).getContentAsString(StandardCharsets.UTF_8);
+  String render(RefundApprovalSummary s, String pageUrl) throws IOException {
+    String template = new ClassPathResource(TEMPLATE).getContentAsString(StandardCharsets.UTF_8);
     Map<String, String> escaped = new LinkedHashMap<>();
     escaped.put("store_name", properties.storeName());
     escaped.put("order_number", s.orderNumber());
@@ -88,7 +87,9 @@ public class RefundApprovalNotifier {
     escaped.put("order_shipment_status", s.shipmentStatus());
     escaped.put("order_total", s.orderTotal());
     escaped.put("support_email", mcp.emailFrom());
-    escaped.put("approve_url", approveUrl);
+    // Os dois botões levam à mesma página de confirmação; ela mostra aprovar e recusar, cada um com confirmação.
+    escaped.put("approve_url", pageUrl);
+    escaped.put("reject_url", pageUrl);
 
     Map<String, String> raw = new LinkedHashMap<>();
     raw.put("order_items_rows", itemRows(s));
@@ -142,7 +143,7 @@ public class RefundApprovalNotifier {
     return sb.toString();
   }
 
-  private String plainText(RefundApprovalSummary s, String approveUrl) {
+  private String plainText(RefundApprovalSummary s, String pageUrl) {
     return """
         Reembolso acima do limite automático — pedido %s
         Valor solicitado: %s
@@ -151,10 +152,10 @@ public class RefundApprovalNotifier {
         Recebido em: %s
         Pedido: %s · pagamento: %s · envio: %s · total: %s
 
-        Para revisar e aprovar, abra o link (página de confirmação, nada é aprovado antes de confirmar):
+        Para aprovar ou recusar, abra o link. A página pede confirmação antes de registrar qualquer decisão:
         %s
 
-        O link é pessoal e vale para uma única decisão. Se você não reconhece a solicitação, não aprove.
+        O link é pessoal e cada ação vale uma única vez. Se você não reconhece a solicitação, recuse.
         """
         .formatted(
             s.orderNumber(),
@@ -166,11 +167,11 @@ public class RefundApprovalNotifier {
             s.paymentStatus(),
             s.shipmentStatus(),
             s.orderTotal(),
-            approveUrl);
+            pageUrl);
   }
 
   static boolean isLocal(String url) {
-    String lower = url.toLowerCase(java.util.Locale.ROOT);
+    String lower = url.toLowerCase(Locale.ROOT);
     return lower.contains("://localhost") || lower.contains("://127.0.0.1") || lower.contains("://[::1]")
         || lower.contains("://0.0.0.0");
   }
