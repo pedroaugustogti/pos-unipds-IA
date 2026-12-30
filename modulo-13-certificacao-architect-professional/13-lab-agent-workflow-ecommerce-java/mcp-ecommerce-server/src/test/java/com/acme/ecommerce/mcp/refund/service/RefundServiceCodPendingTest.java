@@ -48,7 +48,8 @@ class RefundServiceCodPendingTest {
             mapper,
             props,
             org.mockito.Mockito.mock(RefundApprovalService.class),
-            org.mockito.Mockito.mock(com.acme.ecommerce.mcp.refund.stripe.StripeRefundClient.class));
+            org.mockito.Mockito.mock(com.acme.ecommerce.mcp.refund.stripe.StripeRefundClient.class),
+            org.mockito.Mockito.mock(com.acme.ecommerce.mcp.refund.approval.PaymentNotConfirmedNotifier.class));
 
     assertThatThrownBy(
             () ->

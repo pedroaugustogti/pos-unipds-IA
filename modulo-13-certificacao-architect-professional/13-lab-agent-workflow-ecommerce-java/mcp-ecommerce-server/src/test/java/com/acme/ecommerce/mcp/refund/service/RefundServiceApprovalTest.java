@@ -51,7 +51,8 @@ class RefundServiceApprovalTest {
         mock(OrderMcpMapper.class),
         props,
         approvals,
-        mock(com.acme.ecommerce.mcp.refund.stripe.StripeRefundClient.class));
+        mock(com.acme.ecommerce.mcp.refund.stripe.StripeRefundClient.class),
+        mock(com.acme.ecommerce.mcp.refund.approval.PaymentNotConfirmedNotifier.class));
   }
 
   @Test

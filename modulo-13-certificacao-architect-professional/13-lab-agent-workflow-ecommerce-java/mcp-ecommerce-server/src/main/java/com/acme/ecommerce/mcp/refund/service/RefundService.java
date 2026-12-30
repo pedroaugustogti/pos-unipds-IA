@@ -1,6 +1,7 @@
 package com.acme.ecommerce.mcp.refund.service;
 
 import com.acme.ecommerce.mcp.config.AcmeMcpProperties;
+import com.acme.ecommerce.mcp.refund.approval.PaymentNotConfirmedNotifier;
 import com.acme.ecommerce.mcp.refund.approval.RefundApprovalService;
 import com.acme.ecommerce.mcp.refund.stripe.StripeRefundClient;
 import com.acme.ecommerce.mcp.payments.entity.PaymentTransactionEntity;
@@ -21,6 +22,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,6 +56,9 @@ public class RefundService {
   private final AcmeMcpProperties properties;
   private final RefundApprovalService approvals;
   private final StripeRefundClient stripe;
+  private final PaymentNotConfirmedNotifier paymentNotConfirmed;
+  /** Casos (email_id) que já receberam o aviso de pagamento não confirmado. Uma vez por caso. */
+  private final Set<UUID> paymentNoticeCases = ConcurrentHashMap.newKeySet();
 
   public RefundService(
       SalesOrderRepository orders,
@@ -61,13 +66,32 @@ public class RefundService {
       OrderMcpMapper mapper,
       AcmeMcpProperties properties,
       RefundApprovalService approvals,
-      StripeRefundClient stripe) {
+      StripeRefundClient stripe,
+      PaymentNotConfirmedNotifier paymentNotConfirmed) {
     this.orders = orders;
     this.transactions = transactions;
     this.mapper = mapper;
     this.properties = properties;
     this.approvals = approvals;
     this.stripe = stripe;
+    this.paymentNotConfirmed = paymentNotConfirmed;
+  }
+
+  /**
+   * Pedido de reembolso sem pagamento capturado: envia o aviso padrão ao cliente (texto fixo, sem LLM), uma vez
+   * por caso. Não cria aprovação nem refund; quem chama continua recebendo o bloqueio.
+   */
+  private void noticePaymentNotConfirmed(
+      SalesOrderEntity order, String claimantEmail, long amountCents, String currency, UUID emailId) {
+    if (emailId == null || !paymentNoticeCases.add(emailId)) {
+      return;
+    }
+    try {
+      paymentNotConfirmed.send(claimantEmail, emailId, order.getOrderNumber(), amountCents, currency);
+    } catch (Exception e) {
+      // Falha de envio libera o caso para nova tentativa no próximo pedido de reembolso.
+      paymentNoticeCases.remove(emailId);
+    }
   }
 
   @Transactional
@@ -146,6 +170,7 @@ public class RefundService {
     // COD ainda não recebido: PaymentVerificationService marca "captured" quando há authorize offline,
     // então a checagem pelo status mapeado não basta; bloqueia pelo status bruto.
     if ("cod_pending".equals(rawPay)) {
+      noticePaymentNotConfirmed(order, claimantEmail, amountCents, currency, emailId);
       throw new ToolFailure(
           "Refund bloqueado: pagamento na entrega ainda não confirmado (payment_status=cod_pending)");
     }

@@ -87,7 +87,7 @@ class RefundServicePartialRefundTest {
             });
     OrderMcpMapper mapper = mock(OrderMcpMapper.class);
     when(mapper.toTxMap(any())).thenReturn(Map.of());
-    service = new RefundService(orders, txs, mapper, props, approvals, stripe);
+    service = new RefundService(orders, txs, mapper, props, approvals, stripe, mock(com.acme.ecommerce.mcp.refund.approval.PaymentNotConfirmedNotifier.class));
   }
 
   private void partial(long cents) {
