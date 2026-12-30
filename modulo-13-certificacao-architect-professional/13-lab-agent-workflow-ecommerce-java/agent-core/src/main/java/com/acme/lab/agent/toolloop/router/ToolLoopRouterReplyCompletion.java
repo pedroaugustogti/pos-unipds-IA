@@ -4,7 +4,9 @@ import com.acme.lab.agent.toolloop.enums.ToolLoopChannel;
 import com.acme.lab.agent.toolloop.enums.ToolLoopProblemKind;
 import com.acme.lab.agent.toolloop.enums.ToolLoopToolUsePolicy;
 import com.acme.lab.agent.toolloop.llm.ToolLoopLlmCaller;
+import com.acme.lab.agent.toolloop.observe.NarratedToolPlanDetector;
 import com.acme.lab.agent.toolloop.prompt.ToolLoopChatOptionsFactory;
+import com.acme.lab.agent.toolloop.support.ChatResponseTexts;
 import com.acme.lab.agent.toolloop.ToolLoopRunState;
 import com.acme.lab.agent.ToolLoopRequest;
 import java.util.ArrayList;
@@ -24,10 +26,12 @@ import org.springframework.stereotype.Component;
 public class ToolLoopRouterReplyCompletion {
 
   private static final Logger log = LoggerFactory.getLogger(ToolLoopRouterReplyCompletion.class);
+  private static final long MAX_NARRATED_NUDGES = 2;
 
   static final String NARRATION_NUDGE =
       "STOP: texto/markdown NÃO executa MCP. Use SOMENTE tool calling nativo (tool_use). "
-          + "Sem \"Chamada 1\", sem ```. Execute lookup_order com oid/from do JSON; depois send_email com eid.";
+          + "Sem \"Chamada 1\", sem ```, sem plano em texto. Execute agora a próxima tool do fluxo "
+          + "com os argumentos do JSON; a resposta final em texto só vem depois que as tools rodarem.";
 
   static final String NUDGE =
       "lookup_order já rodou. OBRIGATÓRIO: send_email via tool_use nativo (sem <invoke>/XML/texto): "
@@ -38,21 +42,56 @@ public class ToolLoopRouterReplyCompletion {
 
   private final ToolLoopChatOptionsFactory chatOptionsFactory;
   private final ToolLoopLlmCaller llmCaller;
+  private final NarratedToolPlanDetector narratedToolPlanDetector;
 
   public ToolLoopRouterReplyCompletion(
-      ToolLoopChatOptionsFactory chatOptionsFactory, ToolLoopLlmCaller llmCaller) {
+      ToolLoopChatOptionsFactory chatOptionsFactory,
+      ToolLoopLlmCaller llmCaller,
+      NarratedToolPlanDetector narratedToolPlanDetector) {
     this.chatOptionsFactory = chatOptionsFactory;
     this.llmCaller = llmCaller;
+    this.narratedToolPlanDetector = narratedToolPlanDetector;
+  }
+
+  /**
+   * Turno posterior às tools que volta só com plano narrado (markdown, "Chamada N", XML) e sem
+   * {@code tool_use}: re-chama o LLM com {@code toolChoice=ANY}. Limite de 2 correções por caso.
+   *
+   * @return {@code true} se um novo turno LLM foi disparado
+   */
+  public boolean recoverNarratedPlanAfterTools(
+      ToolLoopRunState state, ToolLoopRequest request, List<ToolCallback> tools) {
+    if (!isTriageChannel(request) || tools.isEmpty() || state.hasToolCalls() || state.toolRounds() == 0) {
+      return false;
+    }
+    String text = ChatResponseTexts.assistantText(state.response());
+    if (narratedToolPlanDetector.analyze(text).patterns().isEmpty()) {
+      return false;
+    }
+    long nudges =
+        state.flow().stream().filter(line -> line.startsWith("recovery_narrated_nudge")).count();
+    if (nudges >= MAX_NARRATED_NUDGES) {
+      return false;
+    }
+    state.problems().add(ToolLoopProblemKind.ROUTER_NARRATED_TOOLS.message());
+    state.flow().add("recovery_narrated_nudge#" + (nudges + 1));
+    log.warn(
+        "{}_narrated_plan_after_tools llmTurn={} retrying_with toolChoice=ANY",
+        state.channel(),
+        state.llmTurnCount());
+    nudgeLlm(state, request, tools, NARRATION_NUDGE);
+    return true;
   }
 
   /**
    * 1º turno sem {@code tool_use} nativo (só prosa) — re-chama LLM com {@code toolChoice=ANY}.
+   * Vale para router e lead.
    *
    * @return {@code true} se um novo turno LLM foi disparado
    */
   public boolean recoverMissingNativeToolUse(
       ToolLoopRunState state, ToolLoopRequest request, List<ToolCallback> tools) {
-    if (!isRouter(request) || tools.isEmpty() || state.hasToolCalls() || state.toolRounds() > 0) {
+    if (!isTriageChannel(request) || tools.isEmpty() || state.hasToolCalls() || state.toolRounds() > 0) {
       return false;
     }
     if (state.flow().stream().anyMatch("recovery_nudge_force_any"::equals)) {
@@ -123,6 +162,10 @@ public class ToolLoopRouterReplyCompletion {
 
   private static boolean isRouter(ToolLoopRequest request) {
     return ToolLoopChannel.ROUTER.logName().equals(request.channel());
+  }
+
+  private static boolean isTriageChannel(ToolLoopRequest request) {
+    return ToolLoopChatOptionsFactory.isTriageChannel(request.channel());
   }
 
   private static boolean flowHasSuccessfulSendEmail(ToolLoopRunState state) {

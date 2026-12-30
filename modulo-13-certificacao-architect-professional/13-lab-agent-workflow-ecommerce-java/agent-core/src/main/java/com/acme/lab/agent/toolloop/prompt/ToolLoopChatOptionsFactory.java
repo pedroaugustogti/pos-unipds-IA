@@ -32,9 +32,15 @@ public class ToolLoopChatOptionsFactory {
   private static boolean shouldForceAny(
       List<ToolCallback> tools, ToolLoopRequest request, ToolLoopToolUsePolicy policy) {
     return policy == ToolLoopToolUsePolicy.FORCE_ANY
-        && ToolLoopChannel.ROUTER.logName().equals(request.channel())
+        && isTriageChannel(request.channel())
         && tools != null
         && !tools.isEmpty();
+  }
+
+  /** Triagem (router e lead) nunca responde só com texto: tool_use é obrigatório. */
+  public static boolean isTriageChannel(String channel) {
+    return ToolLoopChannel.ROUTER.logName().equals(channel)
+        || ToolLoopChannel.LEAD.logName().equals(channel);
   }
 
   private static ToolCallingChatOptions defaultOptions(

@@ -94,6 +94,15 @@ public class ToolLoopCoordinator {
       if (state.stoppedByReturnDirect()) {
         return;
       }
+      if (routerReplyCompletion.recoverNarratedPlanAfterTools(state, request, tools)) {
+        if (++routerCorrections > MAX_ROUTER_CORRECTION_PASSES) {
+          return;
+        }
+        runToolRounds(state, request, autoOptions);
+        if (state.stoppedByReturnDirect()) {
+          return;
+        }
+      }
       if (!routerReplyCompletion.ensureSendEmailIfNeeded(state, request, tools, autoOptions)) {
         return;
       }
