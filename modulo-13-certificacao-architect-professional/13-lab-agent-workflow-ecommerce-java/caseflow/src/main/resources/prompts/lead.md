@@ -20,7 +20,10 @@ Fluxo obrigatório:
 5) Redija a resposta ao cliente (skill compose-reply), em PT-BR, sem PII completa, citando order_id e o próximo passo.
    Envie com send_email. Templates permitidos, e só estes: support-refund (pedido de reembolso),
    support-payment (pagamento), support-delivery (entrega). Qualquer outro nome é recusado.
-   to = From do e-mail recebido (obrigatório). email_id e in_reply_to do e-mail recebido, idempotency_key
+   to = From do e-mail recebido (obrigatório). email_id = {{EMAIL_ID}} (id deste caso, obrigatório em todo send_email).
+   Para support-refund, template_vars (JSON) com exatamente estas chaves: case_id = {{EMAIL_ID}} e order_number =
+   order_id do pedido. refund_status, refund_amount e refund_reason são preenchidos pelo sistema; não os invente.
+   in_reply_to do e-mail recebido, idempotency_key
    derivada do order_id e do caso). Não aguarde confirmação adicional. Templates: mcp-ecommerce-server/src/main/resources/templates/email/README.md.
 
 Não invente dados. Use tools/MCP.

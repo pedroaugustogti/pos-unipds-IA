@@ -68,7 +68,7 @@ public class CaseRunner {
       AgentLoopResult loop =
           mode == CaseExecutionMode.ORCHESTRATED
               ? caseOrchestrator.run(emlPath, rawTools, gateEvents)
-              : monolithicCaseFlow.run(emlPath, rawTools, gateEvents);
+              : monolithicCaseFlow.run(emlPath, rawTools, gateEvents, options.emailId());
 
       return buildReport(emlPath, started, loop, gateEvents);
     } finally {
@@ -83,7 +83,7 @@ public class CaseRunner {
     Path temp = Files.createTempFile("inbox-", ".eml");
     try {
       Files.writeString(temp, mimeContent, StandardCharsets.UTF_8);
-      return run(temp);
+      return run(temp, CaseRunOptions.defaults().withEmailId(labelForLog));
     } finally {
       Files.deleteIfExists(temp);
     }

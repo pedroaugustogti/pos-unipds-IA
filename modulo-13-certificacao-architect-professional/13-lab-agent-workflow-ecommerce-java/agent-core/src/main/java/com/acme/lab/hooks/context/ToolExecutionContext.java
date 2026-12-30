@@ -49,6 +49,11 @@ public record ToolExecutionContext(
     return new ToolExecutionContext(null, List.of(), ToolInvocationTrace.disabled(), null);
   }
 
+  /** Mesmo contexto, com o id do e-mail na inbox (email_id dos send_email do caso). */
+  public ToolExecutionContext withEmailId(String id) {
+    return new ToolExecutionContext(id, gateEvents, toolTraces, claimantEmail);
+  }
+
   /** Mesmo contexto, com o remetente real do caso. */
   public ToolExecutionContext withClaimantEmail(String email) {
     return new ToolExecutionContext(emailId, gateEvents, toolTraces, email);

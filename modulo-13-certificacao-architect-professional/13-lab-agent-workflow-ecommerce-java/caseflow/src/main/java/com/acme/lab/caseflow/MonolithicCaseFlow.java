@@ -31,17 +31,22 @@ public class MonolithicCaseFlow {
   }
 
   public AgentLoopResult run(
-      Path emlPath, ToolCallback[] rawTools, java.util.List<RefundGateService.GateEvent> gateEvents)
+      Path emlPath,
+      ToolCallback[] rawTools,
+      java.util.List<RefundGateService.GateEvent> gateEvents,
+      String emailId)
       throws IOException {
-    log.info("case_flow mode=monolithic eml={}", emlPath.getFileName());
-    String prompt = promptBuilder.monolithicLeadPrompt(emlPath.toString());
+    log.info("case_flow mode=monolithic eml={} emailId={}", emlPath.getFileName(), emailId);
+    String prompt = promptBuilder.monolithicLeadPrompt(emlPath.toString(), emailId);
     ToolInvocationTrace trace = ToolInvocationTrace.enabled();
     String claimant = ClaimantEmail.fromMime(java.nio.file.Files.readString(emlPath));
     ToolCallback[] tools =
         toolCallbackFactory.forRole(
             AgentRole.LEAD,
             rawTools,
-            ToolExecutionContext.forLead(gateEvents, trace).withClaimantEmail(claimant));
+            ToolExecutionContext.forLead(gateEvents, trace)
+                .withClaimantEmail(claimant)
+                .withEmailId(emailId));
     return leadToolLoop.run(prompt, tools).withToolInvocations(trace.snapshot());
   }
 }
