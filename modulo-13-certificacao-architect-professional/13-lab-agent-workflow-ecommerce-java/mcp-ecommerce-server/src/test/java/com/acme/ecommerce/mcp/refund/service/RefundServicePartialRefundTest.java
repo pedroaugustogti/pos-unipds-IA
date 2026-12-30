@@ -99,7 +99,7 @@ class RefundServicePartialRefundTest {
     partial(3500L);
 
     verify(stripe).refund(eq(PAYMENT_INTENT), eq(3500L), anyString());
-    assertThat(order.getPaymentStatus()).isEqualTo("partially_refunded");
+    assertThat(order.getPaymentStatus()).isEqualTo("stripe_partial_refunded");
     assertThat(ledger).hasSize(2);
     assertThat(ledger.get(1).getTransactionType()).isEqualTo("online");
   }
@@ -113,7 +113,7 @@ class RefundServicePartialRefundTest {
     verify(stripe, times(2)).refund(eq(PAYMENT_INTENT), eq(3500L), keys.capture());
     assertThat(keys.getAllValues().get(0)).isNotEqualTo(keys.getAllValues().get(1));
     assertThat(ledger).hasSize(3);
-    assertThat(order.getPaymentStatus()).isEqualTo("partially_refunded");
+    assertThat(order.getPaymentStatus()).isEqualTo("stripe_partial_refunded");
   }
 
   @Test
@@ -133,7 +133,7 @@ class RefundServicePartialRefundTest {
     partial(3500L);
     partial(12490L - 10500L);
 
-    assertThat(order.getPaymentStatus()).isEqualTo("refunded");
+    assertThat(order.getPaymentStatus()).isEqualTo("stripe_refunded");
   }
 
   @Test

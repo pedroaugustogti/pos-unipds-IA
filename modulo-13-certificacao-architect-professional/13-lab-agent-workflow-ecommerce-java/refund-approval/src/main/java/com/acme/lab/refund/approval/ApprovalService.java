@@ -30,7 +30,7 @@ public class ApprovalService {
 
   /** payment_status que conta como pagamento capturado (mesmo critério do reembolso no MCP). */
   static final Set<String> CAPTURED_PAYMENT =
-      Set.of("paid", "stripe_captured", "processing", "partially_refunded");
+      Set.of("paid", "stripe_captured", "processing", "partially_refunded", "stripe_partial_refunded");
 
   public enum Outcome {
     /** Válido para a ação pedida. */

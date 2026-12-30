@@ -16,7 +16,9 @@ public enum PaymentStatusLabel {
   COD_PENDING("cod_pending", "Pendente"),
   FAILED("failed", "Falhou"),
   REFUNDED("refunded", "Reembolsado"),
-  PARTIALLY_REFUNDED("partially_refunded", "Parcialmente reembolsado");
+  PARTIALLY_REFUNDED("partially_refunded", "Parcialmente reembolsado"),
+  STRIPE_REFUNDED("stripe_refunded", "Reembolsado"),
+  STRIPE_PARTIALLY_REFUNDED("stripe_partial_refunded", "Parcialmente reembolsado");
 
   private static final String DEFAULT = "Em análise";
   private static final Set<PaymentStatusLabel> AWAITING_CONFIRMATION =

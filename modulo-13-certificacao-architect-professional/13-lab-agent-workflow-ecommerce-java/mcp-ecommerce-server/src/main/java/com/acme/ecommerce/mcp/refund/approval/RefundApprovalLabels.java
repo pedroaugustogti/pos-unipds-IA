@@ -23,18 +23,21 @@ public final class RefundApprovalLabels {
           "holded", "Em espera",
           "refunded", "Reembolsado");
 
+  // Map.ofEntries: mais de 10 pares, que é o limite de Map.of.
   private static final Map<String, String> PAYMENT_STATUS =
-      Map.of(
-          "paid", "Pago",
-          "captured", "Pago",
-          "stripe_captured", "Pago (Stripe)",
-          "authorized", "Autorizado",
-          "cod_pending", "Pagamento na entrega, aguardando",
-          "pending", "Pendente",
-          "processing", "Em processamento",
-          "partially_refunded", "Parcialmente reembolsado",
-          "refunded", "Reembolsado",
-          "failed", "Falhou");
+      Map.ofEntries(
+          Map.entry("paid", "Pago"),
+          Map.entry("captured", "Pago"),
+          Map.entry("stripe_captured", "Pago (Stripe)"),
+          Map.entry("authorized", "Autorizado"),
+          Map.entry("cod_pending", "Pagamento na entrega, aguardando"),
+          Map.entry("pending", "Pendente"),
+          Map.entry("processing", "Em processamento"),
+          Map.entry("partially_refunded", "Parcialmente reembolsado"),
+          Map.entry("stripe_partial_refunded", "Parcialmente reembolsado (Stripe)"),
+          Map.entry("stripe_refunded", "Reembolsado (Stripe)"),
+          Map.entry("refunded", "Reembolsado"),
+          Map.entry("failed", "Falhou"));
 
   private static final Map<String, String> SHIPMENT_STATUS =
       Map.of(

@@ -37,7 +37,16 @@ public class RefundService {
    * ainda não recebido não é reembolsado (ver guarda abaixo, que não depende da transação authorize).
    */
   private static final Set<String> REFUNDABLE_RAW =
-      Set.of("paid", "stripe_captured", "processing", "partially_refunded");
+      Set.of(
+          "paid",
+          "stripe_captured",
+          "processing",
+          "partially_refunded",
+          "stripe_partial_refunded");
+
+  /** Status da loja para pedido pago no Stripe com reembolso parcial ou total. */
+  static final String STATUS_STRIPE_PARTIAL_REFUNDED = "stripe_partial_refunded";
+  static final String STATUS_STRIPE_REFUNDED = "stripe_refunded";
 
   private final SalesOrderRepository orders;
   private final PaymentTransactionRepository transactions;
@@ -213,10 +222,13 @@ public class RefundService {
             + "}");
     refundTx.setCreatedAt(Instant.now());
     refundTx = transactions.save(refundTx);
-    if (refundedBefore + amountCents >= totalCents) {
-      order.setPaymentStatus("refunded");
+    // Padrão de status: pedido com Stripe segue os nomes da loja (stripe_partial_refunded / stripe_refunded);
+    // sem Stripe, os nomes genéricos (partially_refunded / refunded).
+    boolean full = refundedBefore + amountCents >= totalCents;
+    if (paymentIntent != null) {
+      order.setPaymentStatus(full ? STATUS_STRIPE_REFUNDED : STATUS_STRIPE_PARTIAL_REFUNDED);
     } else {
-      order.setPaymentStatus("partially_refunded");
+      order.setPaymentStatus(full ? "refunded" : "partially_refunded");
     }
     orders.save(order);
     Map<String, Object> result = new LinkedHashMap<>();

@@ -56,10 +56,11 @@ public class PaymentVerificationService {
   /** Mapeia o status bruto do pedido para o status de pagamento usado pelas tools. */
   public static String mapPaymentStatus(String paymentStatus, List<Map<String, Object>> txs) {
     String raw = String.valueOf(paymentStatus == null ? "" : paymentStatus).toLowerCase(Locale.ROOT);
-    if ("refunded".equals(raw)) {
+    // Pedido Stripe usa os nomes da loja (stripe_refunded / stripe_partial_refunded); internamente vira o mesmo status.
+    if ("refunded".equals(raw) || "stripe_refunded".equals(raw)) {
       return "refunded";
     }
-    if ("partially_refunded".equals(raw)) {
+    if ("partially_refunded".equals(raw) || "stripe_partial_refunded".equals(raw)) {
       return "partially_refunded";
     }
     if ("failed".equals(raw) || "canceled".equals(raw) || "cancelled".equals(raw)) {

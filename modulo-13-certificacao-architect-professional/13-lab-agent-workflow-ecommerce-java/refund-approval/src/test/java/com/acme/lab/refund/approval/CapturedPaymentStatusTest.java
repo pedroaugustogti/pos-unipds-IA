@@ -13,6 +13,11 @@ class CapturedPaymentStatusTest {
   }
 
   @Test
+  void stripePartiallyRefundedStillAllowsFurtherRefund() {
+    assertTrue(ApprovalService.CAPTURED_PAYMENT.contains("stripe_partial_refunded"));
+  }
+
+  @Test
   void codPendingIsNotCapturedPayment() {
     assertFalse(ApprovalService.CAPTURED_PAYMENT.contains("cod_pending"));
   }
