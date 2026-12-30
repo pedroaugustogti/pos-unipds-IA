@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 @SpringBootApplication
-@EnableConfigurationProperties(AcmeMcpProperties.class)
+@EnableConfigurationProperties({AcmeMcpProperties.class, com.acme.ecommerce.mcp.refund.approval.RefundApprovalProperties.class})
 @EntityScan(
     basePackages = {
       "com.acme.ecommerce.mcp.purchase.entity",

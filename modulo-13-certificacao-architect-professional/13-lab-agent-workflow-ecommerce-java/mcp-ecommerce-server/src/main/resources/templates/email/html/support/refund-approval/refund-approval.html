@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="supported-color-schemes" content="light dark" />
+  <title>Aprovação de reembolso pedido {{order_number}}</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f4f6;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#111827;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f3f4f6" style="background:#f3f4f6;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #e5e7eb;">
+          <tr>
+            <td bgcolor="#9f1239" style="background:#9f1239;padding:20px 28px;color:#ffffff;">
+              <div style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;opacity:0.9;">{{store_name}} · Aprovação interna</div>
+              <div style="font-size:22px;font-weight:600;margin-top:4px;">Reembolso acima do limite automático</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px;">
+              <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#374151;">
+                Um reembolso do pedido <strong>{{order_number}}</strong> passou do limite automático e precisa da sua
+                decisão. Confira o resumo abaixo antes de aprovar.
+              </p>
+
+              <!-- Solicitação -->
+              <div style="margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#9f1239;">Solicitação</div>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#fff1f2" style="background:#fff1f2;border:1px solid #fecdd3;margin:0 0 24px;font-size:14px;">
+                <tr>
+                  <td style="padding:10px 14px;border-bottom:1px solid #fecdd3;color:#881337;width:34%;">Valor solicitado</td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #fecdd3;color:#4c0519;font-weight:600;">{{amount}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 14px;border-bottom:1px solid #fecdd3;color:#881337;">Motivo</td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #fecdd3;color:#4c0519;">{{reason}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 14px;border-bottom:1px solid #fecdd3;color:#881337;">Cliente</td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #fecdd3;color:#4c0519;">{{claimant_masked}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 14px;color:#881337;">Recebido em</td>
+                  <td style="padding:10px 14px;color:#4c0519;">{{requested_at}}</td>
+                </tr>
+              </table>
+
+              <!-- Resumo do pedido -->
+              <div style="margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#374151;">Resumo do pedido {{order_number}}</div>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="background:#ffffff;border:1px solid #e5e7eb;margin:0 0 16px;font-size:14px;">
+                <tr>
+                  <td bgcolor="#f9fafb" style="padding:10px 12px;background:#f9fafb;border-bottom:1px solid #e5e7eb;color:#6b7280;width:34%;">Status do pedido</td>
+                  <td style="padding:10px 12px;border-bottom:1px solid #e5e7eb;color:#111827;">{{order_status}}</td>
+                </tr>
+                <tr>
+                  <td bgcolor="#f9fafb" style="padding:10px 12px;background:#f9fafb;border-bottom:1px solid #e5e7eb;color:#6b7280;">Pagamento</td>
+                  <td style="padding:10px 12px;border-bottom:1px solid #e5e7eb;color:#111827;">{{order_payment_status}}</td>
+                </tr>
+                <tr>
+                  <td bgcolor="#f9fafb" style="padding:10px 12px;background:#f9fafb;border-bottom:1px solid #e5e7eb;color:#6b7280;">Envio</td>
+                  <td style="padding:10px 12px;border-bottom:1px solid #e5e7eb;color:#111827;">{{order_shipment_status}}</td>
+                </tr>
+                <tr>
+                  <td bgcolor="#f9fafb" style="padding:10px 12px;background:#f9fafb;color:#6b7280;">Valor total</td>
+                  <td style="padding:10px 12px;color:#111827;font-weight:600;">{{order_total}}</td>
+                </tr>
+              </table>
+
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="background:#ffffff;border:1px solid #e5e7eb;margin:0 0 20px;font-size:14px;">
+                <tr>
+                  <th align="left" bgcolor="#f3f4f6" style="padding:10px 12px;background:#f3f4f6;border-bottom:1px solid #e5e7eb;color:#374151;font-weight:600;">Produto</th>
+                  <th bgcolor="#f3f4f6" style="padding:10px 12px;background:#f3f4f6;border-bottom:1px solid #e5e7eb;color:#374151;font-weight:600;width:48px;">Qtd</th>
+                  <th align="right" bgcolor="#f3f4f6" style="padding:10px 12px;background:#f3f4f6;border-bottom:1px solid #e5e7eb;color:#374151;font-weight:600;width:110px;">Subtotal</th>
+                </tr>
+                {{{order_items_rows}}}
+              </table>
+
+              <!-- Histórico -->
+              <div style="margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#374151;">Histórico do pedido</div>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="background:#ffffff;border:1px solid #e5e7eb;margin:0 0 24px;font-size:13px;">
+                <tr>
+                  <th align="left" bgcolor="#f3f4f6" style="padding:8px 12px;background:#f3f4f6;border-bottom:1px solid #e5e7eb;color:#374151;font-weight:600;">Data</th>
+                  <th align="left" bgcolor="#f3f4f6" style="padding:8px 12px;background:#f3f4f6;border-bottom:1px solid #e5e7eb;color:#374151;font-weight:600;">Evento</th>
+                  <th align="right" bgcolor="#f3f4f6" style="padding:8px 12px;background:#f3f4f6;border-bottom:1px solid #e5e7eb;color:#374151;font-weight:600;">Valor</th>
+                </tr>
+                {{{history_rows}}}
+              </table>
+
+              <!-- Ação -->
+              <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 16px;">
+                <tr>
+                  <td bgcolor="#9f1239" style="background:#9f1239;border-radius:6px;">
+                    <a href="{{approve_url}}" style="display:inline-block;padding:14px 26px;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;">Revisar e aprovar reembolso</a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0 0 20px;font-size:13px;line-height:1.5;color:#6b7280;">
+                O botão abre uma página de confirmação com o resumo acima. Nada é aprovado até você confirmar nessa página.
+                O link é pessoal e vale para uma única decisão. Se você não reconhece esta solicitação, não aprove.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td bgcolor="#f9fafb" style="padding:16px 28px;background:#f9fafb;border-top:1px solid #e5e7eb;font-size:12px;color:#9ca3af;">
+              {{store_name}} · aprovação de reembolso · {{order_number}} · dúvidas: {{support_email}}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

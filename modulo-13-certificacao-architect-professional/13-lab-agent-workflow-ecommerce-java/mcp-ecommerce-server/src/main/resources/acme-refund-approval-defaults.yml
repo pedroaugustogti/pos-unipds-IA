@@ -1,0 +1,13 @@
+# Aprovação humana de reembolso acima de auto_max_cents.
+# recipients: lista de destinatários do pedido de aprovação (por enquanto um só).
+# public-base-url: endereço público do módulo refund-approval (domínio do túnel do lab, guardiaofamilia.com.br).
+#   Definido pelo dono do PC em ACME_APPROVAL_PUBLIC_BASE_URL. Localhost é recusado pelo envio.
+# token-secret: segredo do HMAC dos tokens, em ACME_APPROVAL_TOKEN_SECRET (definido pelo dono do PC; mínimo 32
+#   caracteres). Sem ele nenhum e-mail de aprovação é enviado e o reembolso acima do limite fica bloqueado.
+acme:
+  refund-approval:
+    recipients:
+      - pedroaugusto.gti@gmail.com
+    public-base-url: ${ACME_APPROVAL_PUBLIC_BASE_URL:https://aprovacao.guardiaofamilia.com.br}
+    store-name: Acme Commerce
+    token-secret: ${ACME_APPROVAL_TOKEN_SECRET:}

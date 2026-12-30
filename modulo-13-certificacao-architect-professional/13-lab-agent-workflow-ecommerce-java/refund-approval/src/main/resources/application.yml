@@ -1,0 +1,33 @@
+spring:
+  config:
+    import:
+      - optional:classpath:acme-lab-infra-defaults.yml
+      - optional:classpath:acme-lab-secrets-import.yml
+  main:
+    banner-mode: off
+    log-startup-info: false
+
+server:
+  # Porta local do módulo. O endereço público (domínio do túnel) fica no MCP, em ACME_APPROVAL_PUBLIC_BASE_URL.
+  port: ${ACME_APPROVAL_PORT:8095}
+
+acme:
+  approval:
+    # Definidos pelo dono do PC. Não têm default de senha nem de segredo; sem eles o módulo não sobe.
+    username: ${ACME_APPROVAL_USER:aprovador}
+    password: ${ACME_APPROVAL_PASSWORD:}
+    token-secret: ${ACME_APPROVAL_TOKEN_SECRET:}
+    # Banco do inbox: refund_approval_requests / _tokens / _events.
+    inbox:
+      url: jdbc:postgresql://${INBOX_PG_HOST:localhost}:${INBOX_PG_PORT:${acme.lab.inbox-pg-port-default:5440}}/${INBOX_PG_DATABASE:ecommerce_inbox}
+      username: ${INBOX_PG_USER:lab}
+      password: ${INBOX_POSTGRES_PASSWORD:${INBOX_PG_PASSWORD:${acme.lab.inbox-postgres-password-default}}}
+    # Evershop: só leitura do payment_status do pedido, para confirmar pagamento capturado.
+    evershop:
+      url: jdbc:postgresql://${EVERSHOP_PG_HOST:localhost}:${EVERSHOP_PG_PORT:${acme.lab.evershop-pg-port-default:5441}}/${EVERSHOP_PG_DATABASE:evershop}
+      username: ${EVERSHOP_PG_USER:evershop}
+      password: ${EVERSHOP_POSTGRES_PASSWORD:${EVERSHOP_PG_PASSWORD:${acme.lab.evershop-postgres-password-default}}}
+
+logging:
+  level:
+    com.acme.lab.refund.approval: INFO

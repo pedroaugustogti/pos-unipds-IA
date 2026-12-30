@@ -1,6 +1,7 @@
 package com.acme.ecommerce.mcp.refund.service;
 
 import com.acme.ecommerce.mcp.config.AcmeMcpProperties;
+import com.acme.ecommerce.mcp.refund.approval.RefundApprovalService;
 import com.acme.ecommerce.mcp.payments.entity.PaymentTransactionEntity;
 import com.acme.ecommerce.mcp.payments.repository.PaymentTransactionRepository;
 import com.acme.ecommerce.mcp.payments.service.PaymentVerificationService;
@@ -41,16 +42,19 @@ public class RefundService {
   private final PaymentTransactionRepository transactions;
   private final OrderMcpMapper mapper;
   private final AcmeMcpProperties properties;
+  private final RefundApprovalService approvals;
 
   public RefundService(
       SalesOrderRepository orders,
       PaymentTransactionRepository transactions,
       OrderMcpMapper mapper,
-      AcmeMcpProperties properties) {
+      AcmeMcpProperties properties,
+      RefundApprovalService approvals) {
     this.orders = orders;
     this.transactions = transactions;
     this.mapper = mapper;
     this.properties = properties;
+    this.approvals = approvals;
   }
 
   @Transactional
@@ -123,8 +127,20 @@ public class RefundService {
               + amountCents);
     }
     if (refundedBefore + amountCents > properties.autoMaxCents()) {
-      throw new ToolFailure(
-          "hitl_required: amount_cents acima de auto_max_cents (" + properties.autoMaxCents() + ")");
+      // Aprovação humana: consome uma aprovação válida (uso único) ou abre pedido e envia e-mail.
+      // Consumo antes da gravação: se a gravação falhar, o rollback não devolve a aprovação (fail-closed).
+      if (!approvals.consumeApproval(orderId, claimantEmail, amountCents, currency, reasonId)) {
+        RefundApprovalService.Outcome pending =
+            approvals.requestApproval(
+                order, txs, orderId, claimantEmail, amountCents, currency, reasonId);
+        throw new ToolFailure(
+            "hitl_required: amount_cents acima de auto_max_cents ("
+                + properties.autoMaxCents()
+                + "); approval_request_id="
+                + pending.requestId()
+                + "; "
+                + pending.detail());
+      }
     }
     PaymentTransactionEntity refundTx = new PaymentTransactionEntity();
     refundTx.setOrderId(order.getId());

@@ -11,6 +11,7 @@ spring:
       - optional:classpath:acme-lab-secrets-import.yml
       - optional:classpath:acme-mcp-defaults.yml
       - optional:classpath:acme-email-delivery-defaults.yml
+      - optional:classpath:acme-refund-approval-defaults.yml
   main:
     web-application-type: none
     banner-mode: off

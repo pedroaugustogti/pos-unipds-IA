@@ -1,5 +1,6 @@
 package com.acme.ecommerce.mcp.refund.service;
 
+import com.acme.ecommerce.mcp.refund.approval.RefundApprovalService;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -40,7 +41,9 @@ class RefundServiceCodPendingTest {
     when(txs.findByOrderIdOrderByIdAsc(any())).thenReturn(List.of(new PaymentTransactionEntity()));
     when(mapper.toTxMap(any())).thenReturn(Map.<String, Object>of("action", "authorize"));
 
-    RefundService service = new RefundService(orders, txs, mapper, props);
+    RefundService service =
+        new RefundService(
+            orders, txs, mapper, props, org.mockito.Mockito.mock(RefundApprovalService.class));
 
     assertThatThrownBy(
             () ->

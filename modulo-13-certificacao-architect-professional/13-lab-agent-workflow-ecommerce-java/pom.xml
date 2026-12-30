@@ -21,6 +21,7 @@
     <module>inbox-obs</module>
     <module>inbox-producer</module>
     <module>inbox-consumer</module>
+    <module>refund-approval</module>
   </modules>
 
   <properties>
