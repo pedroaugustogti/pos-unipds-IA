@@ -23,6 +23,10 @@ public class RefundApprovalRepository {
 
   public record HistoryRow(Instant requestedAt, String status, long amountCents, String currency, String decidedBy) {}
 
+  /** Aprovação já dada e ainda não executada, com os dados para reexecutar o process_refund. */
+  public record ReadyToExecute(
+      UUID id, String orderRef, String claimantEmail, long amountCents, String currency, String reasonId) {}
+
   /** Solicitação ainda aberta (PENDING ou NOTIFIED) para estes argumentos. */
   public Optional<Active> findOpen(String argsHash) {
     return jdbc
@@ -41,6 +45,8 @@ public class RefundApprovalRepository {
   public void insertRequest(
       UUID id,
       String orderNumber,
+      String orderRef,
+      String claimantEmail,
       long amountCents,
       String currency,
       String reasonId,
@@ -49,11 +55,14 @@ public class RefundApprovalRepository {
     jdbc.update(
         """
         INSERT INTO refund_approval_requests
-          (id, order_number, amount_cents, currency, reason_id, args_hash, status, summary_json)
-        VALUES (?, ?, ?, ?, ?, ?, 'PENDING', ?)
+          (id, order_number, order_ref, claimant_email, amount_cents, currency, reason_id, args_hash,
+           status, summary_json)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?)
         """,
         id,
         orderNumber,
+        orderRef,
+        claimantEmail,
         amountCents,
         currency,
         reasonId,
@@ -112,6 +121,54 @@ public class RefundApprovalRepository {
     return !consumed.isEmpty();
   }
 
+  /** Aprovadas ainda não executadas (ou aguardando pagamento). Só as que têm os dados para reexecutar. */
+  public List<ReadyToExecute> findReadyToExecute(int limit) {
+    return jdbc.query(
+        """
+        SELECT id, order_ref, claimant_email, amount_cents, currency, reason_id
+          FROM refund_approval_requests
+         WHERE status = 'APPROVED'
+           AND execution_status IN ('NOT_EXECUTED', 'WAITING_PAYMENT')
+           AND order_ref IS NOT NULL AND claimant_email IS NOT NULL
+         ORDER BY decided_at ASC
+         LIMIT ?
+        """,
+        (rs, i) ->
+            new ReadyToExecute(
+                rs.getObject("id", UUID.class),
+                rs.getString("order_ref"),
+                rs.getString("claimant_email"),
+                rs.getLong("amount_cents"),
+                rs.getString("currency").trim(),
+                rs.getString("reason_id")),
+        limit);
+  }
+
+  public void markExecuted(UUID requestId, String refundId) {
+    jdbc.update(
+        """
+        UPDATE refund_approval_requests
+           SET execution_status = 'EXECUTED', refund_id = ?, executed_at = now(), execution_detail = NULL
+         WHERE id = ?
+        """,
+        refundId,
+        requestId);
+  }
+
+  public void markWaitingPayment(UUID requestId, String detail) {
+    jdbc.update(
+        "UPDATE refund_approval_requests SET execution_status = 'WAITING_PAYMENT', execution_detail = ? WHERE id = ?",
+        truncate(detail),
+        requestId);
+  }
+
+  public void markFailed(UUID requestId, String detail) {
+    jdbc.update(
+        "UPDATE refund_approval_requests SET execution_status = 'FAILED', execution_detail = ? WHERE id = ?",
+        truncate(detail),
+        requestId);
+  }
+
   /** Histórico de solicitações do mesmo pedido, para o aprovador ver o contexto. */
   public List<HistoryRow> historyForOrder(String orderNumber) {
     return jdbc.query(
@@ -130,5 +187,9 @@ public class RefundApprovalRepository {
                 rs.getString("currency").trim(),
                 rs.getString("decided_by")),
         orderNumber);
+  }
+
+  private static String truncate(String s) {
+    return s != null && s.length() > 500 ? s.substring(0, 500) : s;
   }
 }

@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
       "com.acme.ecommerce.mcp.payments.entity"
     })
 @EnableTransactionManagement
+@org.springframework.scheduling.annotation.EnableScheduling
 @Import(EmailDeliveryConfiguration.class)
 public class EcommerceMcpApplication {
 

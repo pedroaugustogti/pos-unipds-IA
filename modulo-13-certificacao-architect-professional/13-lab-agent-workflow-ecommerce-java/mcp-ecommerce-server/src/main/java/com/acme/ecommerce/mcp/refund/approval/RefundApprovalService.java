@@ -98,6 +98,8 @@ public class RefundApprovalService {
       repository.insertRequest(
           requestId,
           order.getOrderNumber(),
+          orderId,
+          claimantEmail,
           amountCents,
           currency.toUpperCase(Locale.ROOT),
           reasonId,

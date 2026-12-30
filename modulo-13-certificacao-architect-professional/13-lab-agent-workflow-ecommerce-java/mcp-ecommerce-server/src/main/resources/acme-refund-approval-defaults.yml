@@ -11,3 +11,6 @@ acme:
     public-base-url: ${ACME_APPROVAL_PUBLIC_BASE_URL:https://aprovacao.guardiaofamilia.com.br}
     store-name: Acme Commerce
     token-secret: ${ACME_APPROVAL_TOKEN_SECRET:}
+    # Execução automática do reembolso aprovado (ciclo em milissegundos). Desligar: execution-enabled: false.
+    execution-enabled: ${ACME_REFUND_APPROVAL_EXECUTION_ENABLED:true}
+    execution-interval-ms: ${ACME_REFUND_APPROVAL_EXECUTION_INTERVAL_MS:30000}
