@@ -1,6 +1,7 @@
 package com.acme.lab.refund.approval;
 
 import javax.sql.DataSource;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,17 +28,19 @@ public class ApprovalDataSources {
   }
 
   @Bean
-  JdbcTemplate inboxJdbc(DataSource inboxDataSource) {
+  JdbcTemplate inboxJdbc(@Qualifier("inboxDataSource") DataSource inboxDataSource) {
     return new JdbcTemplate(inboxDataSource);
   }
 
+  // @Primary no inbox vence o nome do parâmetro: sem @Qualifier os dois JdbcTemplates caem no inbox.
   @Bean
-  JdbcTemplate evershopJdbc(DataSource evershopDataSource) {
+  JdbcTemplate evershopJdbc(@Qualifier("evershopDataSource") DataSource evershopDataSource) {
     return new JdbcTemplate(evershopDataSource);
   }
 
   @Bean
-  PlatformTransactionManager inboxTransactionManager(DataSource inboxDataSource) {
+  PlatformTransactionManager inboxTransactionManager(
+      @Qualifier("inboxDataSource") DataSource inboxDataSource) {
     return new DataSourceTransactionManager(inboxDataSource);
   }
 
