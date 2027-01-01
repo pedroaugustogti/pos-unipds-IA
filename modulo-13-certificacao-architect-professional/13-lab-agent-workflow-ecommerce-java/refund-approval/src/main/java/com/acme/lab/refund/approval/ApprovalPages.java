@@ -128,18 +128,31 @@ final class ApprovalPages {
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>%s</title>
         <style>
-          body{margin:0;padding:24px;background:#f3f4f6;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#111827}
-          main{max-width:560px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;padding:24px}
-          h1{font-size:20px;margin:0 0 4px;color:#9f1239}
+          *{box-sizing:border-box}
+          body{margin:0;padding:24px;background:#f3f4f6;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#111827;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%%}
+          main{max-width:560px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:24px;overflow-wrap:anywhere}
+          h1{font-size:22px;line-height:1.25;margin:0 0 4px;color:#9f1239}
           h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#374151;margin:20px 0 8px}
-          table{width:100%%;border-collapse:collapse;font-size:14px}
+          table{width:100%%;border-collapse:collapse;font-size:15px}
           td,th{padding:8px 10px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
           td.k{color:#6b7280;width:40%%}
           .ok{color:#166534}.warn{color:#9f1239}
           .actions{display:flex;gap:12px;margin-top:20px}
-          .actions form{margin:0}
-          button{padding:14px 22px;color:#fff;border:0;border-radius:6px;font-size:16px;cursor:pointer}
+          .actions form{margin:0;flex:1}
+          textarea{font-size:16px}
+          button{width:100%%;min-height:48px;padding:12px 18px;color:#fff;border:0;border-radius:6px;font-size:16px;font-weight:600;cursor:pointer}
           .btn-approve{background:#166534}.btn-reject{background:#b3261e}
+          button:focus-visible,textarea:focus-visible{outline:3px solid #fb7185;outline-offset:2px}
+          @media (max-width:600px){
+            body{padding:12px}
+            main{padding:18px 16px;border-radius:0;border-left:0;border-right:0}
+            h1{font-size:20px}
+            table{font-size:15px}
+            tr{display:block;border-bottom:1px solid #e5e7eb;padding:6px 0}
+            td,th{display:block;width:100%%;border:0;padding:4px 0}
+            td.k{width:100%%;font-size:13px;padding-bottom:0}
+            .actions{flex-direction:column;gap:14px}
+          }
         </style></head>
         <body><main>
         <div style="font-size:12px;color:#6b7280">%s · aprovação interna</div>

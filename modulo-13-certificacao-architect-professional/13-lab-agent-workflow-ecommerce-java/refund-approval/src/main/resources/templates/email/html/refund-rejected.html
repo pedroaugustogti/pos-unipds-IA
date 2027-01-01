@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="supported-color-schemes" content="light dark" />
+  <title>Atualização da sua solicitação de reembolso — pedido {{order_number}}</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f4f6;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#111827;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f3f4f6" style="background:#f3f4f6;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #e5e7eb;">
+          <tr>
+            <td bgcolor="#9f1239" style="background:#9f1239;padding:20px 28px;color:#ffffff;">
+              <div style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;opacity:0.9;">{{store_name}} · Suporte</div>
+              <div style="font-size:22px;font-weight:600;margin-top:4px;">Atualização de reembolso</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px;">
+              <p style="margin:0 0 16px;font-size:16px;line-height:1.5;">Olá,</p>
+              <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#374151;">
+                Obrigado por nos contar o que aconteceu. Analisamos com atenção sua solicitação de reembolso
+                referente ao pedido <strong>{{order_number}}</strong>, e infelizmente ela não foi aprovada desta vez.
+              </p>
+
+              <!-- Reembolso -->
+              <div style="margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#9f1239;">Reembolso</div>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#fff1f2" style="background:#fff1f2;border:1px solid #fecdd3;margin:0 0 24px;font-size:14px;">
+                <tr>
+                  <td style="padding:10px 14px;border-bottom:1px solid #fecdd3;color:#881337;width:34%;">Status</td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #fecdd3;color:#4c0519;font-weight:600;">Não aprovado</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 14px;border-bottom:1px solid #fecdd3;color:#881337;">Valor</td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #fecdd3;color:#4c0519;font-weight:600;">{{amount}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 14px;color:#881337;">Motivo</td>
+                  <td style="padding:10px 14px;color:#4c0519;">{{reason}}</td>
+                </tr>
+              </table>
+
+              <!-- Próximos passos -->
+              <div style="margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#374151;">Próximos passos</div>
+              <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#374151;">
+                Sentimos muito pelo transtorno. Se você tiver novas informações sobre o pedido, como a data de
+                recebimento ou fotos do problema, é só responder este e-mail que nossa equipe analisa com carinho.
+              </p>
+
+              <p style="margin:0;font-size:13px;line-height:1.5;color:#6b7280;">
+                Um abraço,<br />Equipe {{store_name}}
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td bgcolor="#f9fafb" style="padding:16px 28px;background:#f9fafb;border-top:1px solid #e5e7eb;font-size:12px;color:#9ca3af;">
+              {{store_name}} · reembolso · {{order_number}}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

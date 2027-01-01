@@ -25,7 +25,10 @@ acme:
     token-secret: ${ACME_APPROVAL_TOKEN_SECRET:}
     # Login por código: e-mail que recebe o código de 6 dígitos (ACME_APPROVAL_LOGIN_EMAIL). Vazio = login fechado.
     login:
-      recipient: ${ACME_APPROVAL_LOGIN_EMAIL:}
+      recipient: ${ACME_APPROVAL_LOGIN_EMAIL:pedroaugusto.gti@gmail.com}
+    # Recusa sem motivo: este texto vai no pedido e no e-mail ao cliente.
+    rejection:
+      default-reason: ${ACME_APPROVAL_DEFAULT_REJECTION_REASON:Esta solicitação não está dentro das condições da nossa política de reembolso.}
     # Banco do inbox: refund_approval_requests / _tokens / _events.
     inbox:
       url: jdbc:postgresql://${INBOX_PG_HOST:localhost}:${INBOX_PG_PORT:${acme.lab.inbox-pg-port-default:5440}}/${INBOX_PG_DATABASE:ecommerce_inbox}

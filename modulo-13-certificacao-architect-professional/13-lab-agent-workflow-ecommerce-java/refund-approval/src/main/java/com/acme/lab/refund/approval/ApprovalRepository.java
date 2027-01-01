@@ -83,6 +83,47 @@ class ApprovalRepository {
         requestId);
   }
 
+  record Recipient(String email, long amountCents, String currency) {}
+
+  /** E-mail do cliente e valor da solicitação, para o aviso de recusa. */
+  Optional<Recipient> findRecipient(UUID requestId) {
+    List<Recipient> rows =
+        jdbc.query(
+            "SELECT claimant_email, amount_cents, currency FROM refund_approval_requests WHERE id = ?",
+            (rs, i) ->
+                new Recipient(
+                    rs.getString("claimant_email"), rs.getLong("amount_cents"), rs.getString("currency")),
+            requestId);
+    return rows.stream().findFirst();
+  }
+
+  /** Reserva o envio na idempotência. Retorna false se essa chave já tem registro (envio já feito ou em curso). */
+  boolean claimSend(String key, String template, String orderRef) {
+    return jdbc.update(
+            """
+            INSERT INTO email_send_idempotency (idempotency_key, status, template, order_ref)
+            VALUES (?, 'pending', ?, ?)
+            ON CONFLICT (idempotency_key) DO NOTHING
+            """,
+            key,
+            template,
+            orderRef)
+        == 1;
+  }
+
+  /** Fecha o registro do envio com o status final e o resultado (JSON, sem o e-mail do cliente). */
+  void finishSend(String key, String status, String resultJson) {
+    jdbc.update(
+        """
+        UPDATE email_send_idempotency
+           SET status = ?, result = ?::jsonb, updated_at = now()
+         WHERE idempotency_key = ?
+        """,
+        status,
+        resultJson,
+        key);
+  }
+
   void event(
       UUID requestId,
       String action,

@@ -71,16 +71,19 @@ public class ApprovalService {
   private final ApprovalRepository repository;
   private final OrderPaymentReader payments;
   private final ApprovalProperties props;
+  private final RejectionNotifier rejectionNotifier;
   private final TransactionTemplate tx;
 
   public ApprovalService(
       ApprovalRepository repository,
       OrderPaymentReader payments,
       ApprovalProperties props,
+      RejectionNotifier rejectionNotifier,
       PlatformTransactionManager inboxTransactionManager) {
     this.repository = repository;
     this.payments = payments;
     this.props = props;
+    this.rejectionNotifier = rejectionNotifier;
     this.tx = new TransactionTemplate(inboxTransactionManager);
     if (props.tokenSecret() == null || props.tokenSecret().length() < 32) {
       throw new IllegalStateException(
@@ -136,22 +139,28 @@ public class ApprovalService {
   /** Recusa (POST): mesmas regras de token e de solicitação aberta; não exige pagamento capturado. */
   public Outcome reject(UUID requestId, String token, String motivo, Client client) {
     Checked c = check(requestId, token, Action.REJECT);
-    String note = normalizeNote(motivo);
+    String note = normalizeNote(motivo, props.rejection().defaultReason());
     if (c.outcome() != Outcome.OK) {
       log(requestId, "reject", c.outcome().name(), client, note);
       return c.outcome();
     }
     Outcome result = decide(c, requestId, client, Outcome.REJECTED, false, note);
     log(requestId, "reject", result.name(), client, note);
+    if (result == Outcome.REJECTED) {
+      rejectionNotifier.notifyRejected(requestId, c.request().orderNumber(), note);
+    }
     return result;
   }
 
-  /** Motivo opcional da recusa: vazio vira null; limite de 500 caracteres. */
-  static String normalizeNote(String motivo) {
-    if (motivo == null || motivo.isBlank()) {
-      return null;
+  /**
+   * Motivo da recusa: vazio usa o motivo padrão da configuração; limite de 500 caracteres. Sempre há motivo gravado,
+   * para o cliente receber uma explicação mesmo quando o aprovador não escreve nada.
+   */
+  static String normalizeNote(String motivo, String defaultReason) {
+    String t = motivo == null ? "" : motivo.trim();
+    if (t.isEmpty()) {
+      t = defaultReason == null ? "" : defaultReason.trim();
     }
-    String t = motivo.trim();
     return t.length() > 500 ? t.substring(0, 500) : t;
   }
 
